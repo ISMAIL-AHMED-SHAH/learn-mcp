@@ -1,3 +1,5 @@
+Live MCP URL: https://learn-mcp-step-01.smile-mcp.workers.dev/mcp
+
 # Step 01 Notes
 
 ## What I built
@@ -23,3 +25,8 @@ The `try/catch` handles errors safely. If someone enters an invalid timezone, th
 ## Problems I faced
 - I faced an npm version conflict during setup. (added) `agents@0.34.1` needed `@modelcontextprotocol/server@2.4.0`, but the docs example used `2.3.1`, so I installed the matching versions instead of forcing it.
 - (added) The first deploy failed until I verified my Cloudflare email address.
+## Test
+`npm test` runs a Vitest test inside the Workers runtime. It sends 20 concurrent `greet` calls with different names and checks that each response contains only its own name. It passes, so the server keeps no state between requests. (added) If one McpServer were created once at module level and shared, concurrent requests could mix up or fail on that shared server.
+
+## Known npm audit warnings
+`npm audit` reports 5 issues (cross-spawn, ws and the packages that depend on them). (added) As far as I checked, they are in dev tools or in code the Worker does not run, and the only fix npm offers would downgrade wrangler to version 3, so I left them as they are for now.
