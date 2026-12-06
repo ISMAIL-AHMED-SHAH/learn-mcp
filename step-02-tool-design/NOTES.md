@@ -34,3 +34,5 @@ See `TOOL-DESIGN-COMPARISON.md` for a deliberately bad tool compared with the go
 - Local: `npm run dev`
 - Test: `npm test`
 - Deploy: `npm run deploy`
+## ChatGPT
+Works in ChatGPT as a custom MCP server (called with @learn-mcp-step-02). Screenshot: chatgpt.png.
