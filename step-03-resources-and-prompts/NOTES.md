@@ -3,38 +3,67 @@ Live MCP URL: https://learn-mcp-step-03.smile-mcp.workers.dev/mcp
 # Step 03 Notes
 
 ## What I built
-The step 2 notes server, now also offering notes as resources and one prompt. It has:
-- 4 tools: `create_note`, `list_notes`, `get_note`, `delete_note` (unchanged from step 2).
-- A resource template `note://{id}`: `resources/list` lists every saved note and `resources/read` returns the note's text.
+
+In this step, I extended my Step 2 notes server by adding resources and a prompt. It now has:
+
+- 4 tools: `create_note`, `list_notes`, `get_note`, and `delete_note` (same as Step 2).
+- A resource template `note://{id}`: `resources/list` shows all saved notes, and `resources/read` lets me read a note's text.
 - One prompt, `summarize_notes`, with an optional `tag` argument.
-Notes are still stored in Workers KV (binding `NOTES`, the same namespace as step 2).
+
+Notes are still stored in Workers KV using the same `NOTES` binding from Step 2. This means notes created in Step 2 are also available in Step 3. If I delete a note in one step, it is also deleted from the other.
+
+## Known limit: no authentication yet
+
+Anyone who has the `/mcp` URL can use the tools, including `create_note` and `delete_note`. For now, I am only keeping test notes in it. Sign-in and separate user data will be added in Step 4.
 
 ## Tool, resource or prompt?
+
 | Feature | Primitive | Why |
 | --- | --- | --- |
-| create / delete a note | tool | It changes data, so the model decides when to call it and hosts can ask for confirmation. |
-| list / get a note | tool | The model needs to look notes up while it answers. |
-| a note's text at `note://{id}` | resource | Fixed address, read-only, and the user or app can attach it to the chat on purpose. |
-| "summarize my notes" | prompt | A ready-made request a person picks. |
-The same data is reachable all three ways. If I had to move one thing: `get_note` and the resource do almost the same job, but I kept both because some clients show only tools and some show resources.
+| Create / delete a note | Tool | These actions change data, so the model decides when to use them, and the host can ask for confirmation. |
+| List / get a note | Tool | The model uses these tools to find notes whenever it needs them. |
+| A note's text at `note://{id}` | Resource | It has a fixed address and is read-only. The user or app can choose to attach it to the chat. |
+| "Summarize my notes" | Prompt | It is a ready-made request that the user can select and use. |
+
+I understood that tools, resources, and prompts have different purposes. Tools are used to perform actions, resources provide information to read, and prompts give the model a ready-made instruction. I kept both `get_note` and the resource because they do almost the same job, but different clients may support tools or resources differently.
 
 ## Why MCP prompts are rarely used today, and how a skill is different
-A prompt is picked by the person, usually from a slash menu, and each client shows (or hides) prompts in its own way, so many users never see them. (added) A skill served over MCP (step 10) is different: the model itself decides to load it when the task needs it, it can hold longer instructions and files, and it travels with the server, so the same know-how works the same way in every client that supports skills.
+
+MCP prompts are usually selected by the user, for example from a slash menu. Different clients show prompts in different ways, and some may not show them at all. This is why many users may not use them.
+
+Skills work differently. The model can decide to load a skill when it needs it for a task. A skill can also contain detailed instructions and files. When served over MCP (Step 10), it comes with the server, so the same knowledge can be used across different clients that support skills.
 
 ## Why the list-changed notification only sometimes arrives
-When a note is created or deleted the server calls `handler.notify.resourcesChanged()`. It only reaches clients that have an open `subscriptions/listen` stream on the same handler in the same Worker instance, and it does nothing otherwise. (added) That is fine here because every client can still call `resources/list` again at any time.
+
+When I create or delete a note, the server calls `handler.notify.resourcesChanged()`.
+
+I learned that this notification only reaches clients that have an open `subscriptions/listen` stream on the same handler. Otherwise, the notification does not arrive.
+
+This is not a major issue because the client can always call `resources/list` again to get the latest notes.
 
 ## The `tag` argument
-Notes have no separate tag field yet, so `tag` is a focus word: the prompt tells the model to include only notes that mention it.
+
+My notes do not have a separate tag field yet. For now, I use `tag` as a focus word. The prompt tells the model to include only those notes that mention that word.
+
+## What each client showed
+
+- **Claude:** The prompt appears as "Summarize my notes" in the + menu under Plugins. When I ran it, Claude added the prompt text to the chat (`summarize_notes_text`) and then called `list_notes` to summarize the notes about Karachi (`claude.png`). I could not find an option in Claude chat to attach a note as a resource, so I used MCP Inspector to check the resource.
+- **MCP Inspector:** The Prompts tab shows `summarize_notes` and its message (`inspector.png`). The Resources tab shows the `note://` resources and lets me read a note (`inspector-resource.png`).
+- **ChatGPT:** In my test, ChatGPT showed only the tools. I used `@learn-mcp-step-03 What notes do I have?` and it called `list_notes` to show my 4 notes (`chatgpt.png`). I could not find an option to attach resources or run prompts in ChatGPT.
 
 ## Tests
-`npm test` runs 6 Vitest tests in the Workers runtime: the 3 notes tool tests from step 2, plus a created note appearing in `resources/list` and being readable with `resources/read`, an error for an unknown `note://` id, and `prompts/list` and `prompts/get` for `summarize_notes`.
+
+I ran `npm test`, which executes 6 Vitest tests inside the Workers runtime.
+
+These include the 3 notes tool tests from Step 2, along with:
+
+- Checking that a newly created note appears in `resources/list`.
+- Checking that the note can be read using `resources/read`.
+- Checking the error for an unknown `note://` ID.
+- Testing `prompts/list` and `prompts/get` for `summarize_notes`.
 
 ## How to run it
+
 - Local: `npm run dev`
 - Test: `npm test`
 - Deploy: `npm run deploy`
-## What each client showed
-- Claude: the prompt appears as "Summarize my notes" in the + menu under Plugins. Running it added the prompt text to the chat as an attachment (`summarize_notes_text`), and Claude then called `list_notes` and summarized the notes about Karachi (`claude.png`). (added) I did not find a place in the Claude chat to attach a note as a resource, so I show the resource in the MCP Inspector.
-- MCP Inspector: the Prompts tab shows `summarize_notes` and its message (`inspector.png`), and the Resources tab lists the `note://` resources and reads one (`inspector-resource.png`).
-- ChatGPT: in my test ChatGPT showed only the tools. `@learn-mcp-step-03 What notes do I have?` called `list_notes` and returned the 4 notes (`chatgpt.png`). I did not find a place to attach resources or run prompts in ChatGPT.
