@@ -1,0 +1,21 @@
+{
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_als"],
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.smile-mcp.workers.dev",
+    "CIMD_ALLOWED_HOSTS": "chatgpt.com,claude.ai,claude.com"
+  },
+  "kv_namespaces": [
+    { "binding": "NOTES", "id": "8aae9ecad99e43659b4a11f23e96cc52" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "6d80cea8-2b4a-4d73-b9bc-60aa38547f63",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
