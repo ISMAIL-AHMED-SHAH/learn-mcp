@@ -5,7 +5,7 @@
   "compatibility_flags": ["nodejs_als"],
   "vars": {
     "BETTER_AUTH_URL": "https://learn-mcp-step-04.smile-mcp.workers.dev",
-    "CIMD_ALLOWED_HOSTS": "chatgpt.com,claude.ai,claude.com"
+    "CIMD_ALLOWED_HOSTS": "chatgpt.com,claude.ai"
   },
   "kv_namespaces": [
     { "binding": "NOTES", "id": "8aae9ecad99e43659b4a11f23e96cc52" }
