@@ -1,0 +1,40 @@
+{
+  "name": "learn-mcp-step-06",
+  "version": "1.0.0",
+  "description": "Step 06: production data tools on Neon with Hyperdrive and row-level security",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc",
+    "migrate": "node scripts/migrate.mjs",
+    "seed": "node scripts/seed.mjs",
+    "app-password": "node scripts/set-app-password.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.8.4",
+    "@types/node": "^26.6.11",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.28",
+    "typescript": "^7.0.2",
+    "vitest": "4.1.12",
+    "wrangler": "^4.168.0"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.28",
+    "@better-auth/mcp": "1.7.28",
+    "@better-auth/oauth-provider": "1.7.28",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@neondatabase/serverless": "1.2.2",
+    "agents": "^0.34.1",
+    "better-auth": "1.7.28",
+    "pg": "8.23.1",
+    "zod": "^4.6.7"
+  }
+}
