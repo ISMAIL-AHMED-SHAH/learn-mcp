@@ -1,0 +1,14 @@
+# Copy to .dev.vars (git-ignored). Used by `npm run dev` and `npm test`.
+BETTER_AUTH_URL=http://localhost:8787
+BETTER_AUTH_SECRET=replace-with-a-long-random-value
+# Development branch, CONNECTOR role (npm run app-password writes this line for you)
+DEV_DATABASE_URL=postgresql://stockroom_app:password@host/dbname?sslmode=require
+# Keep this line if your network blocks Postgres port 5432
+DB_OVER_WEBSOCKET=true
+
+# The dedicated (enterprise) database needs no line of its own here: it is the same branch and
+# the same role, with the database name stockroom_enterprise (see src/tenant-databases.ts).
+
+# Two more git-ignored files, each with one OWNER_DATABASE_URL= line:
+#   .dev.vars.owner        development branch (scripts and tests)
+#   .dev.vars.production   graded branch (only `npm run ... -- --production`)

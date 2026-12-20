@@ -1,0 +1,38 @@
+{
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-24",
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.ismailahmedshahpk.workers.dev",
+    "CIMD_ALLOWED_HOSTS": "chatgpt.com,claude.ai"
+  },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-07-auth",
+      // Paste the ID printed by: npx wrangler d1 create learn-mcp-step-07-auth
+      "database_id": "827a53ff-a26b-48c7-8070-8740f6b5ddb4",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Postgres drivers need Node.js APIs, which this compatibility_date turns on by default.
+  // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
+"hyperdrive": [
+  {
+    "binding": "HYPERDRIVE",
+    "id": "ac858852e1294a5186adc25c0888a13c"
+  },
+  {
+    "binding": "HYPERDRIVE_ENTERPRISE",
+    "id": "0dd4010160864b54a50d461348840699"
+  }
+],
+  // Cache for per-company settings (keys start with org:<companyId>:).
+  "kv_namespaces": [
+    {
+      "binding": "SETTINGS_CACHE",
+      // Paste the ID printed by: npx wrangler kv namespace create learn-mcp-step-07-settings
+      "id": "4826202d16294ed296941e74e668b4fc"
+    }
+  ]
+}
