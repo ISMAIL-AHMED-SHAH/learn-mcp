@@ -8,7 +8,9 @@ I built an MCP server named `learn-mcp-step-01` and connected it to Claude as a 
 - `greet`: greets a person by their name.
 - `get_time`: returns the current date and time for a given timezone, such as Asia/Karachi or America/New_York. If no timezone is given it uses Asia/Karachi.
 
-Both tools work in Claude and in the MCP Inspector.
+Both tools work in Claude and in the MCP Inspector. In ChatGPT I called `greet` as a custom MCP server.
+
+Screenshots: `claude.png` and `chatgpt.png`.
 
 ## Why `createServer()` creates a new `McpServer` for every request
 Stateless means the server does not keep its own memory between requests. Every request is handled independently. Creating a new `McpServer` for each request keeps things clean and avoids carrying old session data into a new request. (added) Because of this, any copy of the Worker can answer any request, and anything that must be remembered later goes into a store like KV, D1 or Neon.
