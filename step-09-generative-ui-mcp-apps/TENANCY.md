@@ -1,0 +1,161 @@
+# TENANCY.md: how learn-mcp separates companies
+
+This server is multi-tenant: many companies use the same deployed Worker. This file records the
+decision, how it works, what is tested, and what is NOT covered. "Company" means a Better Auth
+organization; its id is the `org_id` claim in the verified token.
+
+## 1. The decision
+
+Three ways to separate companies in Postgres, and what each costs:
+
+| Pattern | Isolation | Cost / operations | Verdict here |
+| --- | --- | --- | --- |
+| **Shared tables + `org_id` + row-level security** | Logical. A bug can leak, but RLS is a second lock | Cheapest. One schema, one migration | **Default (shared tier).** Steps 5 and 6 |
+| Schema per company | Logical, in one database | Migrations run once per company; catalog bloat | Not used |
+| **Database per company** | Physical. A query cannot name another company's rows | One database + one Hyperdrive config + one migration target each | **Enterprise tier**, for the few companies that pay for it |
+
+**Both are built, behind one router.** A new company starts shared. A company can be moved to the
+enterprise tier; nothing in a tool changes, because tools never learn which database they use.
+Even the dedicated database keeps `org_id` and forced row-level security on every table (same
+migrations): a mistake in routing must not become a leak.
+
+*A dedicated database is a second database inside the same Neon branch* (`stockroom_enterprise`,
+see `src/tenant-databases.ts`), reached through its own Hyperdrive config
+(`HYPERDRIVE_ENTERPRISE`). That gives separate data, a separate Hyperdrive pool and separate
+migration state. It does NOT give separate compute or a separate Neon bill: the compute is shared
+by the branch. A company that needs those moves to its own Neon branch or project; only the
+Hyperdrive config's connection string and `DATABASE_BY_BINDING` change.
+
+## 2. How a request is handled
+
+```
+token (verified) -> claims { sub, org_id }
+  -> src/tenant.ts  resolveTenant()
+       1. membership + CURRENT role from D1 (every request: removal/demotion = next call)
+       2. src/router.ts resolveRoute(): public.tenants row of the SHARED database
+          -> { tier, binding } ; no row = shared ; invalid row = fail closed (503)
+  -> TenantContext { orgId, userId, role, tier, binding, requestId, inCompany(fn) }
+  -> tool code calls ctx.inCompany(fn): ONE transaction, company set with
+     set_config('app.tenant_id', orgId, true), in the company's database
+```
+
+* The company and user come **only from the verified token**. No tool takes a company or user id
+  as input (tested by reading `tools/list`). Tools that write use strict schemas, so a smuggled
+  `org_id` is an error; read tools ignore unknown keys.
+* `public.tenants` (the routing table) is readable by a company for **its own row only** and
+  **not writable** by the connector role: a company cannot choose its own database. Only the owner
+  script `scripts/set-tier.mjs` writes it.
+* If an enterprise company's Hyperdrive binding is missing, the request **fails**; it never
+  falls back to the shared database.
+* One log line per request starts with the company and shows where it went:
+  `{"org":"...","event":"tenant","tier":"enterprise","db":"HYPERDRIVE_ENTERPRISE",...}`.
+  `npx wrangler tail` shows it live.
+
+### Names that carry the company (`src/tenant.ts`)
+
+* `tenantKey(ctx, ...parts)` gives `org:<orgId>:<parts>` and **rejects** any part that could forge
+  another company's key (`:`, `/`, spaces, empty). Used for the KV cache.
+* `tenantObjectName(ctx, scope)` gives `org:<orgId>:user:<userId>` or `org:<orgId>`, for Durable
+  Objects (step 11).
+* `TenantEnvelope` (`envelopeOf`, `parseEnvelope`, `recheckEnvelope`): every queue message,
+  Workflow, task or event (steps 11 to 15) carries `{ orgId, userId, requestId }` and the handler
+  re-checks the user is still a member before touching data. Parsed as untrusted input.
+
+## 3. A company's life
+
+| Moment | How |
+| --- | --- |
+| Create | Better Auth creates the personal company at first sign-in (step 4). New companies are shared tier |
+| Move to enterprise | `node scripts/set-tier.mjs <id> enterprise [--production]` on a company with no data, then `npm run seed -- <id>`. It **refuses** if the company already has rows in the shared database (they would be left behind). It does not move data |
+| Invite | Tool `invite_member` (admin). Returns a link; **the server sends no email** |
+| Accept | Invitee opens the link (`/accept-invitation?id=...`), signed in, and presses Accept |
+| Switch company | No tool does it. Disconnect and connect again, then choose the company. `list_my_companies` says so |
+| Remove | Tool `remove_member` (admin). The member row is deleted, so the next call is refused; their consent and tokens for that company are deleted too |
+| Close | `node scripts/close-company.mjs <id> --really-close [--production]` deletes the company's rows and settings and its routing row, then prints the D1 and KV commands for the rest |
+
+Invitations and removal write through **Better Auth's own database adapter**
+(`(await auth.$context).adapter`), because the organization plugin's endpoints expect a signed-in
+browser session, not the connector's OAuth token. Each function checks the caller is an admin
+**itself** (`src/members.ts`), and takes the company from the token.
+
+### The invitation limit (read this)
+
+The server sends no email and does not verify email addresses. So an invitation is a **secret
+link**: it works only for a person who (1) has the unguessable invitation id, and (2) is signed in
+with the **exact address the admin typed**. The role is the one the admin chose. It expires after
+48 hours, works once, and every failure returns the same message (no hint whether the id or the
+address was wrong).
+
+What this does not stop: someone who gets the link AND signs up with the invited address (nobody
+proves they own it). Treat the link like a password and send it privately. Real address
+verification needs sending email, which is out of scope for this step.
+
+### Settings and limits
+
+`get_company_settings` (any member) and `update_company_settings` (admin only): currency, fiscal
+year start month, large-sale threshold. The same code for every company, different values.
+Source of truth: `public.company_settings` in the company's own database (RLS). Cache: Workers KV
+under `org:<orgId>:settings`, 5 minutes; an update clears the entry. A cache entry that fails the
+schema is ignored and the database wins. KV is eventually consistent: another location can serve
+the old value for up to about a minute after an update. That is fine for settings, and the reason
+KV is only a cache here.
+
+## 4. Single sign-on (optional, NOT built)
+
+Not built in this step; it needs a new package (`@better-auth/sso`, 14-day wait) and a real
+identity provider to test against. How it would differ from step 4: in step 4 every person signs
+in with their own password at this server. With SSO the company's identity provider proves who the
+person is, and the person is added to that company automatically. What does NOT change: the token
+still carries one `org_id`, and `resolveTenant` still checks membership on every request.
+A person who belongs to two companies still has two connections, one per company; signing in
+through company X's SSO does not give access to company Y.
+
+## 5. What the tests prove
+
+All in `test/tenancy/` (plus the updated `test/matrix.spec.ts`). `npm test` runs everything.
+
+| File | What it proves |
+| --- | --- |
+| `tenant.spec.ts` | Key and object names always carry the company and reject forged parts; envelopes are validated and re-checked against current membership; a token for a company you are not in is refused |
+| `routing.spec.ts` | Shared company to shared database, enterprise company to the dedicated one (`current_database()` differs); each company's rows exist only in its own database; a MISROUTED company still sees nothing; missing binding fails instead of falling back; both databases have the same migrations; connector cannot write `tenants`; closing a company deletes only its rows |
+| `isolation.spec.ts` | **Cross-tenant data matrix across databases**, in both directions (shared A vs dedicated E, and E vs A), as the connector role AND with row-level security bypassed (so a forgotten `where org_id = $1` fails): record everything one company can read, poison the other company's data, answers must not move; writes against the other company's names are "not found" in the same words as names nobody has. Raw SQL with the WHERE removed returns only the caller's rows. No tool accepts a company/user id; smuggled ids change nothing; resources and prompts expose no company data; a token for another company is refused; one person in two companies has two separate views, and removal from one leaves the other |
+| `settings.spec.ts` | Admin only; partial updates; demotion applies on the next call; settings rows live in the right database; every KV key starts with its company; an update clears only that company's entry; a bad cache entry is ignored; E's cache entry is never served to A |
+| `members.spec.ts` | Invite, replace, accept (right address only, role as invited, single use, identical error for every failure), the accept endpoint needs session and origin, remove (next call refused, not yourself, not the last admin, unknown email and another company's member look identical), cleanup of grants |
+
+### Planted-bug proof: do the tests really fail?
+
+`node scripts/plant-bug.mjs` plants **one bug at a time** in `src/`, runs the tests, requires them
+to FAIL, and restores the file (also on Ctrl+C). `--list` shows the bugs.
+
+| Planted bug | Caught by |
+| --- | --- |
+| a query forgets `where org_id = $1` | the "queries alone" matrix (RLS alone would have hidden it, which is why that run exists) |
+| router sends an enterprise company to the shared database | routing, isolation |
+| a cache key is built without the company | tenant, settings |
+| membership is not checked (removed member keeps access) | tenant, isolation, members |
+| settings admin check removed | settings |
+| remove-member admin check removed | members |
+| invitation accepted with a different email | members |
+
+### Results
+
+* Run in a sandbox against **local PostgreSQL 16** shaped like Neon (owner role is not a
+  superuser and has BYPASSRLS): **10 test files, 98 tests, all passed**; typecheck clean; all 7
+  planted bugs caught.
+* Run on your Neon development branch (`step-07-dev`): _paste the `npm test` summary line here
+  after you run it._
+
+## 6. Not covered, on purpose
+
+* Moving an existing company's data between tiers (`set-tier.mjs` refuses instead).
+* Email delivery and address verification (see the invitation limit).
+* Per-company rate limits and quotas (step 16) and per-tenant observability dashboards (step 17).
+* Separate Neon compute for the dedicated database (see section 1).
+
+## Step 08: search by meaning
+`policy_documents`, `policy_passages` and the product vectors live in the company's own database,
+with `org_id` in every key and forced row-level security. The company comes from the token.
+`test/tenancy/search.spec.ts` gives three companies the same rules with different tags, and checks
+the search with both guards, with the query filter alone (owner role) and with row-level security
+alone. Planted bugs: `policy-filter-removed`, `product-filter-removed`, `never-abstains`,
+`document-admin-check-removed`.
