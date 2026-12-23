@@ -88,7 +88,7 @@ const tableShape = z.object({
 
 // Called on EVERY request: nothing about a request is kept between calls.
 function createServer(who: TenantContext): McpServer {
-  const server = new McpServer({ name: "learn-mcp-step-08", version: "1.0.0" });
+  const server = new McpServer({ name: "learn-mcp-step-09", version: "1.0.0" });
   // Every business query goes through this: one transaction, scoped to the token's company,
   // in the database the router chose for that company. A tool never learns which one.
   const inCompany = who.inCompany;
@@ -360,7 +360,7 @@ export async function withIdentity(
     return jsonResponse({ error: "forbidden", error_description: result.message }, result.status);
   }
   const { tenant } = result;
-  // One log line per request, starting with the company: `wrangler tail` shows which
+  // One log line per request, starting with the company: `npx cf observability tail` shows which
   // database each company's queries are sent to.
   console.log(JSON.stringify({ org: tenant.orgId, event: "tenant", tier: tenant.tier, db: tenant.binding, requestId: tenant.requestId }));
   const authInfo = {

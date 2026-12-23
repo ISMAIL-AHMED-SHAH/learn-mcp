@@ -1,7 +1,7 @@
 // The databases a company's data can live in. No imports on purpose: the Worker and the
 // Node scripts (migrations, seeding) both read this one file, so they can never disagree.
 //
-// Each name is a Hyperdrive binding in wrangler.jsonc. The shared database is the one in the
+// Each name is a Hyperdrive binding in cloudflare.config.ts. The shared database is the one in the
 // Neon connection string itself. A dedicated database is a second database inside the same
 // Neon branch (see TENANCY.md for why, and for how to move one to its own branch or project).
 export const TENANT_BINDINGS = ["HYPERDRIVE", "HYPERDRIVE_ENTERPRISE"] as const;

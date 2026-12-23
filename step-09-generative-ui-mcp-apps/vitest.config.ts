@@ -21,7 +21,7 @@ process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE 
 export default defineConfig({
   plugins: [
     cloudflareTest({
-      wrangler: { configPath: "./wrangler.jsonc" },
+      config: true, // cloudflare.config.ts
       // Unit tests and CI need no network and no Cloudflare login: the AI binding stays off
       // and the deterministic test embedder is used instead.
       remoteBindings: false,

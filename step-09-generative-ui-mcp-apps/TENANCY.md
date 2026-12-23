@@ -49,7 +49,7 @@ token (verified) -> claims { sub, org_id }
   falls back to the shared database.
 * One log line per request starts with the company and shows where it went:
   `{"org":"...","event":"tenant","tier":"enterprise","db":"HYPERDRIVE_ENTERPRISE",...}`.
-  `npx wrangler tail` shows it live.
+  `npx cf observability tail --worker learn-mcp-step-09` shows it live.
 
 ### Names that carry the company (`src/tenant.ts`)
 
