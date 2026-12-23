@@ -12,12 +12,6 @@ function vars(file: string): Record<string, string> {
 const local = { ...vars(".dev.vars"), ...vars(".dev.vars.owner") };
 const setting = (name: string) => process.env[name] || local[name] || "";
 
-// Local mode needs some connection string for the Hyperdrive binding to start.
-process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE ||=
-  setting("DEV_DATABASE_URL") || "postgresql://user:password@localhost:5432/unused";
-process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE ||=
-  setting("DEV_DATABASE_URL") || "postgresql://user:password@localhost:5432/unused";
-
 export default defineConfig({
   plugins: [
     cloudflareTest({

@@ -12,6 +12,22 @@ import path from "node:path";
 const BACKUP = ".plant-bug-backup";
 const BUGS = [
   {
+    id: "form-customers-filter-removed",
+    what: "the order form lists every company's customers",
+    file: "src/order-form.ts",
+    find: "from public.customers\nwhere org_id = $1",
+    replace: "from public.customers\nwhere $1::text is not null",
+    tests: ["test/matrix.spec.ts"], // two companies in the SAME database
+  },
+  {
+    id: "form-products-filter-removed",
+    what: "the order form lists every company's products and prices",
+    file: "src/order-form.ts",
+    find: "from public.products\nwhere org_id = $1",
+    replace: "from public.products\nwhere $1::text is not null",
+    tests: ["test/matrix.spec.ts"], // two companies in the SAME database
+  },
+  {
     id: "where-removed",
     what: "a query forgets its 'where org_id = $1' (row-level security alone would hide it)",
     file: "src/sales.ts",

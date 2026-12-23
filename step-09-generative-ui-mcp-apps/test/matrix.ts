@@ -20,6 +20,8 @@ async function everyRead(actor: Claims): Promise<Record<string, unknown>> {
     ["list_orders", { customer: "a", product: "a", limit: 50 }],
     ["list_orders", { customer: MARKER }],
     ["list_orders", { product: MARKER }],
+    ["open_order_form", {}],
+    ["open_order_form", { customer_email: "new@only-a.example", items: [{ product: `Secret Gadget ${MARKER}`, quantity: 1 }] }],
     ["get_sales_summary", { group_by: "month", limit: 24 }],
     ["get_sales_summary", { group_by: "product", limit: 24 }],
     ["get_sales_summary", { group_by: "customer", limit: 24 }],
@@ -39,7 +41,7 @@ async function everyRead(actor: Claims): Promise<Record<string, unknown>> {
     // run outside forTenant) would "not change" when A changes, and pass.
     if (args.customer !== MARKER && args.product !== MARKER) {
       const data = r.structuredContent as Record<string, unknown>;
-      const lists = ["orders", "rows", "normalized", "tables"].filter((k) => k in data);
+      const lists = ["orders", "rows", "normalized", "tables", "customers", "products"].filter((k) => k in data);
       for (const k of lists) expect((data[k] as unknown[]).length, `${name} ${JSON.stringify(args)}: ${k}`).toBeGreaterThan(0);
     }
     results[`${name} ${JSON.stringify(args)}`] = r.structuredContent;

@@ -1,5 +1,4 @@
 # Copy to .dev.vars (git-ignored). Used by `npm run dev` and `npm test`.
-BETTER_AUTH_URL=http://localhost:8787
 BETTER_AUTH_SECRET=replace-with-a-long-random-value
 # Development branch, CONNECTOR role (npm run app-password writes this line for you)
 DEV_DATABASE_URL=postgresql://stockroom_app:password@host/dbname?sslmode=require
@@ -13,7 +12,7 @@ DB_OVER_WEBSOCKET=true
 #   .dev.vars.owner        development branch (scripts and tests)
 #   .dev.vars.production   graded branch (only `npm run ... -- --production`)
 
-# Step 08. Only for "node scripts/embed.mjs" and "npm run eval:retrieval" on your machine.
+# From step 08. Only for "node scripts/embed.mjs" and "npm run eval:retrieval" on your machine.
 # Put these two lines in a separate git-ignored file, .dev.vars.workers-ai:
 #   CLOUDFLARE_ACCOUNT_ID=your-account-id
 #   WORKERS_AI_API_TOKEN=a-token-with-workers-ai-permission

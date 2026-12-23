@@ -4,7 +4,13 @@ import { bindings, defineConfig } from "cf/config";
 //
 // The REPLACE_... IDs belong to resources that do not exist yet. SETUP.md creates each one
 // and says which line to paste its ID into. Never reuse step 08's IDs: that step is still graded.
-export default defineConfig({
+// cf dev needs an address here before it starts, but local runs never use it: they connect with
+// DEV_DATABASE_URL from .dev.vars (see src/db.ts). It is not a real server or password.
+const dev = { connectionString: "postgresql://user:password@localhost:5432/unused" };
+
+const LIVE_URL = "https://learn-mcp-step-09.ismailahmedshahpk.workers.dev";
+
+export default defineConfig(({ mode }) => ({
   worker: {
     name: "learn-mcp-step-09",
     // This step was created on 2026-12-23, but cf is pinned to a release over 14 days old, and
@@ -13,19 +19,20 @@ export default defineConfig({
     compatibilityDate: "2026-12-21",
     entrypoint: "src/index.ts",
     env: {
-      BETTER_AUTH_URL: bindings.text("https://learn-mcp-step-09.ismailahmedshahpk.workers.dev"),
+      // This server's own address. "npm run dev" runs in development mode, on this computer.
+      BETTER_AUTH_URL: bindings.text(mode === "development" ? "http://localhost:8787" : LIVE_URL),
       CIMD_ALLOWED_HOSTS: bindings.text("chatgpt.com,claude.ai"),
       // A secret: only its name is here. The value is set with: npx cf workers secrets update
       BETTER_AUTH_SECRET: bindings.secret(),
       // Sign-in data only. Its migrations are in migrations/ (cf takes the folder as --dir).
       AUTH_DB: bindings.d1({ name: "learn-mcp-step-09-auth", id: "REPLACE_WITH_D1_ID" }),
       // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
-      HYPERDRIVE: bindings.hyperdrive({ id: "REPLACE_WITH_SHARED_HYPERDRIVE_ID" }),
-      HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "REPLACE_WITH_ENTERPRISE_HYPERDRIVE_ID" }),
+      HYPERDRIVE: bindings.hyperdrive({ id: "REPLACE_WITH_SHARED_HYPERDRIVE_ID", dev }),
+      HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "REPLACE_WITH_ENTERPRISE_HYPERDRIVE_ID", dev }),
       // Cache for per-company settings (keys start with org:<companyId>:).
       SETTINGS_CACHE: bindings.kv({ id: "REPLACE_WITH_KV_ID" }),
       // Workers AI, for the bge-m3 embeddings model (src/embed.ts).
       AI: bindings.ai({}),
     },
   },
-});
+}));

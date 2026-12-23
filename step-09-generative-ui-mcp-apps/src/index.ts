@@ -11,9 +11,10 @@ import { isAdmin, listCompanies, listMembers, lookupRole } from "./identity";
 import { acceptInvitation, type AuthAdapter } from "./members";
 import { acceptInvitationPage, consentPage, homePage, loginPage, selectCompanyPage } from "./pages";
 import { COMPARISON_NAMES, COMPARISONS, QUESTION_NAMES, QUESTIONS } from "./questions";
-import { forbidden, recoverable } from "./results";
+import { forbidden } from "./results";
+import { registerScreens } from "./screens";
 import { registerSearchTools } from "./search-tools";
-import { createOrder, listOrders, salesSummary, SUMMARY_GROUPS, type Order } from "./sales";
+import { registerSalesTools } from "./sales-tools";
 import { resolveTenant, tenantFrom, type TenantContext, type TenantInfo } from "./tenant";
 
 const MAX_ROWS = 100;
@@ -59,25 +60,6 @@ union all select 'categories', count(*)::int from public.categories where org_id
 union all select 'products', count(*)::int from public.products where org_id = $1
 union all select 'orders', count(*)::int from public.orders where org_id = $1
 union all select 'order_items', count(*)::int from public.order_items where org_id = $1`;
-
-const dateInput = z.iso.date().describe("A date as YYYY-MM-DD");
-
-const orderShape = z.object({
-  order_id: z.number(),
-  order_date: z.string(),
-  customer_id: z.number(),
-  customer: z.string(),
-  customer_email: z.string(),
-  total: z.number(),
-  items: z.array(
-    z.object({ product_id: z.number(), product: z.string(), quantity: z.number(), unit_price: z.number() }),
-  ),
-});
-
-function orderText(o: Order): string {
-  const items = o.items.map((i) => `${i.quantity} x ${i.product} @ ${i.unit_price}`).join(", ");
-  return `#${o.order_id} ${o.order_date} ${o.customer} <${o.customer_email}> total ${o.total}: ${items}`;
-}
 
 const tableShape = z.object({
   table: z.string(),
@@ -202,105 +184,8 @@ function createServer(who: TenantContext): McpServer {
     },
   );
 
-  server.registerTool(
-    "list_orders",
-    {
-      description:
-        "List your company's orders with their lines, newest first, one page at a time. Filter by date range, by customer (part of the name, or the exact email) or by product (part of the name). To get the next page, call again with the same filters and the next_cursor from the last result. For totals, use get_sales_summary instead of paging through everything.",
-      inputSchema: z.object({
-        from_date: dateInput.optional(),
-        to_date: dateInput.optional(),
-        customer: z.string().trim().min(1).max(100).optional().describe("Part of a customer name, or their email"),
-        product: z.string().trim().min(1).max(100).optional().describe("Part of a product name"),
-        limit: z.number().int().min(1).max(50).default(20).describe("Orders per page"),
-        cursor: z.string().max(100).optional().describe("next_cursor from the previous page"),
-      }),
-      outputSchema: z.object({
-        matching_orders: z.number(),
-        orders: z.array(orderShape),
-        next_cursor: z.string().nullable(),
-      }),
-      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-    },
-    async ({ limit, cursor, ...filters }) => {
-      try {
-        const page = await inCompany((query) => listOrders(query, who.orgId, filters, limit, cursor));
-        const head = `${page.matching_orders} order(s) match; ${page.orders.length} on this page.`;
-        const more = page.next_cursor ? `\nMore: call again with cursor "${page.next_cursor}".` : "";
-        const text = `${head}\n${page.orders.map(orderText).join("\n")}${more}`;
-        return { content: [{ type: "text" as const, text }], structuredContent: page };
-      } catch (error) {
-        return recoverable(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    "get_sales_summary",
-    {
-      description:
-        "Total your company's sales (orders, units, revenue), grouped by month, product or customer, optionally within a date range. Months are newest first; products and customers are highest revenue first. Use this for 'how much' and 'which is biggest' questions.",
-      inputSchema: z.object({
-        group_by: z.enum(SUMMARY_GROUPS).describe("What each row totals"),
-        from_date: dateInput.optional(),
-        to_date: dateInput.optional(),
-        limit: z.number().int().min(1).max(24).default(12).describe("Most rows to return"),
-      }),
-      outputSchema: z.object({
-        group_by: z.string(),
-        totals: z.object({ orders: z.number(), units: z.number(), revenue: z.number() }),
-        rows: z.array(
-          z.object({ label: z.string(), orders: z.number(), units: z.number(), revenue: z.number() }),
-        ),
-        truncated: z.boolean(),
-      }),
-      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-    },
-    async ({ group_by, limit, ...period }) => {
-      const summary = await inCompany((query) => salesSummary(query, who.orgId, group_by, period, limit));
-      const { totals, rows, truncated } = summary;
-      const text =
-        `Totals: ${totals.orders} orders, ${totals.units} units, revenue ${totals.revenue}\n` +
-        (rows.length === 0 ? "(no rows)" : textTable(rows)) +
-        (truncated ? "\n(more rows not shown: raise 'limit' or narrow the dates)" : "");
-      return { content: [{ type: "text" as const, text }], structuredContent: { group_by, ...summary } };
-    },
-  );
-
-  server.registerTool(
-    "create_order",
-    {
-      description:
-        "Record a new order for one of your company's existing customers. Give the customer's email and each product's full name with a quantity. Prices come from the catalog and cannot be set. This writes data: check the details with the user first, and do not call it again for the same order after it succeeds.",
-      inputSchema: z.strictObject({
-        customer_email: z.string().trim().min(3).max(200).describe("Email of an existing customer"),
-        order_date: dateInput.optional().describe("YYYY-MM-DD; today if left out"),
-        items: z
-          .array(
-            z.strictObject({
-              product: z.string().trim().min(1).max(100).describe("Full product name"),
-              quantity: z.number().int().min(1).max(1000),
-            }),
-          )
-          .min(1)
-          .max(20)
-          .describe("One line per product"),
-      }),
-      outputSchema: z.object({ order: orderShape }),
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    },
-    async (input) => {
-      try {
-        const order = await inCompany((query) => createOrder(query, who.orgId, input));
-        return {
-          content: [{ type: "text" as const, text: `Order saved.\n${orderText(order)}` }],
-          structuredContent: { order },
-        };
-      } catch (error) {
-        return recoverable(error);
-      }
-    },
-  );
+  // Step 9: orders, sales totals and the order form, with their screens.
+  registerSalesTools(server, who, env.SETTINGS_CACHE);
 
   // Admin only. The role was read from the database for THIS request, and the check is
   // here in the handler, because hiding a tool from a list does not stop a direct call.
@@ -331,6 +216,7 @@ function createServer(who: TenantContext): McpServer {
     },
   );
 
+  registerScreens(server);
   // Step 7: settings, the company list, invitations and removal.
   registerCompanyTools(server, who, env);
   // Step 8: search by meaning.

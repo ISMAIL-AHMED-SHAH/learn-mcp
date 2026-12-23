@@ -28,6 +28,6 @@ try {
 }
 console.log(`
 Still to do by hand for ${orgId}:
-  1. Sign-in rows (D1): npx wrangler d1 execute <your-auth-database> --remote --command "delete from invitation where organizationId = '${orgId}'; delete from member where organizationId = '${orgId}'; delete from organization where id = '${orgId}'"
-  2. Cached settings (KV): npx wrangler kv key delete "org:${orgId}:settings" --binding SETTINGS_CACHE --remote
+  1. Sign-in rows (D1): npx cf d1 raw <your-auth-database-id> --sql "delete from invitation where organizationId = '${orgId}'; delete from member where organizationId = '${orgId}'; delete from organization where id = '${orgId}'"
+  2. Cached settings (KV): npx cf kv keys delete "org:${orgId}:settings" --namespace-id <SETTINGS_CACHE id>
   3. Write down when and why the company was closed.`);

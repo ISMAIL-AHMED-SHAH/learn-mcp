@@ -159,3 +159,15 @@ with `org_id` in every key and forced row-level security. The company comes from
 the search with both guards, with the query filter alone (owner role) and with row-level security
 alone. Planted bugs: `policy-filter-removed`, `product-filter-removed`, `never-abstains`,
 `document-admin-check-removed`.
+
+## Step 09: screens in the chat
+* **The screens hold no company data.** The three `ui://stockroom/...` resources are the same HTML for
+  every company (`test/screens.spec.ts` compares them). Data arrives only in a tool result.
+* **A click acts as the signed-in user.** A widget has no token. Next page and Save order go through
+  the host as ordinary `list_orders` and `create_order` calls, so the company, membership and names
+  are checked again on the server each time.
+* **`open_order_form`** reads the company's customers and catalog through `inCompany`, and each query
+  also names the company. Another company's customer or product is reported as "not found".
+  Planted bugs: `form-customers-filter-removed`, `form-products-filter-removed`.
+* **Names are untrusted text.** React writes them as text, so a name that contains HTML never runs.
+* Hyperdrive is created with query caching off, for both databases.
