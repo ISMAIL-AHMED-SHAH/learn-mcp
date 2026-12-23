@@ -112,7 +112,7 @@ erDiagram
 ## Screenshots
 
 - `claude.png`, `chatgpt.png`: a business question and the comparison of the two designs.
-- `chatgpt2.png`: ChatGPT explaining the schema with `describe_schema`.
+- `claude2.png`, `chatgpt2.png`: Claude and ChatGPT explaining the schema with `describe_schema`. The row counts are for the connected company only, and the company connected in `claude2.png` had no sales data, so it shows 0 rows.
 
 ## Reflection
 
