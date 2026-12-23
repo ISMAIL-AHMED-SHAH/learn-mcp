@@ -21,18 +21,18 @@ create table staging.flat_sales (
 
 with customers(i, name, email, city) as (
   values
-    (0,  'Ayesha Takiya',   'ayesha.takiya@example.com',     'Lahore'),
-    (1,  'Bilawal Bhutto',  'bilawal.bhutto@example.com',    'Karachi'),
-    (2,  'Asadullah',       'asadullah @example.com',        'Karachi'),
-    (3,  'Usman Dar',       'usman.dar@example.com',         'Faisalabad'),
-    (4,  'Hira Siddiqui',   'hira.siddiqui@example.com',     'Karachi'),
-    (5,  'Omar Farooq',     'omar.farooq@example.com',       'Lahore'),
-    (6,  'Zainab Lakhani',  'zainab.lakhani@example.com',    'Multan'),
-    (7,  'Hamza Sharif',    'hamza.sharif@example.com',      'Rawalpindi'),
-    (8,  'Maryam Nawaz',    'maryam.nawaz@example.com',      'Lahore'),
-    (9,  'Kamran Tessori',  'kamran.tessori@example.com',    'Lahore'),
-    (10, 'Punja Jinah',     'punja.jinah@example.com',       'Hyderabad'),
-    (11, 'Zia Khan',        'zia.khan@example.com',          'Quetta')
+    (0,  'Ayesha Khan',     'ayesha.khan@example.com',     'Lahore'),
+    (1,  'Bilal Ahmed',     'bilal.ahmed@example.com',     'Karachi'),
+    (2,  'Sana Malik',      'sana.malik@example.com',      'Islamabad'),
+    (3,  'Usman Raza',      'usman.raza@example.com',      'Faisalabad'),
+    (4,  'Hira Siddiqui',   'hira.siddiqui@example.com',   'Karachi'),
+    (5,  'Omar Farooq',     'omar.farooq@example.com',     'Lahore'),
+    (6,  'Zainab Hussain',  'zainab.hussain@example.com',  'Multan'),
+    (7,  'Hamza Sheikh',    'hamza.sheikh@example.com',    'Rawalpindi'),
+    (8,  'Maryam Iqbal',    'maryam.iqbal@example.com',    'Peshawar'),
+    (9,  'Kamran Butt',     'kamran.butt@example.com',     'Lahore'),
+    (10, 'Noor Fatima',     'noor.fatima@example.com',     'Hyderabad'),
+    (11, 'Danish Qureshi',  'danish.qureshi@example.com',  'Quetta')
 ),
 products(i, name, category, price) as (
   values
