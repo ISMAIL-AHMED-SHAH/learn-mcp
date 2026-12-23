@@ -109,6 +109,11 @@ erDiagram
 - A `wrangler d1` id got pasted twice into one line and the remote migration failed with "Invalid uuid": I fixed the id, nothing was changed on the old database.
 - I expected 503 rows after 1NF and got 502, because one of my three split cells already held a single product.
 
+## Screenshots
+
+- `claude.png`, `chatgpt.png`: a business question and the comparison of the two designs.
+- `chatgpt2.png`: ChatGPT explaining the schema with `describe_schema`.
+
 ## Reflection
 
 1. **What I learned:** I learned that in a messy spreadsheet, the same information can be stored in different places, which can create conflicts. For example, Ayesha's city or the price of a notebook may be different in different rows. Normalization helps keep each piece of information in one place. I also learned that adding `org_id` to database keys helps prevent one company from accessing another company's data.

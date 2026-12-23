@@ -32,3 +32,11 @@ The `try/catch` handles errors safely. If someone enters an invalid timezone, th
 
 ## Known npm audit warnings
 `npm audit` reports 5 issues (cross-spawn, ws and the packages that depend on them). (added) As far as I checked, they are in dev tools or in code the Worker does not run, and the only fix npm offers would downgrade wrangler to version 3, so I left them as they are for now.
+
+## Reflection
+
+1. **What I learned:** I learned that a stateless server does not remember anything between requests, so it creates a new `McpServer` each time. If something has to be remembered, it needs a store like KV or a database.
+
+2. **What was difficult:** I had an npm version conflict because `agents` needed a different version of the MCP server package. I installed the matching version instead of forcing it. My first deploy also failed until I verified my Cloudflare email.
+
+3. **What I want to learn next:** I want to learn how to save data properly and design tools that the model uses correctly.

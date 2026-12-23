@@ -67,3 +67,11 @@ These include the 3 notes tool tests from Step 2, along with:
 - Local: `npm run dev`
 - Test: `npm test`
 - Deploy: `npm run deploy`
+
+## Reflection
+
+1. **What I learned:** I learned the difference between the three: tools do actions, resources give information to read, and prompts are ready-made instructions that the user picks.
+
+2. **What was difficult:** Clients do not show everything. I could not find a way to attach a note as a resource in Claude chat, and ChatGPT showed only the tools. I used MCP Inspector to check the resources and wrote down what each client showed.
+
+3. **What I want to learn next:** I want to add sign-in, so that each user sees only their own notes.

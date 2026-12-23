@@ -36,3 +36,11 @@ See `TOOL-DESIGN-COMPARISON.md` for a deliberately bad tool compared with the go
 - Deploy: `npm run deploy`
 ## ChatGPT
 Works in ChatGPT as a custom MCP server (called with @learn-mcp-step-02). Screenshot: chatgpt.png.
+
+## Reflection
+
+1. **What I learned:** I learned that a clear description and a proper input schema help the model pick the right tool and send the right values. I also learned why notes should be in KV and not in the Worker's memory.
+
+2. **What was difficult:** My first `npm test` found no tests because the test file did not exist yet. I created it and all 3 tests passed. I also had to add the KV namespace id to `wrangler.jsonc` by hand.
+
+3. **What I want to learn next:** I want to understand resources and prompts, and when to use them instead of a tool.
