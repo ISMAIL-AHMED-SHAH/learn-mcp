@@ -1,0 +1,46 @@
+name: step-08
+on:
+  push:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-ci.yml"]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # A throwaway database inside this job. Nothing here is a real secret.
+      OWNER_DATABASE_URL: postgresql://neonish:ci-only@localhost:5432/stockroom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: An owner like Neon's (not a superuser, bypasses row-level security)
+        env:
+          PGPASSWORD: ci-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create role neonish login password 'ci-only' createrole createdb bypassrls"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -d template1 -c "create extension vector"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create database stockroom owner neonish"
+      - run: npm ci
+      - name: Local settings, migrations and the connector role
+        run: |
+          printf 'OWNER_DATABASE_URL=%s\n' "$OWNER_DATABASE_URL" > .dev.vars.owner
+          printf 'BETTER_AUTH_URL=http://localhost:8787\nBETTER_AUTH_SECRET=ci-only-secret-0123456789abcdef0123\n' > .dev.vars
+          node scripts/create-tenant-database.mjs
+          node scripts/migrate-all.mjs
+          node scripts/set-app-password.mjs
+      - run: npm run typecheck
+      - run: npm test
+      - name: Retrieval question set (test embedder)
+        run: node scripts/eval-retrieval.mjs --test-embedder

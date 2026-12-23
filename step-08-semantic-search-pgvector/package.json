@@ -1,0 +1,48 @@
+{
+  "name": "learn-mcp-step-08",
+  "version": "1.0.0",
+  "description": "Step 08: search by meaning with pgvector, answers that cite or abstain",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc",
+    "test:tenancy": "vitest run test/tenancy",
+    "prove-isolation": "node scripts/plant-bug.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "migrate:all": "node scripts/migrate-all.mjs",
+    "db:create-tenant": "node scripts/create-tenant-database.mjs",
+    "set-tier": "node scripts/set-tier.mjs",
+    "close-company": "node scripts/close-company.mjs",
+    "seed": "node scripts/seed.mjs",
+    "embed": "node scripts/embed.mjs",
+    "eval:retrieval": "node scripts/eval-retrieval.mjs",
+    "app-password": "node scripts/set-app-password.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.8.4",
+    "@types/node": "^26.6.11",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.28",
+    "typescript": "^7.0.2",
+    "vitest": "4.1.12",
+    "wrangler": "^4.168.0"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.28",
+    "@better-auth/mcp": "1.7.28",
+    "@better-auth/oauth-provider": "1.7.28",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@neondatabase/serverless": "1.2.2",
+    "agents": "^0.34.1",
+    "better-auth": "1.7.28",
+    "pg": "8.23.1",
+    "zod": "^4.6.7"
+  }
+}

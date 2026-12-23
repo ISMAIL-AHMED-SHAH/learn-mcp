@@ -1,0 +1,42 @@
+{
+  "name": "learn-mcp-step-08",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-24",
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-08.ismailahmedshahpk.workers.dev",
+    "CIMD_ALLOWED_HOSTS": "chatgpt.com,claude.ai"
+  },
+  // Workers AI, for the bge-m3 embeddings model (src/embed.ts).
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-08-auth",
+      // Paste the ID printed by: npx wrangler d1 create learn-mcp-step-08-auth
+      "database_id": "b78b8c2e-255e-43ac-bb7a-36b1189cf0f9",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Postgres drivers need Node.js APIs, which this compatibility_date turns on by default.
+  // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // The SHARED database. Paste the ID printed by: npx wrangler hyperdrive create (see SETUP.md)
+      "id": "362c71153974433bbdbf3c8e1795becd"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      // The DEDICATED database (enterprise tier). Its own config, its own ID.
+      "id": "956b0847a3ec43a5a4873f79a1759532"
+    }
+  ],
+  // Cache for per-company settings (keys start with org:<companyId>:).
+  "kv_namespaces": [
+    {
+      "binding": "SETTINGS_CACHE",
+      // Paste the ID printed by: npx wrangler kv namespace create learn-mcp-step-08-settings
+      "id": "edfb7a0bf435417eb527b49a9a067a24"
+    }
+  ]
+}
