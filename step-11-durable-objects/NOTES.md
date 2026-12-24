@@ -57,9 +57,18 @@ Setup, deploy and seeding commands are in `SETUP.md`, and `STATE.md` explains th
 
 - `claude.png`: a draft built over several messages in Claude, then order #253
 - `claude-rate-limit.png`: the refusal in Claude, with the time to try again
-- `chatgpt.png`: the draft in ChatGPT, then order #254
+- `chatgpt-draft-start.png`: the first two messages of that draft in ChatGPT
+- `chatgpt.png`: the finished draft in ChatGPT, then order #254
 - `chatgpt-rate-limit.png`: the refusal in ChatGPT, in one of the four chats
 
 ## Practice
 
 Practice:
+
+## Reflection
+
+1. **What I learned:** I learned that a Durable Object gives each user their own small store that is always exact. A draft order can stay there between messages, and only a submit turns it into a real order in Neon. I also saw that the rate limit belongs to the user, not to the chat. Four ChatGPT chats together got 20 changes, and then each one was refused.
+
+2. **What was difficult:** Showing the rate limit in Claude was harder than I expected. One chat made only about 12 calls in a minute, so it was never refused. Running three chats at the same time solved it. I also reached the free plan limits, 10 branches in Neon and 10 Hyperdrive configs in Cloudflare. So the live server runs without the separate enterprise connection.
+
+3. **What I want to learn next:** I want to learn how to plan the next steps within the free limits, because each step needs its own database connection. I also want to see what happens to a job that is too long for one tool call. The next step is Queues, where a big import runs in the background.
