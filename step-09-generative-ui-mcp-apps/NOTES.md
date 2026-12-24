@@ -30,14 +30,21 @@ Setup, deploy and seeding commands are in `SETUP.md`. In short: `npm ci`, `npm r
 
 A screen has no access of its own. When it needs data it calls a tool, and that tool checks the company from the verified token again, exactly as if the model had called it.
 
-- `npm test` on my Neon `step-09` branch: 117 of 117 passed. The cross-tenant matrix now includes `open_order_form`.
-- Two bugs planted in the form were both caught by `test/matrix.spec.ts`. The first run used `isolation.spec.ts` and missed them, because its two companies are in different databases.
+- `npm test` on my Neon development branch: 117 of 117 passed in 12 files, in about 15 minutes. GitHub CI passed too. The cross-tenant matrix now includes `open_order_form`.
+- Two bugs planted in the form (on a local PostgreSQL, not on Neon) were both caught by `test/matrix.spec.ts`. The first run used `isolation.spec.ts` and missed them, because its two companies are in different databases.
+- The live `/mcp` answers 401 without a token.
 - Live check with two companies: for the same question about unopened items, Claude (company "Ali") says 30 days and ChatGPT (company "ismail") says 21 days.
 - Both companies were seeded from the same demo data, so their sales charts look the same. The policy answer is what shows they are separate, not the chart.
 
+## Known limitations
+
+- Saving from the order form is covered by tests but has not been tried in the live apps yet.
+- If no answer comes back after Save, the form does not offer to save again, so that one order is not saved twice.
+- I ran only the two new planted bugs in this step, not the older ones again.
+
 ## What differs between Claude and ChatGPT
 
-- Both show the same sales chart from the same server.
+- Both show the same sales chart from the same server. The total, 6,034,950 from 250 orders, matches the database.
 - Claude adds a short written summary under the chart. ChatGPT also drew its own second chart and a monthly table below mine, so the same numbers appear twice.
 - In ChatGPT the chart sits tighter in its frame, close to the bottom edge. In Claude there is more space around it.
 
