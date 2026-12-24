@@ -1,0 +1,86 @@
+// The background half of an import. Cloudflare calls queue() in src/index.ts with a few messages, and
+// each message is finished on its own: ack() = done with it, retry() = bring it back later. One bad
+// message never makes the others run again.
+//
+// What is retried and what is not:
+//   retry      the database or the sign-in database did not answer. Later it may.
+//   no retry   a bad row (written down as failed), a person who lost the right (the import is refused),
+//              a message that is damaged or does not fit its import. Trying again changes nothing.
+import { checkRow } from "./csv";
+import type { DbEnv } from "./db";
+import { isAdmin } from "./identity";
+import { importBody } from "./import-messages";
+import { failRows, refuseImport, saveRows } from "./imports";
+import { IMPORT_DLQ, IMPORT_QUEUE } from "./queue-names";
+import { companyOfEnvelope, parseEnvelope, recheckEnvelope } from "./tenant";
+
+type ConsumerEnv = DbEnv & { AUTH_DB: D1Database };
+
+const MAX_WAIT_SECONDS = 3600;
+export const retryDelay = (attempts: number) => Math.min(MAX_WAIT_SECONDS, 10 * 2 ** (attempts - 1));
+
+function read(body: unknown) {
+  const parsed = importBody.safeParse(body);
+  const envelope = parsed.success ? parseEnvelope(parsed.data.tenant) : null;
+  return parsed.success && envelope ? { ...parsed.data, envelope } : null;
+}
+type Incoming = NonNullable<ReturnType<typeof read>>;
+
+async function importRows(message: Incoming, env: ConsumerEnv): Promise<Record<string, unknown>> {
+  const { envelope } = message;
+  const from = { importId: message.import_id, userId: envelope.userId };
+  const inCompany = await companyOfEnvelope(env, envelope);
+  // The rights are read NOW, for every message. The person may have been removed or demoted since the
+  // import started, or since the last message.
+  const member = await recheckEnvelope(env.AUTH_DB, envelope);
+  if (!member.ok || !isAdmin(member.role)) {
+    const reason = member.ok
+      ? "The person who started this import is no longer an admin of the company."
+      : "The person who started this import is no longer a member of the company.";
+    await inCompany((query) => refuseImport(query, envelope.orgId, from, reason));
+    return { outcome: "refused" };
+  }
+  const checked = message.rows.map((row) => checkRow(message.columns, row));
+  return inCompany((query) => saveRows(query, envelope.orgId, from, checked));
+}
+
+// These rows ran out of retries. Writing that down is what lets the import finish. Nothing is imported
+// here, so this needs no right to import, only that the import is the company's own.
+async function giveUp(message: Incoming, env: ConsumerEnv): Promise<Record<string, unknown>> {
+  const { orgId } = message.envelope;
+  const inCompany = await companyOfEnvelope(env, message.envelope);
+  const reason = "The server could not save this row, even after several tries. Import this row again.";
+  const failed = await inCompany((query) =>
+    failRows(query, orgId, message.import_id, message.rows.map((r) => r.row), "gave_up", reason),
+  );
+  return { outcome: "gave_up", failed };
+}
+
+const HANDLERS: Record<string, typeof importRows> = { [IMPORT_QUEUE]: importRows, [IMPORT_DLQ]: giveUp };
+
+export async function consumeQueue(batch: MessageBatch, env: ConsumerEnv): Promise<void> {
+  const handle = HANDLERS[batch.queue];
+  if (!handle) throw new Error("Messages from an unknown queue"); // keeps them, instead of losing them
+  for (const message of batch.messages) {
+    const incoming = read(message.body);
+    if (!incoming) {
+      console.error(JSON.stringify({ event: "import_message", outcome: "unreadable", messageId: message.id }));
+      message.ack();
+      continue;
+    }
+    // Starts with the company, as every log line does. Never a value from the file.
+    const about = {
+      org: incoming.envelope.orgId, event: "import_message", importId: incoming.import_id,
+      requestId: incoming.envelope.requestId, firstRow: incoming.rows[0].row, attempt: message.attempts,
+    };
+    try {
+      const result = await handle(incoming, env);
+      console.log(JSON.stringify({ ...about, ...result }));
+      message.ack();
+    } catch {
+      const delaySeconds = retryDelay(message.attempts);
+      console.error(JSON.stringify({ ...about, outcome: "retry", delaySeconds }));
+      message.retry({ delaySeconds });
+    }
+  }
+}
