@@ -73,4 +73,8 @@ Practice:
 
 ## Reflection
 
-(after the live test)
+1. **What I learned:** I learned that a long job can be split into small steps, and each finished step is saved. If something breaks, the job continues from there and does not start again. It can also wait for a person. My report was ready in about 7 seconds in Claude, then it waited until I approved it. I also learned that the rights are checked again just before publishing, because an admin can lose them while the job waits.
+
+2. **What was hard, and how I got past it:** The free plan was the hard part again. All 10 Hyperdrive configs and all 10 Neon branches were used. I deleted an old test branch, and we removed one enterprise config from step 09 after checking that no company was using it. This cannot go on for every step, so from the next step I will use a separate Cloudflare account.
+
+3. **What I want to learn next:** I want to learn how an app can follow a long job by itself, so I do not have to ask "is it ready?". The next step is MCP Tasks. I also want to try a report that an admin can reject, not only approve.
