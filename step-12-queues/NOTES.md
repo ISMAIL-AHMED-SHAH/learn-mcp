@@ -1,4 +1,4 @@
-Live server: not deployed yet (it will be https://learn-mcp-step-12.ismailahmedshahpk.workers.dev/mcp)
+Live server: https://learn-mcp-step-12.ismailahmedshahpk.workers.dev/mcp
 
 # Step 12: Background work with Queues
 
