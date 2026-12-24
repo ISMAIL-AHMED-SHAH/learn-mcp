@@ -31,6 +31,22 @@ An admin can paste a CSV of past orders. The tool answers at once, and the order
 - `npm test` on a local PostgreSQL 16 with pgvector: 206 of 206 passed in 18 files. Not run on Neon in this step.
 - Eight bugs were planted in the new code, and the tests caught all eight.
 
+## Live results
+
+I imported a file of 8 rows in each app, in two different companies. Four rows in each file were bad on purpose.
+
+| | Claude (company "Ismail") | ChatGPT (company "Ali") |
+| --- | --- | --- |
+| Imported | 4 (rows 2, 3, 6, 9) | 4 (rows 2, 3, 6, 9) |
+| Failed | 4 (rows 4, 5, 7, 8) | 4 (rows 4, 5, 7, 8) |
+| Orders in the company | 250, then 254 | 250, then 254 |
+| Import recorded, then consumer finished | about 8 seconds | about 6 seconds |
+
+- The database holds exactly those four orders for each import, and the company "Ismail" has nothing from ChatGPT's import.
+- Both messages were saved at the first try. Afterwards both queues, also the dead-letter queue, were empty.
+- ChatGPT's own summary lists a fifth accepted row, "Stapler x 1". That is wrong: the tool said 4, and no such order
+  exists. The numbers and reasons from the tool are right, but the text an AI writes around them needs a check.
+
 ## If clients supported file uploads
 
 Today the CSV travels inside the tool call, so the model reads and rewrites every row. With MCP's File Uploads
@@ -42,6 +58,10 @@ tell the consumer to read it in parts. The limit could then be much higher, and 
 
 - A row with a wrong name must be sent again in a new file. The status says so.
 - Two different files with the same orders in them add those orders twice. Only an identical file is recognised.
+
+## Screenshots
+
+- `chatgpt.png`: the import in ChatGPT, then its status with the failed rows
 
 ## Practice
 
