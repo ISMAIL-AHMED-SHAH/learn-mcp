@@ -37,15 +37,35 @@ A yearly sales report is built in the background, waits for an admin's approval,
 - Nine bugs were planted in the new code. The tests caught eight at first. The ninth, a page of orders read without the
   company filter, showed a hole in a test. With the test fixed, all nine are caught.
 
+## Live results
+
+I started, checked and approved the 2026 report in each app, in two different companies.
+
+| | Claude (company "Ismail") | ChatGPT (company "Ali") |
+| --- | --- | --- |
+| Orders, units, revenue | 250, 1,255, 6,034,950 | 250, 1,255, 6,034,950 |
+| Run started, then report ready | 6.9 seconds | 1.0 second |
+| Waited for my approval | about 3.5 minutes | about 4 minutes |
+| Approval received, then published | 1.4 seconds | 0.4 seconds |
+
+- The numbers are the same because both companies have the same sample orders. They match a separate SQL query on the
+  orders, written without the report's code.
+- In ChatGPT I asked for the report of the other company by its ID. The answer was that there is no such report,
+  although it exists and is published in its own company. I did not try it the other way round.
+- Every step of both runs worked at the first try, so no retry was seen live. The tests cover retries.
+- Claude checked the status by itself right after starting, so its first answer already showed the numbers.
+
 ## Known limitations
 
 - There is no "reject" or "cancel". A report nobody approves ends after 3 days, and until then the same person gets that
   report back when they ask for the same year.
 - Orders added while the report is being built are left out.
+- A refusal, an expired approval, and a removal or demotion while a report waits are proved by the tests, not on the live server.
 
 ## Screenshots
 
-- (after the live test)
+- `claude.png`: the report started, checked, approved and published in Claude
+- `chatgpt.png`: the same in ChatGPT, then the other company's report, which is not found
 
 ## Practice
 

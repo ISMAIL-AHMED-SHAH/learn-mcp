@@ -96,7 +96,7 @@ The sample orders are all in 2026.
 
 | Say, one message at a time | Expect |
 | --- | --- |
-| Start the 2026 sales report. | A report ID at once, and "not ready yet" |
+| Start the 2026 sales report. | A report ID at once. The app may check by itself and show the numbers a few seconds later |
 | Is my report ready? | The numbers, and that it waits for approval |
 | I approve this report. Publish it. | Approval sent |
 | Was it published? | Published, with the date |
