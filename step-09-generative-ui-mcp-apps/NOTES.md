@@ -38,7 +38,8 @@ A screen has no access of its own. When it needs data it calls a tool, and that 
 
 ## Known limitations
 
-- Saving from the order form is covered by tests but has not been tried in the live apps yet.
+- I saved an order from the form in Claude only. In ChatGPT I have not tried the form yet.
+- After Save, the screen shows the order number, but the assistant's earlier line "Nothing is saved yet" stays in the chat below it.
 - If no answer comes back after Save, the form does not offer to save again, so that one order is not saved twice.
 - I ran only the two new planted bugs in this step, not the older ones again.
 
@@ -53,6 +54,7 @@ A screen has no access of its own. When it needs data it calls a tool, and that 
 - `claude.png`: sales chart in Claude, and the 30 day answer
 - `chatgpt.png`: sales chart in ChatGPT
 - `claude-policy.png`: the policy search in Claude, with the lines it cites
+- `claude-order-form.png`, `claude-order-saved.png`: the form filled in by Claude, and order #251 after Save
 - `chatgpt-policy.png`: the 21 day answer in ChatGPT
 
 ## Practice
