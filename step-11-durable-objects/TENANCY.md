@@ -205,5 +205,6 @@ alone. Planted bugs: `policy-filter-removed`, `product-filter-removed`, `never-a
 * Step 11 on a local PostgreSQL 16 with pgvector: **16 test files, 155 tests, all passed**.
 * **The live server has no enterprise Hyperdrive config.** The Cloudflare free plan allows 10 and this step
   took the last one. The router, the second database and its tests are all still here, but an enterprise
-  company would get an error on the live server (it fails closed, `test/tenancy/routing.spec.ts`). No live
-  company is on that tier.
+  company would get an error on the live server (it fails closed, `test/tenancy/routing.spec.ts`). The branch
+  inherited one enterprise row in `public.tenants` from an earlier step. That company has no account in
+  this step's new sign-in database, so nobody can reach it here.

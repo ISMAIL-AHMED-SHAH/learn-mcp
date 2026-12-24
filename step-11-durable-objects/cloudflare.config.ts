@@ -36,8 +36,8 @@ export default defineConfig(({ mode }) => ({
       // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
       HYPERDRIVE: bindings.hyperdrive({ id: "808dce5f81d041c9945a7f18dbe737e6", dev }),
       // HYPERDRIVE_ENTERPRISE is left out on the live server: the free plan allows 10 configs and this
-      // step got the last one. No company here is on the enterprise tier, and one that was moved there
-      // would be refused, never sent to the shared database (src/db.ts). See TENANCY.md, step 11.
+      // step got the last one. No company that can sign in here is on the enterprise tier, and one that
+      // was moved there would be refused, never sent to the shared database (src/db.ts). See TENANCY.md.
       // Cache for per-company settings (keys start with org:<companyId>:).
       SETTINGS_CACHE: bindings.kv({ id: "8ddac29b3cf64a3e8467695d34e41b54" }),
       // One object per user of a company: the draft order and the rate limit (src/user-state.ts).
