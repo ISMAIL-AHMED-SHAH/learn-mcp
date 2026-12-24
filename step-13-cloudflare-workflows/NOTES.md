@@ -1,4 +1,4 @@
-Live server: (after the deploy)
+Live server: https://learn-mcp-step-13.ismailahmedshahpk.workers.dev/mcp
 
 # Step 13: Durable jobs with Cloudflare Workflows
 

@@ -54,9 +54,10 @@ Remove-Item hyperdrive.json, hyperdrive.enterprise.json
 The `-replace` keeps the quotes that Windows PowerShell 5.1 strips. In PowerShell 7 leave it out.
 Paste the ID into `cloudflare.config.ts`.
 
-**The free plan allows 10 Hyperdrive configs, and after step 12 all 10 are used.** This step needs one, so another one
-has to go first. Run `npx cf hyperdrive list` and choose an enterprise config that no live company uses. Never delete
-a config that a graded server still uses: that server would lose its database at once.
+**The free plan allows 10 Hyperdrive configs, and after step 12 all 10 were used.** Step 09's enterprise config was
+deleted to make room, after checking that no company in step 09's live sign-in database used it. Never delete a config
+that a graded server still uses: that server would lose its database at once. To deploy step 09 again, first take
+`HYPERDRIVE_ENTERPRISE` out of its `cloudflare.config.ts`.
 
 As in steps 11 and 12 there is no config for the enterprise database, so **no company may be moved to the enterprise
 tier on the live server**. Such a company would get an error, never another company's database.
