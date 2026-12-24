@@ -1,0 +1,32 @@
+// The screens (MCP Apps). Each one is a single HTML file, built by `npm run build:widgets`,
+// that the server hands out as a ui:// resource. A tool points at its screen by URI.
+//
+// The HTML holds NO company data: it is the same file for everyone. The data arrives in the
+// tool result, which was read for the signed-in company only.
+import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+import type { McpServer } from "@modelcontextprotocol/server";
+import orderFormHtml from "../widgets/dist/order-form.html?raw";
+import ordersTableHtml from "../widgets/dist/orders-table.html?raw";
+import salesChartHtml from "../widgets/dist/sales-chart.html?raw";
+
+export const SCREENS = {
+  ordersTable: "ui://stockroom/orders-table.html",
+  salesChart: "ui://stockroom/sales-chart.html",
+  orderForm: "ui://stockroom/order-form.html",
+} as const;
+
+const PAGES = [
+  { uri: SCREENS.ordersTable, name: "Orders table", description: "A page of orders, with paging", html: ordersTableHtml },
+  { uri: SCREENS.salesChart, name: "Sales chart", description: "Sales totals as a bar chart", html: salesChartHtml },
+  { uri: SCREENS.orderForm, name: "Order form", description: "A form that records a new order", html: orderFormHtml },
+];
+
+export function registerScreens(server: McpServer): void {
+  for (const { uri, name, description, html } of PAGES) {
+    // No csp entry on purpose: the pages need nothing from outside, so the host's default
+    // (block every outside address) is exactly right.
+    registerAppResource(server, name, uri, { description, _meta: { ui: { prefersBorder: true } } }, () => ({
+      contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text: html, _meta: { ui: { prefersBorder: true } } }],
+    }));
+  }
+}
