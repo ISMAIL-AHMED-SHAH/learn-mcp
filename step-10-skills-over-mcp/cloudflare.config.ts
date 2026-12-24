@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => ({
     // which any date from 2026-08-04 turns on by default.
     compatibilityDate: "2026-12-21",
     entrypoint: "src/index.ts",
+    // Off by default. Without it nothing shows whether an app read a skill (see SKILLS.md).
+    // Sign-in addresses carry one-time codes, so the part after "?" is never stored.
+    observability: { enabled: true, redactQueryString: true },
     env: {
       // This server's own address. "npm run dev" runs in development mode, on this computer.
       BETTER_AUTH_URL: bindings.text(mode === "development" ? "http://localhost:8787" : LIVE_URL),

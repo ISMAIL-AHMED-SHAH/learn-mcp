@@ -35,4 +35,6 @@ skills still reads it. A skill holds a procedure across several tools.
 ## Did the app really use the skill?
 
 Run `npx cf observability tail --worker learn-mcp-step-10` and ask the question. Each file an app reads
-prints one line, with `"event":"skill_read"`, the skill and the file. No line means the skill was not read.
+prints one line, with `"event":"skill_read"`, the skill and the file. The request itself shows up too. If
+the request shows and no `skill_read` line does, the skill was not read. If nothing shows at all, check that
+`observability` is on in `cloudflare.config.ts` and deployed: the tail stays empty without it.
