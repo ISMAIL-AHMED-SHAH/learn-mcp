@@ -1,0 +1,9 @@
+customer_email,order_date,product,quantity,unit_price
+ayesha.khan@example.com,2025-04-02,Desk Lamp,2,2400
+ayesha.khan@example.com,2025-04-10,Stapler,5,
+nobody@example.com,2025-04-11,Stapler,1,
+ayesha.khan@example.com,2025-02-30,Desk Lamp,1,
+ayesha.khan@example.com,2025-04-17,Desk Lamp,1,
+ayesha.khan@example.com,2025-04-18,Flying Carpet,1,
+ayesha.khan@example.com,2025-04-24,Stapler,0,
+ayesha.khan@example.com,2025-04-28,Stapler,3,400
