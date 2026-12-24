@@ -2,6 +2,8 @@ Live server: https://learn-mcp-step-12.ismailahmedshahpk.workers.dev/mcp
 
 # Step 12: Background work with Queues
 
+Route: On my own
+
 ## What I built and how to run it
 
 An admin can paste a CSV of past orders. The tool answers at once, and the orders are saved in the background.
@@ -56,6 +58,7 @@ tell the consumer to read it in parts. The limit could then be much higher, and 
 
 ## Known limitations
 
+- That the same file twice starts nothing new is proved by the tests. I did not try it on the live server.
 - A row with a wrong name must be sent again in a new file. The status says so.
 - Two different files with the same orders in them add those orders twice. Only an identical file is recognised.
 
@@ -72,6 +75,6 @@ Practice:
 
 1. **What I learned:** I learned that a big job does not have to finish inside one tool call. The tool puts the rows on a queue and answers at once, and the orders are saved in the background a few seconds later. I also learned that a queue can deliver the same message twice, so every row is marked as done together with its order, and a repeat adds nothing.
 
-2. **What was difficult:** The hard part was the free plan again. All 10 Hyperdrive configs were used, so I could not deploy. I asked Cloudflare for a higher limit, and in the meantime we removed one enterprise config from step 08 that no company was using. In the test, ChatGPT also listed one order that was never saved, so I learned to trust the database and not only the summary.
+2. **What was hard, and how I got past it:** The hard part was the free plan again. All 10 Hyperdrive configs were used, so I could not deploy. I asked Cloudflare for a higher limit, and in the meantime we removed one enterprise config from step 08 that no company was using. In the test, ChatGPT also listed one order that was never saved, so I learned to trust the database and not only the summary.
 
 3. **What I want to learn next:** I want to learn how to run a job whose steps must happen in order, and that can wait for something, like an approval. The next step is Cloudflare Workflows. I also want to see how an import would work if the file could be uploaded directly, and not pasted into the chat.
