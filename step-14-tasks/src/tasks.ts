@@ -183,6 +183,11 @@ export function registerTasks(server: McpServer, jobs: ReportJobs): void {
       limited(who, async ({ from_date, to_date }: { from_date: string; to_date: string }): Promise<CallToolResult> => {
         try {
           const tasks = supportsTasks(ctx);
+          // The only way to see why an app got a plain answer instead of a task: what it said on this call.
+          console.log(JSON.stringify({
+            org: who.orgId, event: "report_asked", requestId: who.requestId, tasks, forms: supportsForms(ctx),
+            newProtocol: ctx.mcpReq.envelope !== undefined, extensions: Object.keys(capabilitiesOf(ctx)?.extensions ?? {}),
+          }));
           if (to_date >= addYears(from_date, 1) && !(tasks && supportsForms(ctx))) {
             throw new ToolError("A report of more than a year needs the user's confirmation, and this app cannot show that question. Nothing was started. Ask for at most one year at a time.");
           }
