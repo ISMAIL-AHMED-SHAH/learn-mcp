@@ -484,6 +484,7 @@ The screenshots are:
 - `claude2.png`
 - `chatgpt.png`
 - `chatgpt1.png`
+- `chatgpt2.png`: a saved order (number 251) in ChatGPT
 
 They show newest orders, paging, and saving an order in Claude and in ChatGPT.
 
