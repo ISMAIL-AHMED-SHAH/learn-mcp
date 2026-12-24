@@ -25,12 +25,12 @@ export default defineConfig(({ mode }) => ({
       // A secret: only its name is here. The value is set with: npx cf workers secrets update
       BETTER_AUTH_SECRET: bindings.secret(),
       // Sign-in data only. Its migrations are in migrations/ (cf takes the folder as --dir).
-      AUTH_DB: bindings.d1({ name: "learn-mcp-step-09-auth", id: "REPLACE_WITH_D1_ID" }),
+      AUTH_DB: bindings.d1({ name: "learn-mcp-step-09-auth", id: "58158910-1bdc-4672-bf81-5dc34619a0df" }),
       // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
-      HYPERDRIVE: bindings.hyperdrive({ id: "REPLACE_WITH_SHARED_HYPERDRIVE_ID", dev }),
-      HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "REPLACE_WITH_ENTERPRISE_HYPERDRIVE_ID", dev }),
+      HYPERDRIVE: bindings.hyperdrive({ id: "78f615cf5c6f4823812ba1389e8dd683", dev }),
+      HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "f9c8d4bb50bc444ba43fede2f3168ee7", dev }),
       // Cache for per-company settings (keys start with org:<companyId>:).
-      SETTINGS_CACHE: bindings.kv({ id: "REPLACE_WITH_KV_ID" }),
+      SETTINGS_CACHE: bindings.kv({ id: "e18b11de714046698f81454595946a44" }),
       // Workers AI, for the bge-m3 embeddings model (src/embed.ts).
       AI: bindings.ai({}),
     },
