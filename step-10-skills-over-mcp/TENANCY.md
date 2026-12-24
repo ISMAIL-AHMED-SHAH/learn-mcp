@@ -139,11 +139,12 @@ to FAIL, and restores the file (also on Ctrl+C). `--list` shows the bugs.
 
 ### Results
 
-* Run in a sandbox against **local PostgreSQL 16** shaped like Neon (owner role is not a
+* Step 07, run in a sandbox against **local PostgreSQL 16** shaped like Neon (owner role is not a
   superuser and has BYPASSRLS): **10 test files, 98 tests, all passed**; typecheck clean; all 7
   planted bugs caught.
-* Run on your Neon development branch (`step-07-dev`): _paste the `npm test` summary line here
-  after you run it._
+* Step 10, run on a local PostgreSQL 16 with pgvector: **13 test files, 131 tests, all passed**. GitHub CI
+  passed too. The four skills bugs were planted there and `test/tenancy/skills.spec.ts` caught each one.
+  The suite has not been run on a Neon branch in this step.
 
 ## 6. Not covered, on purpose
 
