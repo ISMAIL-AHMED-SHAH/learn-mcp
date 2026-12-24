@@ -1,0 +1,73 @@
+import { bindings, defineConfig, exports, triggers } from "cf/config";
+import { IMPORT_DLQ, IMPORT_QUEUE } from "./src/queue-names.ts";
+
+// The Worker and everything it is allowed to reach. cf reads this file (it replaces wrangler.jsonc).
+//
+// The IDs below belong to step 12 only. SETUP.md creates each resource
+// and says which line to paste its ID into. Never reuse step 11's IDs: that step is still graded.
+// cf dev needs an address here before it starts, but local runs never use it: they connect with
+// DEV_DATABASE_URL from .dev.vars (see src/db.ts). It is not a real server or password.
+const dev = { connectionString: "postgresql://user:password@localhost:5432/unused" };
+
+const LIVE_URL = "https://learn-mcp-step-12.ismailahmedshahpk.workers.dev";
+
+export default defineConfig(({ mode }) => ({
+  worker: {
+    name: "learn-mcp-step-12",
+    // This step was created on 2026-12-24, but cf is pinned to a release over 14 days old, and
+    // the runtime inside it accepts dates up to 2026-12-21. Postgres drivers need Node.js APIs,
+    // which any date from 2026-08-04 turns on by default.
+    compatibilityDate: "2026-12-21",
+    entrypoint: "src/index.ts",
+    // Off by default. Without it nothing shows whether an app read a skill (see SKILLS.md).
+    // Sign-in addresses carry one-time codes, so the part after "?" is never stored.
+    observability: { enabled: true, redactQueryString: true },
+    // Creates the class's storage on the first deploy. It replaces Wrangler's "migrations" list.
+    exports: {
+      UserState: exports.durableObject({ storage: "sqlite" }),
+    },
+    // This Worker also CONSUMES the queues it sends to: src/index.ts has a queue() handler.
+    triggers: [
+      triggers.queue({
+        name: IMPORT_QUEUE,
+        // One message already holds 50 rows, so 5 messages are up to 250 rows in one run.
+        maxBatchSize: 5,
+        // Start after 2 seconds even if fewer than 5 messages are waiting: a user is watching.
+        maxBatchTimeout: 2,
+        // Two runs at a time at most, so a big import cannot crowd the chat out of Neon.
+        maxConcurrency: 2,
+        // After the first try. src/import-consumer.ts chooses the waits: 10, 20, 40, 80 and 160 seconds.
+        maxRetries: 5,
+        // Where a message goes after the last retry. Without this line it would be deleted.
+        deadLetterQueue: IMPORT_DLQ,
+      }),
+      // The dead-letter queue has a consumer too: it writes the rows down as failed, so the import can end.
+      // If Neon is away, it keeps trying for hours. Unread messages are deleted after 24 hours (free plan).
+      triggers.queue({ name: IMPORT_DLQ, maxBatchSize: 5, maxBatchTimeout: 5, maxConcurrency: 1, maxRetries: 20 }),
+    ],
+    env: {
+      // This server's own address. "npm run dev" runs in development mode, on this computer.
+      BETTER_AUTH_URL: bindings.text(mode === "development" ? "http://localhost:8787" : LIVE_URL),
+      CIMD_ALLOWED_HOSTS: bindings.text("chatgpt.com,claude.ai"),
+      // A secret: only its name is here. The value is set with: npx cf workers secrets update
+      BETTER_AUTH_SECRET: bindings.secret(),
+      // Sign-in data only. Its migrations are in migrations/ (cf takes the folder as --dir).
+      AUTH_DB: bindings.d1({ name: "learn-mcp-step-12-auth", id: "c06665d4-04b8-409f-8368-1c54a82b7ea7" }),
+      // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
+      HYPERDRIVE: bindings.hyperdrive({ id: "6cf7b013ed2d47948f603964c1380f9b", dev }),
+      // HYPERDRIVE_ENTERPRISE is left out on the live server: the free plan allows 10 configs, so this
+      // step uses one, not two. No company that can sign in here is on the enterprise tier, and one that
+      // was moved there would be refused, never sent to the shared database (src/db.ts). See TENANCY.md.
+      // Cache for per-company settings (keys start with org:<companyId>:).
+      SETTINGS_CACHE: bindings.kv({ id: "891d78eaaacf44f0ba9e821ec238e8d3" }),
+      // One object per user of a company: the draft order and the rate limit (src/user-state.ts).
+      // The class is in this same Worker, so the binding names this Worker.
+      USER_STATE: bindings.durableObject({ worker: "learn-mcp-step-12", exportName: "UserState" }),
+      // Where bulk_import_orders sends its rows. Only this step uses the queue: a queue has one consumer,
+      // so another step with the same name would take these messages.
+      ORDER_IMPORTS: bindings.queue({ name: IMPORT_QUEUE }),
+      // Workers AI, for the bge-m3 embeddings model (src/embed.ts).
+      AI: bindings.ai({}),
+    },
+  },
+}));

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Widget preview</title>
+    <style>
+      :root { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark; }
+      body { margin: 0; padding: 16px; font: 14px system-ui; background: light-dark(#fff, #191919); color: light-dark(#191919, #efefef); }
+      iframe { width: 100%; max-width: 720px; border: 1px solid light-dark(#ddd, #444); border-radius: 12px; display: block; margin-top: 16px; }
+      pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <label>Sample <select id="sample"></select></label>
+    <label>Theme <select id="theme"><option>light</option><option>dark</option></select></label>
+    <div id="frame"></div>
+    <h2>What the widget asked the host</h2>
+    <pre id="log"></pre>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>
