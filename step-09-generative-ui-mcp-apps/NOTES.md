@@ -35,6 +35,7 @@ A screen has no access of its own. When it needs data it calls a tool, and that 
 - The live `/mcp` answers 401 without a token.
 - Live check with two companies: for the same question about unopened items, Claude (company "Ali") says 30 days and ChatGPT (company "ismail") says 21 days.
 - Both companies were seeded from the same demo data, so their sales charts look the same. The policy answer is what shows they are separate, not the chart.
+- I saved order #251 from the form in Claude. A read-only database check found it once in company "Ali" and not at all in company "ismail", which still has 250 orders.
 
 ## Known limitations
 
