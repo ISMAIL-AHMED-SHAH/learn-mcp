@@ -41,10 +41,16 @@ Setup, deploy and seeding commands are in `SETUP.md`, and `STATE.md` explains th
 - Order #253 was built and submitted in Claude, and #254 in ChatGPT. Both are 2 Desk Lamps and 1 Stapler, 5,220 in total, and each came from its own draft.
 - Both apps were signed in as the same user ("Ali"), so they shared one draft and one rate limit.
 - One chat in Claude could not reach the limit. It made 17 calls one after another, about 5 seconds apart, and all 17 passed. With three chats at the same time, one chat was refused on its 7th call, because the limit counts the user, not the chat.
+- In ChatGPT, four chats ran the same test. The server logs show 20 changes allowed in about 13 seconds, then the next 4 refused: each chat was refused on its 6th call.
+
+## What differs between Claude and ChatGPT
+
+- ChatGPT made its calls faster, about 1.5 to 3 seconds apart. Claude took about 5 seconds for each.
+- One more ChatGPT chat said that `add_to_draft` was not in its tools, though the other chats could use it. It made no calls. I did not find out why.
 
 ## Known limitations
 
-- The live test shows that the limit works across chats. That it is exact is proved only by the unit test.
+- The live calls came one after another in each chat. Calls at exactly the same moment are proved only by the unit test.
 - The 24 hour clean-up is tested by moving the time back in a test, not by waiting a day on the live server.
 
 ## Screenshots
@@ -52,6 +58,7 @@ Setup, deploy and seeding commands are in `SETUP.md`, and `STATE.md` explains th
 - `claude.png`: a draft built over several messages in Claude, then order #253
 - `claude-rate-limit.png`: the refusal in Claude, with the time to try again
 - `chatgpt.png`: the draft in ChatGPT, then order #254
+- `chatgpt-rate-limit.png`: the refusal in ChatGPT, in one of the four chats
 
 ## Practice
 
