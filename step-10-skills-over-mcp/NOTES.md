@@ -5,8 +5,6 @@ Live server: https://learn-mcp-step-10.ismailahmedshahpk.workers.dev/mcp
 Route: On my own
 Hours: about 5.5 in total (an estimate from the step's length, I did not track the time)
 
-Project defence video: not recorded yet
-
 ## What I built and how to run it
 
 The Step 09 server now also delivers skills. A skill is a set of written instructions that the app loads only when the job needs it.
@@ -75,3 +73,11 @@ Setup, deploy and seeding commands are in `SETUP.md`. `SKILLS.md` lists what bel
 ## Practice
 
 Practice:
+
+## Reflection
+
+1. **What I learned:** I learned that a tool gives the model an action, and a skill tells it how to do a whole job. The sales review skill is the same for every company, but the playbook is different for each one. The same question gave a 500,000 target and the Sales Manager in Claude, and a 600,000 target and the Finance Head in ChatGPT, because I was signed in as a different company in each.
+
+2. **What was difficult:** Claude gave a good review at first, but it had not used the skill at all. I could not tell from the answer, so the server logs had to be turned on. They showed only tool calls. That account was on the free plan. When I connected from a paid account, Claude read the skill. That sign-up also made a new empty company, so it needed sample data before the final test.
+
+3. **What I want to learn next:** I want to see what happens when a skill changes after a user has already approved it. I also want to learn how to give a full review in apps that do not load skills, like ChatGPT. The next step is Durable Objects, where each user's draft order is kept.
