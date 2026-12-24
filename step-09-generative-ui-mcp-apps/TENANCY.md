@@ -139,11 +139,12 @@ to FAIL, and restores the file (also on Ctrl+C). `--list` shows the bugs.
 
 ### Results
 
-* Run in a sandbox against **local PostgreSQL 16** shaped like Neon (owner role is not a
+* Step 07, run in a sandbox against **local PostgreSQL 16** shaped like Neon (owner role is not a
   superuser and has BYPASSRLS): **10 test files, 98 tests, all passed**; typecheck clean; all 7
   planted bugs caught.
-* Run on your Neon development branch (`step-07-dev`): _paste the `npm test` summary line here
-  after you run it._
+* Step 09, run on the Neon development branch: **12 test files, 117 tests, all passed**, in about 15
+  minutes. GitHub CI passed too. The two order form bugs were planted on a local PostgreSQL, and
+  `test/matrix.spec.ts` caught both.
 
 ## 6. Not covered, on purpose
 

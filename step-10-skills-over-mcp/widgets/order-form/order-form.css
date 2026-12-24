@@ -1,0 +1,15 @@
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-soft); min-width: 0; }
+.grow { flex: 1 1 220px; }
+select, input { width: 100%; min-height: 36px; font-size: 14px; color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--radius); padding: 6px 8px; }
+.quantity { width: 90px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+form > p { margin: 10px 0; }
+.done { color: var(--good); margin-bottom: 6px; }
+ul { margin: 8px 0; padding-left: 20px; }
+
+/* Narrow chat: the product takes a full line, with quantity and Remove under it. */
+@media (max-width: 520px) {
+  .line .grow { flex-basis: 100%; }
+}
