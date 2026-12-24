@@ -5,7 +5,7 @@ Live server: https://learn-mcp-step-10.ismailahmedshahpk.workers.dev/mcp
 Route: On my own
 Hours: about 5.5 in total (an estimate from the step's length, I did not track the time)
 
-Project defence video:
+Project defence video: not recorded yet
 
 ## What I built and how to run it
 
