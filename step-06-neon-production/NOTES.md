@@ -482,6 +482,7 @@ The screenshots are:
 - `claude.png`
 - `claude1.png`
 - `claude2.png`
+- `claude3.png`: a saved order (number 252) in Claude
 - `chatgpt.png`
 - `chatgpt1.png`
 - `chatgpt2.png`: a saved order (number 251) in ChatGPT
