@@ -1,5 +1,9 @@
 Live URL: https://learn-mcp-step-08.ismailahmedshahpk.workers.dev/mcp
 
+Route: On my own
+
+Hours: about 7 in total (an estimate from the step's length, I did not track the time)
+
 # Step 08: search by meaning with pgvector
 
 ## Retrieval results

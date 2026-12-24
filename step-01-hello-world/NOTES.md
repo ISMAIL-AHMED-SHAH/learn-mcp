@@ -1,5 +1,9 @@
 Live MCP URL: https://learn-mcp-step-01.smile-mcp.workers.dev/mcp
 
+Route: On my own
+
+Hours: about 4 in total (an estimate from the step's length, I did not track the time)
+
 # Step 01 Notes
 
 ## What I built

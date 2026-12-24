@@ -1,5 +1,9 @@
 > **Live MCP server:** <https://learn-mcp-step-06.ismailahmedshahpk.workers.dev/mcp>
 
+Route: On my own
+
+Hours: about 8 in total (an estimate from the step's length, I did not track the time)
+
 ## Table of Contents
 
 - [What I Built](#what-i-built)

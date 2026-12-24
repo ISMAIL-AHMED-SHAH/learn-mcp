@@ -2,6 +2,10 @@
 
 Live MCP server: https://learn-mcp-step-05.smile-mcp.workers.dev/mcp
 
+Route: On my own
+
+Hours: about 8 in total (an estimate from the step's length, I did not track the time)
+
 ## What I built
 
 The step 4 server now sits on a Neon Postgres sales database. Sign-in stays in D1 (its own database for this step, `learn-mcp-step-05-auth`). The KV notes tools are gone, so this step can never touch step 4's notes. There are three read-only tools: `describe_schema`, `answer_business_question` (ten named questions) and `compare_designs` (four comparisons of the flat spreadsheet against the normalized tables). The model never sends SQL. It picks a name from a fixed list, and the server runs SQL that was written and reviewed in `src/questions.ts`.
