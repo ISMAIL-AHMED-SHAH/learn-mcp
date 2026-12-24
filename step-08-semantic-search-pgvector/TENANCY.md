@@ -142,8 +142,7 @@ to FAIL, and restores the file (also on Ctrl+C). `--list` shows the bugs.
 * Run in a sandbox against **local PostgreSQL 16** shaped like Neon (owner role is not a
   superuser and has BYPASSRLS): **10 test files, 98 tests, all passed**; typecheck clean; all 7
   planted bugs caught.
-* Run on your Neon development branch (`step-07-dev`): _paste the `npm test` summary line here
-  after you run it._
+* Step 07, run on the Neon development branch (`step-07-dev`): 10 test files, 98 tests, all passed; 3 of the 7 planted bugs (settings admin check, remove-member admin check, invitation email) were also caught on Neon.
 
 ## 6. Not covered, on purpose
 
