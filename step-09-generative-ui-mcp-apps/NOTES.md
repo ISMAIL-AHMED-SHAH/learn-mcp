@@ -35,12 +35,11 @@ A screen has no access of its own. When it needs data it calls a tool, and that 
 - The live `/mcp` answers 401 without a token.
 - Live check with two companies: for the same question about unopened items, Claude (company "Ali") says 30 days and ChatGPT (company "ismail") says 21 days.
 - Both companies were seeded from the same demo data, so their sales charts look the same. The policy answer is what shows they are separate, not the chart.
-- I saved order #251 from the form in Claude. A read-only database check found it once in company "Ali" and not at all in company "ismail", which still has 250 orders.
+- I saved order #251 from the form in Claude. A read-only database check found it once in company "Ali" and not at all in company "ismail", which still had 250 orders. Later I saved order #252 from the form in ChatGPT, signed in as "ismail". The numbers continue because all companies share one order counter.
 
 ## Known limitations
 
-- I saved an order from the form in Claude only. In ChatGPT I have not tried the form yet.
-- After Save, the screen shows the order number, but the assistant's earlier line "Nothing is saved yet" stays in the chat below it.
+- After Save, the screen shows the order number, but the assistant's earlier line ("Nothing is saved yet" in Claude, "No order has been saved yet" in ChatGPT) stays in the chat below it.
 - If no answer comes back after Save, the form does not offer to save again, so that one order is not saved twice.
 - I ran only the two new planted bugs in this step, not the older ones again.
 
@@ -48,6 +47,7 @@ A screen has no access of its own. When it needs data it calls a tool, and that 
 
 - Both show the same sales chart from the same server. The total, 6,034,950 from 250 orders, matches the database.
 - Claude adds a short written summary under the chart. ChatGPT also drew its own second chart and a monthly table below mine, so the same numbers appear twice.
+- ChatGPT did the same with the order form: it drew its own summary card below my form.
 - In ChatGPT the chart sits tighter in its frame, close to the bottom edge. In Claude there is more space around it.
 
 ## Screenshots
@@ -56,6 +56,7 @@ A screen has no access of its own. When it needs data it calls a tool, and that 
 - `chatgpt.png`: sales chart in ChatGPT
 - `claude-policy.png`: the policy search in Claude, with the lines it cites
 - `claude-order-form.png`, `claude-order-saved.png`: the form filled in by Claude, and order #251 after Save
+- `chatgpt-order-saved.png`: order #252 after Save in ChatGPT
 - `chatgpt-policy.png`: the 21 day answer in ChatGPT
 
 ## Practice
