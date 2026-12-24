@@ -61,6 +61,7 @@ tell the consumer to read it in parts. The limit could then be much higher, and 
 
 ## Screenshots
 
+- `claude.png`: the result of the import in Claude, then its status with the failed rows
 - `chatgpt.png`: the import in ChatGPT, then its status with the failed rows
 
 ## Practice
@@ -69,8 +70,8 @@ Practice:
 
 ## Reflection
 
-1. **What I learned:**
+1. **What I learned:** I learned that a big job does not have to finish inside one tool call. The tool puts the rows on a queue and answers at once, and the orders are saved in the background a few seconds later. I also learned that a queue can deliver the same message twice, so every row is marked as done together with its order, and a repeat adds nothing.
 
-2. **What was difficult:**
+2. **What was difficult:** The hard part was the free plan again. All 10 Hyperdrive configs were used, so I could not deploy. I asked Cloudflare for a higher limit, and in the meantime we removed one enterprise config from step 08 that no company was using. In the test, ChatGPT also listed one order that was never saved, so I learned to trust the database and not only the summary.
 
-3. **What I want to learn next:**
+3. **What I want to learn next:** I want to learn how to run a job whose steps must happen in order, and that can wait for something, like an approval. The next step is Cloudflare Workflows. I also want to see how an import would work if the file could be uploaded directly, and not pasted into the chat.
