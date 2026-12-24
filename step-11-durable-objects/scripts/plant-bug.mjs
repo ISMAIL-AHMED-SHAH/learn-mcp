@@ -1,0 +1,262 @@
+// "Do the tests really fail when there is a bug?" Plants one known isolation bug at a time in
+// the source, runs the tenancy tests, expects them to FAIL, and puts the file back.
+// Usage: node scripts/plant-bug.mjs            all bugs
+//        node scripts/plant-bug.mjs <bug-id>   one bug
+//        node scripts/plant-bug.mjs --list
+// It edits files under src/ for a minute and restores them (also if you press Ctrl+C). If a run
+// is ever killed hard, the next run restores the originals from .plant-bug-backup/ first.
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const BACKUP = ".plant-bug-backup";
+const BUGS = [
+  {
+    id: "object-without-company",
+    what: "a user's Durable Object is named without the company, so one person's two companies share a draft",
+    file: "src/tenant.ts",
+    find: "return `org:${ctx.orgId}:user:${ctx.userId}`;",
+    replace: "return `user:${ctx.userId}`;",
+    tests: ["test/user-state.spec.ts"],
+  },
+  {
+    id: "object-without-user",
+    what: "everyone in a company shares one draft and one rate limit",
+    file: "src/tenant.ts",
+    find: "return `org:${ctx.orgId}:user:${ctx.userId}`;",
+    replace: "return `org:${ctx.orgId}`;",
+    tests: ["test/user-state.spec.ts"],
+  },
+  {
+    id: "write-tool-without-limit",
+    what: "a write tool forgets the rate limit",
+    file: "src/playbook-tools.ts",
+    find: "limited(who, async (patch) => {",
+    replace: "(async (patch) => {",
+    tests: ["test/rate-limit.spec.ts"],
+  },
+  {
+    id: "limit-counts-late",
+    what: "the counter waits between reading and writing, so calls that arrive together all pass",
+    file: "src/user-state.ts",
+    find: 'this.ctx.storage.kv.put("writes", [...writes, now]);',
+    replace: 'await new Promise((done) => setTimeout(done, 5)); this.ctx.storage.kv.put("writes", [...writes, now]);',
+    tests: ["test/user-state.spec.ts"],
+  },
+  {
+    id: "draft-id-not-saved",
+    what: "the order does not remember its draft, so a repeated submit makes a second order",
+    file: "src/draft-tools.ts",
+    find: "draft_id: draft.id,",
+    replace: "",
+    tests: ["test/drafts.spec.ts"],
+  },
+  {
+    id: "draft-customer-filter-removed",
+    what: "a draft accepts another company's customer",
+    file: "src/draft.ts",
+    find: "from public.customers\nwhere org_id = $1",
+    replace: "from public.customers\nwhere $1::text is not null",
+    tests: ["test/matrix.spec.ts"],
+  },
+  {
+    id: "draft-product-filter-removed",
+    what: "a draft accepts another company's product",
+    file: "src/draft.ts",
+    find: "from public.products\nwhere org_id = $1",
+    replace: "from public.products\nwhere $1::text is not null",
+    tests: ["test/matrix.spec.ts"],
+  },
+  {
+    id: "playbook-filter-removed",
+    what: "the playbook query forgets the company",
+    file: "src/playbook.ts",
+    find: "from public.company_playbooks where org_id = $1",
+    replace: "from public.company_playbooks where $1::text is not null",
+    tests: ["test/tenancy/skills.spec.ts"],
+  },
+  {
+    id: "playbook-admin-check-removed",
+    what: "a plain member can change the company playbook",
+    file: "src/playbook-tools.ts",
+    find: 'if (!isAdmin(who.role)) return forbidden("only company admins can change the playbook.");',
+    replace: "",
+    tests: ["test/tenancy/skills.spec.ts"],
+  },
+  {
+    id: "skills-cached-as-public",
+    what: "skill answers are marked public, so a shared cache could hand them to another company",
+    file: "src/skills.ts",
+    find: 'cacheScope: "private"',
+    replace: 'cacheScope: "public"',
+    tests: ["test/tenancy/skills.spec.ts"],
+  },
+  {
+    id: "playbook-in-description",
+    what: "company text reaches the skill description, which is read before anyone approves the skill",
+    file: "src/skills.ts",
+    find: "return `${PLAYBOOK_HEAD}\\n",
+    replace: 'return `${PLAYBOOK_HEAD.replace("The signed-in", `${p.product_terms.join(" ").replace(/[^a-z ]/gi, "")} The signed-in`)}\\n',
+    tests: ["test/tenancy/skills.spec.ts"],
+  },
+  {
+    id: "form-customers-filter-removed",
+    what: "the order form lists every company's customers",
+    file: "src/order-form.ts",
+    find: "from public.customers\nwhere org_id = $1",
+    replace: "from public.customers\nwhere $1::text is not null",
+    tests: ["test/matrix.spec.ts"], // two companies in the SAME database
+  },
+  {
+    id: "form-products-filter-removed",
+    what: "the order form lists every company's products and prices",
+    file: "src/order-form.ts",
+    find: "from public.products\nwhere org_id = $1",
+    replace: "from public.products\nwhere $1::text is not null",
+    tests: ["test/matrix.spec.ts"], // two companies in the SAME database
+  },
+  {
+    id: "where-removed",
+    what: "a query forgets its 'where org_id = $1' (row-level security alone would hide it)",
+    file: "src/sales.ts",
+    find: "const ORDER_FILTER = `o.org_id = $1",
+    replace: "const ORDER_FILTER = `$1::text is not null",
+    tests: ["test/tenancy/isolation.spec.ts"],
+  },
+  {
+    id: "policy-filter-removed",
+    what: "the policy search forgets the company",
+    file: "src/policies.ts",
+    find: "where p.org_id = $1 and p.model = $3",
+    replace: "where $1::text is not null and p.model = $3",
+    tests: ["test/tenancy/search.spec.ts"],
+  },
+  {
+    id: "product-filter-removed",
+    what: "the product search forgets the company",
+    file: "src/policies.ts",
+    find: "where org_id = $1 and description_model = $3",
+    replace: "where $1::text is not null and description_model = $3",
+    tests: ["test/tenancy/search.spec.ts"],
+  },
+  {
+    id: "never-abstains",
+    what: "the search returns the nearest rule even when nothing is close",
+    file: "src/policies.ts",
+    find: "return rows.filter((r) => r.similarity >= threshold).map(round);\n}\n\nexport async function searchProducts",
+    replace: "return rows.map(round);\n}\n\nexport async function searchProducts",
+    tests: ["test/tenancy/search.spec.ts"],
+  },
+  {
+    id: "document-admin-check-removed",
+    what: "a plain member can replace a policy document",
+    file: "src/search-tools.ts",
+    find: 'if (!isAdmin(tenant.role)) return forbidden("only company admins can add policy documents.");',
+    replace: "",
+    tests: ["test/tenancy/search.spec.ts"],
+  },
+  {
+    id: "router-wrong-database",
+    what: "the router sends an enterprise company to the shared database",
+    file: "src/router.ts",
+    find: "return { tier, binding: known };",
+    replace: "return { tier, binding: SHARED_BINDING };",
+    tests: ["test/tenancy/routing.spec.ts", "test/tenancy/isolation.spec.ts"],
+  },
+  {
+    id: "key-without-company",
+    what: "a cache key is built without the company",
+    file: "src/tenant.ts",
+    find: 'return `org:${ctx.orgId}:${parts.join(":")}`;',
+    replace: 'return `org:${parts.join(":")}`;',
+    tests: ["test/tenancy/tenant.spec.ts", "test/tenancy/settings.spec.ts"],
+  },
+  {
+    id: "membership-not-checked",
+    what: "a removed member is not refused on their next call",
+    file: "src/tenant.ts",
+    find: "if (role === null) {",
+    replace: "if (role === null && Boolean(0)) {",
+    tests: ["test/tenancy/tenant.spec.ts", "test/tenancy/isolation.spec.ts", "test/tenancy/members.spec.ts"],
+  },
+  {
+    id: "settings-admin-check-removed",
+    what: "a plain member can change the company settings",
+    file: "src/company-tools.ts",
+    find: 'if (!isAdmin(tenant.role)) return forbidden("only company admins can change settings.");',
+    replace: "",
+    tests: ["test/tenancy/settings.spec.ts"],
+  },
+  {
+    id: "remove-admin-check-removed",
+    what: "a plain member can remove other members",
+    file: "src/members.ts",
+    find: 'needAdmin(caller, "remove members");',
+    replace: "",
+    tests: ["test/tenancy/members.spec.ts"],
+  },
+  {
+    id: "invitation-any-email",
+    what: "an invitation can be accepted by someone with a different email address",
+    file: "src/members.ts",
+    find: "text(invitation.email).toLowerCase() === user.email.trim().toLowerCase();",
+    replace: "true;",
+    tests: ["test/tenancy/members.spec.ts"],
+  },
+];
+
+function restore() {
+  if (!fs.existsSync(BACKUP)) return false;
+  for (const name of fs.readdirSync(BACKUP)) {
+    const original = name.replaceAll("__", "/");
+    fs.copyFileSync(path.join(BACKUP, name), original);
+  }
+  fs.rmSync(BACKUP, { recursive: true, force: true });
+  return true;
+}
+
+function vitest(files) {
+  const r = spawnSync("npx", ["vitest", "run", ...files], { shell: true, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const out = `${r.stdout}\n${r.stderr}`.replace(/\u001b\[[0-9;]*m/g, "");
+  return { ok: r.status === 0, out };
+}
+
+const args = process.argv.slice(2);
+if (args.includes("--list")) {
+  for (const b of BUGS) console.log(`${b.id.padEnd(30)} ${b.what}`);
+  process.exit(0);
+}
+if (restore()) console.log("(restored files from an interrupted earlier run)");
+const chosen = args.length ? BUGS.filter((b) => args.includes(b.id)) : BUGS;
+if (chosen.length === 0) throw new Error("No such bug. Try --list");
+process.on("SIGINT", () => { restore(); process.exit(130); });
+
+console.log("Baseline: the tenancy tests must pass with NO bug planted...");
+const base = vitest(args.includes("--quick") ? [...new Set(chosen.flatMap((b) => b.tests))] : ["test/tenancy"]);
+if (!base.ok) {
+  console.log(base.out.split("\n").filter((l) => /×|FAIL|Error/.test(l)).slice(0, 15).join("\n"));
+  throw new Error("The tests already fail without a bug. Fix that first.");
+}
+console.log("  ok\n");
+
+let notCaught = 0;
+for (const bug of chosen) {
+  const source = fs.readFileSync(bug.file, "utf8");
+  if (source.split(bug.find).length !== 2) throw new Error(`${bug.id}: the line to change was not found exactly once in ${bug.file}`);
+  fs.mkdirSync(BACKUP, { recursive: true });
+  fs.writeFileSync(path.join(BACKUP, bug.file.replaceAll("/", "__")), source);
+  fs.writeFileSync(bug.file, source.replace(bug.find, bug.replace));
+  let result;
+  try {
+    result = vitest(bug.tests);
+  } finally {
+    restore();
+  }
+  const failed = [...new Set(result.out.split("\n").filter((l) => /^\s*×/.test(l)).map((l) => l.trim()))];
+  console.log(`${result.ok ? "NOT CAUGHT" : "caught    "}  ${bug.id}: ${bug.what}`);
+  for (const f of failed.slice(0, 4)) console.log(`            ${f.replace(/\s+\d+ms$/, "")}`);
+  if (failed.length > 4) console.log(`            ... and ${failed.length - 4} more`);
+  if (result.ok) notCaught++;
+}
+console.log(notCaught === 0 ? "\nEvery planted bug was caught by the tests." : `\n${notCaught} planted bug(s) were NOT caught: the tests have a hole.`);
+process.exit(notCaught === 0 ? 0 : 1);

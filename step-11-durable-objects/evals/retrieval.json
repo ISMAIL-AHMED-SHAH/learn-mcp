@@ -1,0 +1,98 @@
+{
+  "minimum": {
+    "found_in_top_three": 10,
+    "abstained": 2
+  },
+  "questions": [
+    {
+      "company": "a",
+      "question": "What is the biggest discount for new customers on a first order?",
+      "expect": {
+        "document": "discounts.md",
+        "line": 2
+      }
+    },
+    {
+      "company": "a",
+      "question": "Can opened items be returned, and is there a restocking fee?",
+      "expect": {
+        "document": "returns.md",
+        "line": 3
+      }
+    },
+    {
+      "company": "a",
+      "question": "When are standard invoices payable?",
+      "expect": {
+        "document": "credit-terms.md",
+        "line": 2
+      }
+    },
+    {
+      "company": "a",
+      "question": "What happens to accounts that are overdue: are further shipments put on hold?",
+      "expect": {
+        "document": "credit-terms.md",
+        "line": 4
+      }
+    },
+    {
+      "company": "a",
+      "question": "A delivery arrived damaged or faulty. When must it be reported?",
+      "expect": {
+        "document": "returns.md",
+        "line": 4
+      }
+    },
+    {
+      "company": "a",
+      "question": "Which wine pairs well with grilled salmon?",
+      "expect": "abstain"
+    },
+    {
+      "company": "b",
+      "question": "What is the biggest discount for new customers on a first order?",
+      "expect": {
+        "document": "discounts.md",
+        "line": 2
+      }
+    },
+    {
+      "company": "b",
+      "question": "Can opened items be returned, and is there a restocking fee?",
+      "expect": {
+        "document": "returns.md",
+        "line": 3
+      }
+    },
+    {
+      "company": "b",
+      "question": "When are standard invoices payable?",
+      "expect": {
+        "document": "credit-terms.md",
+        "line": 2
+      }
+    },
+    {
+      "company": "b",
+      "question": "What happens to accounts that are overdue: are further shipments put on hold?",
+      "expect": {
+        "document": "credit-terms.md",
+        "line": 4
+      }
+    },
+    {
+      "company": "b",
+      "question": "A delivery arrived damaged or faulty. When must it be reported?",
+      "expect": {
+        "document": "returns.md",
+        "line": 4
+      }
+    },
+    {
+      "company": "b",
+      "question": "Which wine pairs well with grilled salmon?",
+      "expect": "abstain"
+    }
+  ]
+}
