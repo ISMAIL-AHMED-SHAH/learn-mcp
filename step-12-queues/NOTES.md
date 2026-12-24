@@ -65,7 +65,8 @@ tell the consumer to read it in parts. The limit could then be much higher, and 
 
 ## Screenshots
 
-- `claude.png`: the result of the import in Claude, then its status with the failed rows
+- `claude.png`: the import being started in Claude, and its result with the failed rows
+- `claude-status.png`: the same chat, asked again for the status
 - `chatgpt.png`: the import in ChatGPT, then its status with the failed rows
 
 ## Practice
