@@ -3,6 +3,7 @@ Live server: https://learn-mcp-step-12.ismailahmedshahpk.workers.dev/mcp
 # Step 12: Background work with Queues
 
 Route: On my own
+Hours: about 4 in total (an estimate from the step's length, I did not track the time)
 
 ## What I built and how to run it
 
