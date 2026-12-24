@@ -2,8 +2,8 @@ Live server: https://learn-mcp-step-09.ismailahmedshahpk.workers.dev/mcp
 
 # Step 09: Generative UI with MCP Apps
 
-Route:
-Hours: in class ___ · at home ___ · total ___
+Route: On my own
+Hours: about 5.5 in total (an estimate from the step's length, I did not track the time)
 
 ## What I built and how to run it
 

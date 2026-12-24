@@ -40,12 +40,12 @@ This gives the connector role a new password on the `step-10` branch and writes 
 ```powershell
 node scripts/migrate-all.mjs --production
 node scripts/set-app-password.mjs --production
-npx cf hyperdrive create --body (Get-Content hyperdrive.json -Raw)
-npx cf hyperdrive create --body (Get-Content hyperdrive.enterprise.json -Raw)
+npx cf hyperdrive create --body ((Get-Content hyperdrive.json -Raw) -replace '"','\"')
+npx cf hyperdrive create --body ((Get-Content hyperdrive.enterprise.json -Raw) -replace '"','\"')
 Remove-Item hyperdrive.json, hyperdrive.enterprise.json
 ```
-Windows PowerShell 5.1 can strip the quotes inside `--body`. If `cf` reports invalid JSON, run these
-lines in PowerShell 7 (`pwsh`). Paste both IDs into `cloudflare.config.ts`.
+The `-replace` keeps the quotes that Windows PowerShell 5.1 strips. In PowerShell 7 leave it out.
+Paste both IDs into `cloudflare.config.ts`.
 
 ## 4. Deploy
 ```powershell
