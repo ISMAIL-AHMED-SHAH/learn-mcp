@@ -30,7 +30,7 @@ npx cf auth whoami
 npx cf d1 create --name learn-mcp-step-10-auth
 npx cf kv namespaces create --title learn-mcp-step-10-settings
 ```
-Paste each printed ID into `cloudflare.config.ts` (`REPLACE_WITH_D1_ID`, `REPLACE_WITH_KV_ID`), then:
+Paste each printed ID into `cloudflare.config.ts` (`AUTH_DB` and `SETTINGS_CACHE`), then:
 ```powershell
 npx cf d1 migrations apply <the D1 ID> --dir migrations
 ```
@@ -48,14 +48,14 @@ The `-replace` keeps the quotes that Windows PowerShell 5.1 strips. In PowerShel
 Paste both IDs into `cloudflare.config.ts`.
 
 ## 4. Deploy
+A new Worker needs its sign-in secret in the same command as its first deploy. This makes a random one,
+deploys, and deletes the file (git ignores it):
 ```powershell
 npm run build
 npx cf deploy --prebuilt --dry-run
-npm run deploy
-npx cf workers secrets update BETTER_AUTH_SECRET
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [IO.File]::WriteAllText("$PWD\.dev.vars.deploy", "BETTER_AUTH_SECRET=" + ([BitConverter]::ToString($b) -replace '-','')); npx cf deploy --prebuilt --secrets-file .dev.vars.deploy; Remove-Item .dev.vars.deploy
 ```
-Choose `secret_text` if it asks for a type, and paste a new random value at the hidden prompt.
-If the deploy refuses because the secret is missing, set the secret first and deploy again.
+Later deploys keep the secret: `npm run deploy`.
 
 ## 5. Data for two companies
 The branch holds step 09's companies, but sign-in is new, so new accounts get new company ids.

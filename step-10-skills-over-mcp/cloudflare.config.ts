@@ -2,7 +2,7 @@ import { bindings, defineConfig } from "cf/config";
 
 // The Worker and everything it is allowed to reach. cf reads this file (it replaces wrangler.jsonc).
 //
-// The REPLACE_... IDs belong to resources that do not exist yet. SETUP.md creates each one
+// The IDs below belong to step 10 only. SETUP.md creates each resource
 // and says which line to paste its ID into. Never reuse step 09's IDs: that step is still graded.
 // cf dev needs an address here before it starts, but local runs never use it: they connect with
 // DEV_DATABASE_URL from .dev.vars (see src/db.ts). It is not a real server or password.
@@ -25,12 +25,12 @@ export default defineConfig(({ mode }) => ({
       // A secret: only its name is here. The value is set with: npx cf workers secrets update
       BETTER_AUTH_SECRET: bindings.secret(),
       // Sign-in data only. Its migrations are in migrations/ (cf takes the folder as --dir).
-      AUTH_DB: bindings.d1({ name: "learn-mcp-step-10-auth", id: "REPLACE_WITH_D1_ID" }),
+      AUTH_DB: bindings.d1({ name: "learn-mcp-step-10-auth", id: "e958e801-3669-4f22-b0be-dd23bbcbc15c" }),
       // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
-      HYPERDRIVE: bindings.hyperdrive({ id: "REPLACE_WITH_HYPERDRIVE_ID", dev }),
-      HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "REPLACE_WITH_ENTERPRISE_HYPERDRIVE_ID", dev }),
+      HYPERDRIVE: bindings.hyperdrive({ id: "eabbb9e1a9bf4bdbb02061c42a45d204", dev }),
+      HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "8c064ac84e274adda2be48dc017b81ed", dev }),
       // Cache for per-company settings (keys start with org:<companyId>:).
-      SETTINGS_CACHE: bindings.kv({ id: "REPLACE_WITH_KV_ID" }),
+      SETTINGS_CACHE: bindings.kv({ id: "d1bebb59cb62482baadc2dade7d44aa2" }),
       // Workers AI, for the bge-m3 embeddings model (src/embed.ts).
       AI: bindings.ai({}),
     },
