@@ -203,3 +203,7 @@ alone. Planted bugs: `policy-filter-removed`, `product-filter-removed`, `never-a
   `write-tool-without-limit`, `limit-counts-late`, `draft-id-not-saved`, `draft-customer-filter-removed`,
   `draft-product-filter-removed`. All seven were caught.
 * Step 11 on a local PostgreSQL 16 with pgvector: **16 test files, 155 tests, all passed**.
+* **The live server has no enterprise Hyperdrive config.** The Cloudflare free plan allows 10 and this step
+  took the last one. The router, the second database and its tests are all still here, but an enterprise
+  company would get an error on the live server (it fails closed, `test/tenancy/routing.spec.ts`). No live
+  company is on that tier.

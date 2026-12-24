@@ -41,11 +41,15 @@ This gives the connector role a new password on the `step-11` branch and writes 
 node scripts/migrate-all.mjs --production
 node scripts/set-app-password.mjs --production
 npx cf hyperdrive create --body ((Get-Content hyperdrive.json -Raw) -replace '"','\"')
-npx cf hyperdrive create --body ((Get-Content hyperdrive.enterprise.json -Raw) -replace '"','\"')
 Remove-Item hyperdrive.json, hyperdrive.enterprise.json
 ```
 The `-replace` keeps the quotes that Windows PowerShell 5.1 strips. In PowerShell 7 leave it out.
-Paste both IDs into `cloudflare.config.ts`.
+Paste the ID into `cloudflare.config.ts`.
+
+The free plan allows 10 Hyperdrive configs, and this step took the tenth. So there is none for the enterprise
+database, and **no company may be moved to the enterprise tier on the live server** until there is one:
+free a slot, run `set-app-password.mjs --production` again (it changes the password, so also update the first
+config), create it from `hyperdrive.enterprise.json`, and add `HYPERDRIVE_ENTERPRISE` to `cloudflare.config.ts`.
 
 ## 4. Deploy
 A new Worker needs its sign-in secret in the same command as its first deploy. This makes a random one,
