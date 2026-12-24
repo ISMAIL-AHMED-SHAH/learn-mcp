@@ -2,6 +2,10 @@
 
 Live MCP server: https://learn-mcp-step-05.smile-mcp.workers.dev/mcp
 
+Route: On my own
+
+Hours: about 8 in total (an estimate from the step's length, I did not track the time)
+
 ## What I built
 
 The step 4 server now sits on a Neon Postgres sales database. Sign-in stays in D1 (its own database for this step, `learn-mcp-step-05-auth`). The KV notes tools are gone, so this step can never touch step 4's notes. There are three read-only tools: `describe_schema`, `answer_business_question` (ten named questions) and `compare_designs` (four comparisons of the flat spreadsheet against the normalized tables). The model never sends SQL. It picks a name from a fixed list, and the server runs SQL that was written and reviewed in `src/questions.ts`.
@@ -108,6 +112,11 @@ erDiagram
 - Neon would not create a child branch of `step-05` because it had an expiry: I made the dev branch from `production` and ran the migrations.
 - A `wrangler d1` id got pasted twice into one line and the remote migration failed with "Invalid uuid": I fixed the id, nothing was changed on the old database.
 - I expected 503 rows after 1NF and got 502, because one of my three split cells already held a single product.
+
+## Screenshots
+
+- `claude.png`, `chatgpt.png`: a business question and the comparison of the two designs.
+- `claude2.png`, `chatgpt2.png`: Claude and ChatGPT explaining the schema with `describe_schema`. The row counts are for the connected company only, and the company connected in `claude2.png` had no sales data, so it shows 0 rows.
 
 ## Reflection
 

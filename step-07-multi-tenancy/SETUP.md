@@ -67,8 +67,10 @@ node scripts/migrate-all.mjs --production
 node scripts/set-app-password.mjs --production
 $shared = (Get-Content .env.hyperdrive -Raw).Trim()
 $dedicated = (Get-Content .env.hyperdrive.enterprise -Raw).Trim()
-npx wrangler hyperdrive create learn-mcp-step-07 --connection-string $shared
-npx wrangler hyperdrive create learn-mcp-step-07-enterprise --connection-string $dedicated
+npx wrangler hyperdrive create learn-mcp-step-07 --connection-string $shared --caching-disabled
+npx wrangler hyperdrive create learn-mcp-step-07-enterprise --connection-string $dedicated --caching-disabled
+# Query caching must be off, so one company can never get another's cached rows.
+npx wrangler hyperdrive list   # the caching column must say "disabled" for both
 Remove-Item .env.hyperdrive, .env.hyperdrive.enterprise
 ```
 Paste the two IDs into `wrangler.jsonc` (`REPLACE_WITH_SHARED_HYPERDRIVE_ID` and

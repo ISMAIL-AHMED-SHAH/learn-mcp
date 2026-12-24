@@ -1,5 +1,9 @@
 Live URL: https://learn-mcp-step-08.ismailahmedshahpk.workers.dev/mcp
 
+Route: On my own
+
+Hours: about 7 in total (an estimate from the step's length, I did not track the time)
+
 # Step 08: search by meaning with pgvector
 
 ## Retrieval results
@@ -34,7 +38,7 @@ Uses `wrangler` and `wrangler.jsonc`, not `cf` and `cloudflare.config.ts`.
 ## Screenshots
 - claude.png: cited answer (5%, discounts.md line 2) and an abstention (employee parking)
 - chatgpt.png: cited answer (10%, discounts.md line 2)
-- claude2.png, claude2.png: find_products returns Standing Desk Mat /  abstention in ChatGPT (employee parking)
+- claude2.png, chatgpt2.png: find_products returns Standing Desk Mat; chatgpt2.png also shows the abstention in ChatGPT (employee parking)
 
 
 ## Reflection

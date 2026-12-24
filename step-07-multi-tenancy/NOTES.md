@@ -1,5 +1,9 @@
 https://learn-mcp-step-07.ismailahmedshahpk.workers.dev/mcp
 
+Route: On my own
+
+Hours: about 9 in total (an estimate from the step's length, I did not track the time)
+
 # Step 07: multi-tenancy
 
 ## What I built
@@ -16,7 +20,7 @@ https://learn-mcp-step-07.ismailahmedshahpk.workers.dev/mcp
 
 ## Live check
 - Two users, two companies: Ismail Ahmed's company (shared tier, ChatGPT, USD) and Ismail 2's company (enterprise tier, its own database, Claude, GBP). Each sees only its own data.
-- `claude-company1.png`, `chatgpt.png`, `chatgpt1.png`: company 1 in Claude and ChatGPT. `claude.png`: company 2 in Claude. `claude-refused.png`, `chatgpt-refused.png`: asking for another company's data with an `org_id` does not return it.
+- `claude-company1.png`, `chatgpt.png`: company 1 in Claude and ChatGPT. `claude.png`, `chatgpt1.png`: company 2 in Claude and ChatGPT. `claude-refused.png`: asking with another company's `org_id` changes nothing, because no tool accepts one. `chatgpt-refused.png`: connected as company 1 and asked for company 2 by name, ChatGPT finds it is not in the list, has no tool to switch to it, and shows none of its data.
 - Confirmed with `node scripts/query.mjs <companyId> "select current_database()"` that company 1 answers from `neondb` and company 2 from `stockroom_enterprise`.
 
 What I learned: the company must come from the verified token and never from tool input, and isolation needs two locks (each query's own `where org_id` and row-level security), a router so that shared and dedicated companies use the same tool code, and tests that I have seen fail when I plant a bug.

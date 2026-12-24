@@ -1,5 +1,9 @@
 > **Live MCP server:** <https://learn-mcp-step-06.ismailahmedshahpk.workers.dev/mcp>
 
+Route: On my own
+
+Hours: about 8 in total (an estimate from the step's length, I did not track the time)
+
 ## Table of Contents
 
 - [What I Built](#what-i-built)
@@ -478,8 +482,10 @@ The screenshots are:
 - `claude.png`
 - `claude1.png`
 - `claude2.png`
+- `claude3.png`: a saved order (number 252) in Claude
 - `chatgpt.png`
 - `chatgpt1.png`
+- `chatgpt2.png`: a saved order (number 251) in ChatGPT
 
 They show newest orders, paging, and saving an order in Claude and in ChatGPT.
 
