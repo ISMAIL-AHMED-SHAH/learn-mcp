@@ -1,6 +1,6 @@
 # Verification: step 17, draft, commit not chosen yet
 
-What gives you grounds to trust this server, on four levels. **Levels 1 and 2 were run. Levels 3 and 4 need the live server and Ali's own answers.**
+What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4 were run. The evals and level 3 are still open.**
 
 | Level | What ran | Result | Evidence |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ What gives you grounds to trust this server, on four levels. **Levels 1 and 2 we
 | 2. Automated tests | 468 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
 | 2. Evals | 30 prompts | **not run yet** | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
 | 3. Browser | **not run yet**. The driver is Ali's choice | | `verification/browser/` |
-| 4. Domain | 12 oracle cases | **not run yet**. The answers are Ali's to work out | `verification/oracle.md`, `verification/oracle-results.md` |
+| 4. Domain | 12 oracle cases against the live server, as two test users, money exact to the cent | **12 of 12 match** on the first run, 2026-12-26 (Karachi) | `verification/oracle.md`, `verification/oracle-results.md` |
 
 ## The two design calls
 
@@ -25,7 +25,8 @@ Claude's suggestion: the first, because it tests what a customer sees.
 - Driver: *to be chosen*
 - Why: *to be written*
 
-**The oracle cases and the match rule** (Ali decides): 12 cases and a rule are proposed in `verification/oracle.md`. Money must be the same to the cent.
+**The oracle cases and the match rule:** 12 cases and a rule in `verification/oracle.md`, proposed by Claude. Ali worked out every answer in Excel from the order
+lines, before the comparison. Money must be the same to the cent.
 
 ## What failed and what I changed
 
@@ -35,7 +36,10 @@ Found while building, on levels 1 and 2:
 - The first integration test for a new order failed. The test was wrong, not the server: the seed data has later orders, so the new one was not on the first page.
 - The first pattern of architecture rule 8 found lines that were right. The pattern was wrong, and was changed before the rule was used.
 
-Levels 3 and 4: *to be written after the run*.
+Level 4: every case matched the first time, so nothing was changed. To be sure that the comparison can fail, it was also given an answer that is one cent too much, and it
+refused it.
+
+Level 3: *to be written after the run*.
 
 ## Do the checks notice?
 
