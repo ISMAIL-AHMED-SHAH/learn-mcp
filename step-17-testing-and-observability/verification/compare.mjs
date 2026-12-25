@@ -18,6 +18,12 @@ async function main() {
   if (empty.length) throw new Error(`oracle.md has no answer yet for ${empty.join(", ")}. Work them out first, without the server.`);
 
   const users = { a: await connectAs("a"), b: await connectAs("b") };
+  // The second sign-in can quietly use the first one's browser session. Then case 11 would prove nothing.
+  const companyOf = async (client) => (await client.callTool({ name: "list_my_companies", arguments: {} })).structuredContent?.companies?.find((c) => c.this_connection)?.name;
+  const [companyA, companyB] = [await companyOf(users.a), await companyOf(users.b)];
+  if (!companyA || !companyB || companyA === companyB) throw new Error(`a and b must be signed in to two different companies, but they are in "${companyA}" and "${companyB}". Sign in again, b in a private window.`);
+  console.log(`a: ${companyA}   b: ${companyB}\n`);
+
   const rows = [];
   for (const c of cases) {
     const result = await users[c.user].callTool({ name: c.tool, arguments: c.arguments });
