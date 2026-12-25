@@ -78,3 +78,11 @@ Two companies with the same 250 sample orders, one in each app. The numbers of a
 ## Practice
 
 Practice:
+
+## Reflection
+
+1. **What I learned:** I learned that an app can follow a long job by itself. The server gives a task ID at once, and the app keeps asking until the report is ready, so I do not have to ask "is it ready?". A task can also stop and ask me a question. When I ticked the box, my 18-month report was ready in about 6 seconds. When I declined, nothing was built.
+
+2. **What was hard, and how I got past it:** At first the form did not open in Claude, and I thought something was broken. I had tested on the Free plan. When I tried again in a new chat on my Pro account, it worked. The server's log showed that the first chat never said it supports tasks. I also had to use a second Cloudflare account, and my browser was still signed in to the old one, so I had to sign out before I could approve it.
+
+3. **What I want to learn next:** I want to learn how a server can tell the app that something has happened, so the app does not have to keep asking. The next step is Events. I also want to try cancelling a task while it is running.
