@@ -68,13 +68,24 @@ The model sees 30 tools. These could be mixed up. Nothing was changed: the eval 
 | `get_company_playbook` and `search_sales_policy` | Both know rules of the company | Keep them. Prompts 17, 18 and 20 test it | |
 | `describe_schema`, `compare_designs` | Teaching tools from step 5. A sales person never needs them, and they cost tokens on every message | Remove both before a customer uses the server | |
 
+## What the live logs showed
+
+The first real job was an import of 7 orders, from Claude, on 2026-12-25.
+
+- **One request ID told the whole story:** `tenant`, `tool_call` (ok, 1,970 ms), `import_message` (7 saved), `event_message`.
+- **The trace crossed the queue.** The span `queue import rows` is in a trace of its own, and its `origin.trace_id` is the trace of the tool call.
+- **Nothing private was in our lines or spans:** no email, name, product or amount.
+- **Metrics of the first 3 hours:** 65 requests and no server error. Three 401 (no sign-in yet) and six 404 (`favicon.ico`) are normal.
+- **It is slow, and the trace says where.** A call takes about 1.5 seconds, and each query to Neon 170 to 250 ms. The Worker ran in America and the database is in
+  Singapore, so the distance is the likely reason. It is not proven yet. Running the Worker near the database is something to try in step 18.
+- **Not explained:** one `/mcp` request stayed open for 141 seconds and was then cancelled.
+
 ## Good to know
 
 - I have no Claude API credits, so `npm run evals` was written but not run against the real API. All 30 prompts are tried by hand in Claude and ChatGPT instead, in
   `evals/results-manual.md`. The step's checklist allows this.
 - The check scripts sign in as an app that may only **read**, so they cannot change data by mistake.
 - No Neon migration is new in this step. The only new SQL, `verification/checks-client/`, goes to the sign-in database, after the first deploy.
-- The metrics, a live trace and the screenshots come after the deploy.
 
 ## Practice
 
