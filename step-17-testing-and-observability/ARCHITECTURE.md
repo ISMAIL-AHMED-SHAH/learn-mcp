@@ -3,11 +3,8 @@
 Coding agents write most of this code, so nobody reads every line. These rules keep its shape. `scripts/check-architecture.sh` checks
 the ones a search can check, and CI runs it on every push: `npm run check:architecture`.
 
-**Status: proposed.** Claude wrote the rules down from what the code did on 2026-12-25. Each one becomes a rule when Ali has said yes to it.
-
-| Rule | Decided by Ali |
-| --- | --- |
-| 1 to 10 | not yet |
+**Status: decided.** Claude proposed the rules from what the code did, and Ali read all ten and accepted them without a change on 2026-12-25.
+Each one was then compared with the code again by hand, beside the check: none is broken.
 
 ## The rules
 
@@ -28,6 +25,9 @@ Two more rules that a search cannot check, so people and tests do:
 
 - **Every query names its company**, even though row-level security would catch a query that forgets. Tests: `test/tenancy/`, partly without row-level security.
 - **No log line or span holds an input, a row, SQL, a secret or the text of an error.** Tests: `test/telemetry.spec.ts`.
+
+One gap was found in that comparison. Rule 10 is about tools. The methods for tasks and events do not use `registerTool`: they pass `gateMethod` in the same
+file (all but `events/list`, which only names the kinds of events and holds no company data), and no search checks that a new one does. So look at it in a review when a line with `setRequestHandler` is added.
 
 ## Changing a rule
 
