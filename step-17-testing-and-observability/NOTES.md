@@ -70,7 +70,8 @@ The model sees 30 tools. These could be mixed up. Nothing was changed: the eval 
 
 ## Good to know
 
-- An eval that asks the model needs an API key. Without credits, the manual pass of all 30 prompts in both apps counts instead (the step says so).
+- I have no Claude API credits, so `npm run evals` was written but not run against the real API. All 30 prompts are tried by hand in Claude and ChatGPT instead, in
+  `evals/results-manual.md`. The step's checklist allows this.
 - The check scripts sign in as an app that may only **read**, so they cannot change data by mistake.
 - No Neon migration is new in this step. The only new SQL, `verification/checks-client/`, goes to the sign-in database, after the first deploy.
 - The metrics, a live trace and the screenshots come after the deploy.

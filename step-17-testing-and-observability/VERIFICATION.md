@@ -6,7 +6,7 @@ What gives you grounds to trust this server, on four levels. **Levels 1 and 2 we
 | --- | --- | --- | --- |
 | 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, CI run (link to come) |
 | 2. Automated tests | 468 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
-| 2. Evals | 30 prompts | **not run yet** | `evals/results-automated.md` or `evals/results-manual.md` |
+| 2. Evals | 30 prompts | **not run yet** | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
 | 3. Browser | **not run yet**. The driver is Ali's choice | | `verification/browser/` |
 | 4. Domain | 12 oracle cases | **not run yet**. The answers are Ali's to work out | `verification/oracle.md`, `verification/oracle-results.md` |
 
