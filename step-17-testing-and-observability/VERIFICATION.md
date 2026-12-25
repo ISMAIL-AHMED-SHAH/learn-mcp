@@ -1,13 +1,13 @@
 # Verification: step 17, draft, commit not chosen yet
 
-What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4 were run. The evals and level 3 are still open.**
+What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4 were run, and level 3 for one of the two test users. The evals are still open.**
 
 | Level | What ran | Result | Evidence |
 | --- | --- | --- | --- |
 | 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, CI run (link to come) |
 | 2. Automated tests | 468 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
 | 2. Evals | 30 prompts | **not run yet** | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
-| 3. Browser | **not run yet**. Driver: the browser inside the Claude app | | `verification/browser/` |
+| 3. Browser | 4 oracle questions with a screen, on claude.ai as Manager A | **4 of 4 match**, no console error that names our screens. Manager B: not run yet | `verification/browser/` |
 | 4. Domain | 12 oracle cases against the live server, as two test users, money exact to the cent | **12 of 12 match** on the first run, 2026-12-26 (Karachi) | `verification/oracle.md`, `verification/oracle-results.md` |
 
 ## The two design calls
@@ -39,7 +39,8 @@ Found while building, on levels 1 and 2:
 Level 4: every case matched the first time, so nothing was changed. To be sure that the comparison can fail, it was also given an answer that is one cent too much, and it
 refused it.
 
-Level 3: *to be written after the run*.
+Level 3: every figure matched the first time, so nothing was changed. The driver could not type or click on claude.ai, so Ali sent the questions and Claude read the screens
+(see `verification/browser/README.md`). The screens are not clicked through by an agent.
 
 ## Do the checks notice?
 
