@@ -302,4 +302,4 @@ No new data and no new way to a company. New is how the separation is tested and
 * **The envelope also carries the trace** that started the work. It is for looking things up and decides nothing. A damaged one is left out, and the work goes on.
 * **Logs and spans hold the company's ID**, and never its data (`test/telemetry.spec.ts`).
 * **Oracle cases 11 and 12** ask the live server as company B, where company A has orders and B has none.
-* Step 17 on a local PostgreSQL 16 with pgvector: **30 test files, 468 tests, all passed**. Four new planted bugs were caught. The 76 older ones were not run again: their lines are unchanged.
+* Step 17 on a local PostgreSQL 16 with pgvector: **30 test files, 468 tests (469 since the eval fixes, on GitHub), all passed**. Four new planted bugs were caught. The 76 older ones were not run again: their lines are unchanged.

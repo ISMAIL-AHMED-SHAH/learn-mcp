@@ -1,12 +1,12 @@
 # Verification: step 17, draft, commit not chosen yet
 
-What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4 were run, and level 3 for one of the two test users. The evals are still open.**
+What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4 were run, and level 3 for one of the two test users.**
 
 | Level | What ran | Result | Evidence |
 | --- | --- | --- | --- |
 | 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, CI run (link to come) |
-| 2. Automated tests | 468 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
-| 2. Evals | 30 prompts | **not run yet** | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
+| 2. Automated tests | 469 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
+| 2. Evals | 30 prompts by hand, in Claude and in ChatGPT | First: 27 and 27. Final: **30 and 29**. Prompt 7 still fails in ChatGPT | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
 | 3. Browser | 4 oracle questions with a screen, on claude.ai as Manager A | **4 of 4 match**, no console error that names our screens. Manager B: not run yet | `verification/browser/` |
 | 4. Domain | 12 oracle cases against the live server, as two test users, money exact to the cent | **12 of 12 match** on the first run, 2026-12-26 (Karachi) | `verification/oracle.md`, `verification/oracle-results.md` |
 
@@ -35,6 +35,9 @@ Found while building, on levels 1 and 2:
 - A call with input that does not fit the schema was refused by the SDK and left **no line in the logs**. Now it is logged as `invalid_input`, without the input.
 - The first integration test for a new order failed. The test was wrong, not the server: the seed data has later orders, so the new one was not on the first page.
 - The first pattern of architecture rule 8 found lines that were right. The pattern was wrong, and was changed before the rule was used.
+
+Evals, first pass: ChatGPT did not find the tool for revenue by city (7) and used the wrong one for the average order (8), and Claude asked for prices instead of starting the import
+(25). Three descriptions were rewritten and deployed. After that 8 and 25 passed, 8 only with the server named in the prompt. **7 still fails in ChatGPT** unless the user names the server.
 
 Level 4: every case matched the first time, so nothing was changed. To be sure that the comparison can fail, it was also given an answer that is one cent too much, and it
 refused it.
