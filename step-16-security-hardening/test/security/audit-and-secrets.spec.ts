@@ -5,6 +5,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { SWEEPER } from "../../src/event-delivery";
 import { consumeQueue } from "../../src/import-consumer";
 import { IMPORT_QUEUE } from "../../src/queue-names";
+import { userStateOf } from "../../src/tenant";
+import { LIMITS } from "../../src/user-state";
 import { alice, bob, call, callModern, callOnce, callTool, carol, type Claims } from "../helpers";
 import { asCompany, ownerUrl } from "../helpers.db";
 import { erin, freshData, setupTenancyAuth, setupTenancyData, teardownTenancyData, type World } from "../tenancy/world";
@@ -37,6 +39,17 @@ describe("the audit log", () => {
     ]);
     expect(calls[0].at).toMatch(/^20\d\d-\d\d-\d\dT[\d:]+Z$/);
     expect((await logOf(alice, { outcome: "forbidden" })).map((c) => c.user)).toEqual(["Bob"]);
+  });
+
+  it("records a call that was refused because the app lacks the scope, but not a flood of them", async () => {
+    const readOnly = { ...alice, scope: "sales:read" };
+    for (const name of ["list_company_members", "create_order"]) expect((await call(readOnly, "tools/call", { name, arguments: {} })).status).toBe(403);
+    expect((await logOf(alice)).map((c) => `${c.action} ${c.outcome}`)).toEqual(["create_order forbidden", "list_company_members forbidden"]);
+    const state = userStateOf(env, { orgId: alice.org_id, userId: alice.sub });
+    for (let i = 0; i < LIMITS.reads; i++) await state.countCall("reads");
+    expect((await call(readOnly, "tools/call", { name: "create_order", arguments: {} })).status).toBe(403);
+    const [{ n }] = await asCompany(world.shared.query, "test-a", "select count(*)::int as n from public.audit_log where org_id = 'test-a' and outcome = 'forbidden'");
+    expect(n).toBe(2);
   });
 
   it("holds no argument, no result and no address", async () => {

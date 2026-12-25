@@ -103,7 +103,7 @@ Someone is removed or demoted while a token, a confirmation or background work i
 
 ### R10. Nobody can say who did it
 - **Fix:** the table `audit_log`: person, tool, time, outcome. The server's own database role can add rows but not change or delete them.
-  Admins read it with `list_audit_log`.
+  Admins read it with `list_audit_log`. A call that is refused because the app lacks a scope is in it too (the live test showed that it was missing).
 - **Test:** `security/audit-and-secrets.spec.ts` "the audit log".
 
 ### R11. Work without a person behind it has too many rights

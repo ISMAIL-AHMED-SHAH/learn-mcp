@@ -22,6 +22,14 @@ type Config = { inputSchema: z.ZodType; outputSchema?: z.ZodObject; annotations?
 type Handler = (input: unknown, ctx: ServerContext) => Promise<CallToolResult>;
 type Register = (name: string, config: Config & { scopeChallenge?: unknown }, handler: Handler) => unknown;
 
+// Refused before the tool ran, so the tool cannot write it down. Counted as a read, because a flood of refused
+// calls must not become a flood of rows.
+async function scopeMissing(who: TenantContext, action: string, scope: Scope): Promise<void> {
+  const startedAt = Date.now();
+  console.warn(JSON.stringify({ org: who.orgId, event: "scope_missing", user: who.userId, action, scope, requestId: who.requestId }));
+  await audit(who, action, (await overLimit(who, "reads")) ? "limited" : "forbidden", startedAt);
+}
+
 export function addGate(server: McpServer, who: TenantContext): void {
   const register = server.registerTool.bind(server) as unknown as Register;
   const gated: Register = (name, config, handler) => {
@@ -38,7 +46,7 @@ export function addGate(server: McpServer, who: TenantContext): void {
         // Checked by the SDK before the tool runs, so that it can answer with a real HTTP 403.
         scopeChallenge: async (context: Parameters<typeof allowed>[0]) => {
           const missing = await allowed(context);
-          if (missing) console.warn(JSON.stringify({ org: who.orgId, event: "scope_missing", user: who.userId, action: name, scope: rule.scope, requestId: who.requestId }));
+          if (missing) await scopeMissing(who, name, rule.scope);
           return missing;
         },
       },
@@ -81,7 +89,7 @@ export function gateMethod<Params, Result>(
     const startedAt = Date.now();
     const record = (outcome: Outcome) => (rule.kind === "reads" ? undefined : audit(who, method, outcome, startedAt));
     if (!ctx.http?.authInfo?.scopes.includes(rule.scope)) {
-      await record("forbidden");
+      await scopeMissing(who, method, rule.scope);
       throw new ProtocolError(ProtocolErrorCode.InvalidRequest, `This connection does not have the permission ${rule.scope}. Connect again and allow it.`);
     }
     const over = await overLimit(who, rule.kind);
