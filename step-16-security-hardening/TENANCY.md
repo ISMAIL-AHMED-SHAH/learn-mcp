@@ -289,5 +289,7 @@ SECURITY.md has the whole threat model. What it adds about companies:
 * **A scope is not a role and not a company.** It only limits the app. The company still comes from `org_id`, and the role from the database.
 * **Reads and searches have limits too**, per person and company, in the same object as the write limit.
 * Tests: `test/security/` (four files), and `audit_log` in the list of company tables that `test/matrix.spec.ts` checks.
-* Step 16 on a local PostgreSQL 16 with pgvector: **26 test files, 436 tests, all passed**.
+* Step 16 on a local PostgreSQL 16 with pgvector: **26 test files, 437 tests, all passed**.
+* All 76 planted bugs were run again, because so much changed. 75 were caught at first. `audit-company-filter-removed` was hidden by row-level security, and is
+  caught since the test also runs without it.
 * As in steps 11 to 15, the live server is set up with no enterprise Hyperdrive config, and fails closed without it.

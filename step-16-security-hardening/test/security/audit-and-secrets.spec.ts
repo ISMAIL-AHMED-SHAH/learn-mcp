@@ -6,7 +6,7 @@ import { SWEEPER } from "../../src/event-delivery";
 import { consumeQueue } from "../../src/import-consumer";
 import { IMPORT_QUEUE } from "../../src/queue-names";
 import { alice, bob, call, callModern, callOnce, callTool, carol, type Claims } from "../helpers";
-import { asCompany } from "../helpers.db";
+import { asCompany, ownerUrl } from "../helpers.db";
 import { erin, freshData, setupTenancyAuth, setupTenancyData, teardownTenancyData, type World } from "../tenancy/world";
 
 const email = "ayesha.khan@example.com";
@@ -48,12 +48,20 @@ describe("the audit log", () => {
     expect(JSON.stringify(rows)).not.toMatch(/@|Ayesha|Stapler|accept-invitation/);
   });
 
-  it("only admins read it, and only their own company's", async () => {
-    await callOnce(alice, "view_draft");
-    await callOnce(erin, "view_draft"); // in the other database
-    expect((await callOnce(bob, "list_audit_log")).content[0].text).toMatch(/^403/);
-    expect((await logOf(carol)).map((c) => c.user)).toEqual([]);
-    expect((await logOf(erin)).map((c) => c.user)).toEqual(["Erin"]);
+  // The second time as a role that skips row-level security, so that only the query keeps the companies apart.
+  it.each([["the connector role", false], ["a role that bypasses row-level security", true]])("only admins read it, and only their own company's, as %s", async (_name, bypass) => {
+    const settings = env as unknown as { DEV_DATABASE_URL: string };
+    const connectorUrl = settings.DEV_DATABASE_URL;
+    if (bypass) settings.DEV_DATABASE_URL = ownerUrl();
+    try {
+      await callOnce(alice, "view_draft");
+      await callOnce(erin, "view_draft"); // in the other database
+      expect((await callOnce(bob, "list_audit_log")).content[0].text).toMatch(/^403/);
+      expect((await logOf(carol)).map((c) => c.user)).toEqual([]);
+      expect((await logOf(erin)).map((c) => c.user)).toEqual(["Erin"]);
+    } finally {
+      settings.DEV_DATABASE_URL = connectorUrl;
+    }
   });
 
   it("cannot be changed or emptied by the server's own database role", async () => {

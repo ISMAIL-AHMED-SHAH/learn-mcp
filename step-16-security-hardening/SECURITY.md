@@ -194,3 +194,5 @@ If one leaked: change it first, then look at `list_audit_log` and the Worker's l
 ## 9. Do the tests notice?
 
 `node scripts/plant-bug.mjs` breaks one guard at a time and expects the tests to fail.
+All 76 are caught, 11 of them new in this step. Ten guards of this step were seen by the tests at once. The company filter of the audit log was not, because row-level
+security hid the mistake, so that test now also runs without row-level security.

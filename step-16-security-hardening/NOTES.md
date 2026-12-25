@@ -34,7 +34,9 @@ test plan. In short: `npm ci`, `npm run typecheck`, `npm test`, `npm run test:se
 
 - Guessed IDs, company names in the input, shared caches, confirmations from another company, and people who were removed or demoted while work was
   waiting: each has a passing test, listed in `SECURITY.md` under R2 and R4.
-- `npm test` on a local PostgreSQL 16 with pgvector: 436 of 436 passed in 26 files. Not run on Neon in this step.
+- `npm test` on a local PostgreSQL 16 with pgvector: 437 of 437 passed in 26 files. Not run on Neon in this step.
+- 76 bugs were planted, one at a time: 11 new ones and all those of steps 7 to 15. The tests caught 75 at first. One showed a hole: an admin could have read another
+  company's audit log if row-level security failed too. The test is stricter now, and all 76 are caught.
 
 ## Live results
 
