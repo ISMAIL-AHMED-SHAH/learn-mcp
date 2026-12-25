@@ -1,0 +1,84 @@
+Live server: https://learn-mcp-step-17.smile-mcp.workers.dev/mcp (not deployed yet)
+
+# Step 17: Testing, Evals and Observability
+
+Route: On my own
+Hours:
+
+## What I built and how to run it
+
+The same server. New is how we know that it works, and how we see what it is doing.
+
+| What | Where | Run it |
+| --- | --- | --- |
+| Integration tests: two users, the real client, over HTTP | `test/integration/` | `npm run test:integration` |
+| Tests for what is logged, and what never is | `test/telemetry.spec.ts` | `npm test` |
+| 30 prompts: does the model pick the right tool? | `evals/` | `npm run evals` |
+| Logs and traces that can be followed into the background | `src/trace.ts`, `src/gate.ts`, `OBSERVABILITY.md` | `npm run logs` |
+| Ten rules for the shape of the code | `ARCHITECTURE.md` | `npm run check:architecture` |
+| Twelve business questions with my own answers | `verification/oracle.md` | `npm run oracle` |
+| The evidence | `VERIFICATION.md` | |
+
+`SETUP.md` has the setup and the order of the live tests.
+
+## The test plan
+
+| Part of the server | Unit tests | Integration, over MCP | Evals and people |
+| --- | --- | --- | --- |
+| Sales tools, resources and prompts | `sales`, `orders`, `matrix` | Two users see only their own orders | Right tool and right dates |
+| Screens (widgets) | `screens` | | By hand: the manual pass, and level 3 |
+| Drafts and limits (Durable Object) | `drafts`, `user-state`, `rate-limit` | Each user has a draft of their own | "What is in my draft?" |
+| Imports (queue) | `imports`, `csv` | | "Import these orders" |
+| Reports (Workflow, tasks) | `reports`, `tasks` | | "Build the yearly report" |
+| Events | `events`, `webhook` | | "What is new?" |
+| Sign-in and rights | `auth`, `cimd-fetch`, `security/` | No token, a wrong one, too few rights | |
+| Companies kept apart | `tenancy/`, `matrix` | A new order of one never reaches the other | Oracle cases 11 and 12 |
+| Logs and traces | `telemetry` | | One trace read by hand |
+
+What each one catches that the others do not:
+
+- **Unit tests** find a wrong rule or a wrong sum in one part, and say which part.
+- **Integration tests** find what sits between the parts: sign-in, headers, schemas, the order of the checks.
+- **Evals** find a tool that works but is not chosen. No test can see that, because the mistake is in the description.
+- **The oracle** finds a number that every test agrees with and that is still wrong.
+
+## The architecture check fails when it should
+
+A direct import of the database driver was added to `src/sales-tools.ts`, not committed, and the check was run. It ended with 1 and printed:
+
+```text
+FAIL  rule 1  only src/db.ts imports a database driver
+        src/sales-tools.ts:1:import { Client } from "pg";
+
+The architecture check failed. ARCHITECTURE.md says why each rule exists. Change the code, or change the rule in a commit of its own.
+```
+
+Then the line was taken out again, and the check passed.
+
+## The tool set, and what I decide
+
+The model sees 30 tools. These could be mixed up. Nothing was changed: the eval results come first, then I decide each one.
+
+| Tools | Why they overlap | Proposal | My decision |
+| --- | --- | --- | --- |
+| `get_sales_summary` and `answer_business_question` | Both know revenue by month, best products and best customers | Take `monthly_revenue`, `top_products`, `best_customers` and `orders_per_month` out of the second one | |
+| `generate_sales_report` and `start_sales_report` | Both build the yearly report, one for apps with Tasks | Keep one. The first already works in an app without Tasks | |
+| `open_order_form`, `create_order`, `add_to_draft` | Three ways to a new order | Keep them. The descriptions say when to use which. Prompts 11 to 14 test it | |
+| `list_recent_events`, `list_orders`, `get_import_status`, `get_report_status` | Each can answer "what is new?" | Keep them. Prompt 26 tests it | |
+| `get_company_playbook` and `search_sales_policy` | Both know rules of the company | Keep them. Prompts 17, 18 and 20 test it | |
+| `describe_schema`, `compare_designs` | Teaching tools from step 5. A sales person never needs them, and they cost tokens on every message | Remove both before a customer uses the server | |
+
+## Good to know
+
+- An eval that asks the model needs an API key. Without credits, the manual pass of all 30 prompts in both apps counts instead (the step says so).
+- The check scripts sign in as an app that may only **read**, so they cannot change data by mistake.
+- No Neon migration is new in this step. The only new SQL, `verification/checks-client/`, goes to the sign-in database, after the first deploy.
+- The metrics, a live trace and the screenshots come after the deploy.
+
+## Practice
+
+Practice:
+
+## Reflection
+
+*A draft comes after the live tests.*
