@@ -57,7 +57,8 @@ Then the line was taken out again, and the check passed.
 
 ## The tool set, and what I decide
 
-The model sees 30 tools. These could be mixed up. Nothing was changed: the eval results come first, then I decide each one.
+The model sees 30 tools. These could be mixed up. The first pass of the evals showed one real mix-up: ChatGPT did not
+find `answer_business_question` for prompts 7 and 8. Its description was rewritten, and no tool was removed.
 
 | Tools | Why they overlap | Proposal | My decision |
 | --- | --- | --- | --- |

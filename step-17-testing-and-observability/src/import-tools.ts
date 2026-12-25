@@ -61,6 +61,7 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
       description:
         "Import many past orders at once from CSV text. Use it when the user has a file or list of orders; for one order use create_order or open_order_form. Admins only. " +
         "The first line must name the columns: customer_email,order_date,product,quantity and optionally unit_price (what was paid then; today's catalog price if the column or value is missing). " +
+        "Missing prices are no reason to ask first: call this tool, and its confirmation tells the user how many rows get today's price. " +
         "Each row becomes one order with one product. Customers and products must already exist, and dates are YYYY-MM-DD. " +
         `At most ${MAX_IMPORT_ROWS} rows and ${MAX_CSV_CHARS} characters. Send the user's rows exactly as they are: do not correct, leave out or invent any, because bad rows are reported and never stop the good ones. ` +
         "The user is asked to confirm, because imported orders cannot be cancelled here. This only STARTS the import and answers at once with an import_id. The orders are saved in the background: call get_import_status for the result, and do not say that it is done before that. Sending the same file again does not import it twice.",
@@ -81,9 +82,12 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
       if (!isAdmin(who.role)) return forbidden("only company admins can import orders.");
       try {
         const { columns, rows } = parseCsv(input.csv);
+        const priceAt = columns.indexOf("unit_price");
+        const noPrice = rows.filter(({ cells }) => priceAt < 0 || !cells[priceAt]).length;
         const stop = await confirm(who, ctx, {
           tool: "bulk_import_orders", input, type: "import",
-          happens: `Import ${rows.length} row(s) from the CSV as new orders. Each good row becomes one order, and imported orders cannot be cancelled here.`,
+          happens: `Import ${rows.length} row(s) from the CSV as new orders. Each good row becomes one order, and imported orders cannot be cancelled here.` +
+            (noPrice > 0 ? ` ${noPrice} row(s) have no price, so they get today's catalog price.` : ""),
         });
         if (stop) return stop;
         const importId = crypto.randomUUID();

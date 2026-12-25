@@ -142,7 +142,7 @@ function createServer(who: TenantContext): McpServer {
     "answer_business_question",
     {
       description:
-        "Answer one named business question from your company's sales data. Choose the question by name: " +
+        "Answer one named business question over ALL your company's orders, without a chart. Use it for what get_sales_summary cannot do: revenue by CITY or product category, the AVERAGE order value, repeat customers, the slowest products, and prices that changed. Choose the question by name: " +
         QUESTION_NAMES.map((n) => `${n} (${QUESTIONS[n].title})`).join("; ") +
         ". 'limit' (1 to 20, default 5) caps the rows for the questions marked 'uses the limit'. You cannot send SQL: pick a name.",
       inputSchema: z.object({

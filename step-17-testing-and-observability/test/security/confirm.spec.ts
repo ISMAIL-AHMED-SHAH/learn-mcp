@@ -232,6 +232,16 @@ describe("every tool that cannot be undone", () => {
     expect(await orders()).toBe(250);
   });
 
+  it("an import says how many rows get today's price, and only then", async () => {
+    const head = "customer_email,order_date,product,quantity,unit_price";
+    const some = await callOnce(alice, "bulk_import_orders", { csv: `${head}\n${email},2025-01-05,Stapler,1,10\n${email},2025-01-06,Stapler,1,` });
+    expect(some.content[0].text).toContain("1 row(s) have no price, so they get today's catalog price");
+    const none = await callOnce(alice, "bulk_import_orders", { csv: `${head}\n${email},2025-01-05,Stapler,1,10` });
+    expect(none.content[0].text).toMatch(/^CONFIRMATION NEEDED/);
+    expect(none.content[0].text).not.toContain("no price");
+    expect(await orders()).toBe(250);
+  });
+
   it("no other tool that writes is left without a question, unless it can be undone", async () => {
     const { result } = (await callModern(alice, "tools/list", {})).body;
     const writers = (result.tools as { name: string; annotations: { readOnlyHint: boolean }; inputSchema: { properties: object } }[]).filter((t) => !t.annotations.readOnlyHint);
