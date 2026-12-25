@@ -97,7 +97,7 @@ npx cf workflows instances get <report ID> --workflow-name learn-mcp-step-14-sal
 Connect `https://learn-mcp-step-14.smile-mcp.workers.dev/mcp`, and turn other connectors off in the chat.
 The sample orders are all in 2026.
 
-**Claude** (supports Tasks). Use a new chat, not a project thread and not incognito.
+**Claude** (supports Tasks on a paid plan, and only for some accounts on Free). Use a new chat, not a project thread and not incognito.
 
 | | Say, one message at a time | Expect |
 | --- | --- | --- |

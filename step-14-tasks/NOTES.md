@@ -21,7 +21,8 @@ A sales report now runs as an MCP task. The app shows the progress and brings th
 
 ## Client support for Tasks (checked on 24 December 2026)
 
-- **Claude: yes**, in new chats on paid plans ([documentation](https://code.claude.com/docs/en/mcp)). It does not run a tool that has a screen as a task, so
+- **Claude: yes on Pro.** [Its documentation](https://code.claude.com/docs/en/mcp) says new chats on paid plans have Tasks, and only some accounts on the Free
+  plan. My chat on the Free plan sent no support for Tasks, my chat on Pro did (seen in the server's log). It does not run a tool that has a screen as a task, so
   the widget is on `get_report_status`.
 - **ChatGPT: no.** OpenAI gave no date in its developer forum. It uses the tools of step 13.
 - The [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix) has no column for Tasks.
@@ -44,12 +45,35 @@ A sales report now runs as an MCP task. The app shows the progress and brings th
 - Eleven bugs were planted in the task code, and the nine from step 13 were planted again. The tests caught 19 at first. The twentieth, a removed
   person whose report still left the question, showed a hole in a test. With the test fixed, all twenty are caught.
 
+## Live results
+
+Two companies with the same 250 sample orders, one in each app. The numbers of all three saved reports match a separate SQL query.
+
+| | Claude on Pro (company "Ismail") | ChatGPT (company "Ali") |
+| --- | --- | --- |
+| Report for 2026 | 250 orders, 1,255 units, 6,034,950. It was already built, so the task was completed at once | The same numbers, built in about 6 seconds, without a task |
+| July 2025 to December 2026 | A task. The form opened, I ticked the box, and the report was ready 6 seconds later | Refused, nothing was started |
+| June 2025 to December 2026 | A task. I declined the form: cancelled, no order was read | Not tried |
+| The other company's report ID | Not tried | No report with that ID |
+
+- Claude asked for the status of the 18-month task at least 9 times in 47 seconds, most of that while the form was open.
+- My first try was on Claude's Free plan: the 2026 report came through the step 13 tools, and the 18-month report was refused.
+- Every step of the runs worked at the first try.
+- Not tried live: `tasks/cancel` (I declined the form instead), an approval, and removing a member while a task waits. The tests cover them.
+
 ## Known limitations
 
 - The app has to ask for the status again and again. The server does not send task updates by itself.
 - A report covers at most 5 years.
 - As in step 13, an admin can approve a report but not reject it.
 - There is no enterprise Hyperdrive config, so no company can be moved to the enterprise tier on the live server.
+
+## Screenshots
+
+- `claude.png`: the 18-month report runs as a task in Claude, asks its question and finishes
+- `claude-2026.png`, `claude-declined.png`: the 2026 report, and a report that was declined
+- `chatgpt.png`: the 2026 report in ChatGPT, in the TaskStatus screen
+- `chatgpt-refused.png`: the 18-month report is refused, and the other company's report is not found
 
 ## Practice
 
