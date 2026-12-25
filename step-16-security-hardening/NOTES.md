@@ -1,4 +1,4 @@
-Live server: https://learn-mcp-step-16.smile-mcp.workers.dev/mcp (NOT DEPLOYED YET)
+Live server: https://learn-mcp-step-16.smile-mcp.workers.dev/mcp
 
 # Step 16: Security Hardening
 
@@ -40,7 +40,7 @@ test plan. In short: `npm ci`, `npm run typecheck`, `npm test`, `npm run test:se
 
 ## Live results
 
-Not deployed yet.
+Deployed on 25 December 2026. Without a token and with a wrong one the server answers 401, and says where to sign in. The test in Claude and ChatGPT is still to come.
 
 ## Known limitations
 

@@ -69,14 +69,14 @@ export default defineConfig(({ mode }) => ({
       // Signs the confirmations (src/confirm.ts). Its own key, so that it can be changed without signing anyone out.
       CONFIRM_SECRET: bindings.secret(),
       // Sign-in data only. Its migrations are in migrations/ (cf takes the folder as --dir).
-      AUTH_DB: bindings.d1({ name: "learn-mcp-step-16-auth", id: "00000000-0000-0000-0000-000000000000" }),
+      AUTH_DB: bindings.d1({ name: "learn-mcp-step-16-auth", id: "ab73763d-cf02-4128-9138-3c385f73093b" }),
       // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
       HYPERDRIVE: bindings.hyperdrive({ id: "8965c92da94a48b2b7c31cc13bb5cfcc", dev }),
       // HYPERDRIVE_ENTERPRISE is left out on the live server: the free plan allows 10 configs in
       // an account, and later steps need theirs, so this step uses one, not two.
       // No company that can sign in here is on the enterprise tier, and one that was moved there would be refused, never sent to the shared database (src/db.ts). See TENANCY.md.
       // Cache for per-company settings (keys start with org:<companyId>:).
-      SETTINGS_CACHE: bindings.kv({ id: "00000000000000000000000000000000" }),
+      SETTINGS_CACHE: bindings.kv({ id: "82ae315ae4aa45aca42cbba4b639dadd" }),
       // One object per user of a company: the draft order and the rate limit (src/user-state.ts).
       // The class is in this same Worker, so the binding names this Worker.
       USER_STATE: bindings.durableObject({ worker: "learn-mcp-step-16", exportName: "UserState" }),
