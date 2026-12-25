@@ -1,0 +1,52 @@
+# Verification: step 17, draft, commit not chosen yet
+
+What gives you grounds to trust this server, on four levels. **Levels 1 and 2 were run. Levels 3 and 4 need the live server and Ali's own answers.**
+
+| Level | What ran | Result | Evidence |
+| --- | --- | --- | --- |
+| 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, CI run (link to come) |
+| 2. Automated tests | 468 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
+| 2. Evals | 30 prompts | **not run yet** | `evals/results-automated.md` or `evals/results-manual.md` |
+| 3. Browser | **not run yet**. The driver is Ali's choice | | `verification/browser/` |
+| 4. Domain | 12 oracle cases | **not run yet**. The answers are Ali's to work out | `verification/oracle.md`, `verification/oracle-results.md` |
+
+## The two design calls
+
+**The browser driver** (Ali decides, and writes why):
+
+| Driver | What it can do | What it costs |
+| --- | --- | --- |
+| Claude in Chrome, or the browser inside the Claude app | Uses claude.ai with the real connector, as a user would. It sees the screens where users see them | Nothing extra. Not repeatable by itself, and it uses the plan's messages |
+| Chrome DevTools for agents | The same, plus console errors and network calls in detail | One more MCP server to install. Not repeatable by itself |
+| Playwright | A script that can run again before every release | The most work. It tests the screens in a reference host, not in claude.ai |
+
+Claude's suggestion: the first, because it tests what a customer sees.
+
+- Driver: *to be chosen*
+- Why: *to be written*
+
+**The oracle cases and the match rule** (Ali decides): 12 cases and a rule are proposed in `verification/oracle.md`. Money must be the same to the cent.
+
+## What failed and what I changed
+
+Found while building, on levels 1 and 2:
+
+- A call with input that does not fit the schema was refused by the SDK and left **no line in the logs**. Now it is logged as `invalid_input`, without the input.
+- The first integration test for a new order failed. The test was wrong, not the server: the seed data has later orders, so the new one was not on the first page.
+- The first pattern of architecture rule 8 found lines that were right. The pattern was wrong, and was changed before the rule was used.
+
+Levels 3 and 4: *to be written after the run*.
+
+## Do the checks notice?
+
+- **Tests:** four mistakes in the logging were planted (an error's text in the log, input in a trace, a refused call without a line, a lost trace). All four were caught.
+- **Architecture check:** 15 broken rules were planted, one at a time. All were found, with the right rule. With a missing folder it says that it is broken, instead of passing.
+- **Oracle comparison:** tried on a local server with 12 wrong answers: 12 mismatches. In every run it also tries one answer that is a cent too much, and must refuse it.
+
+## What this does not prove
+
+- That the screens are right in every app. Level 3 looks at a few screens in one browser.
+- That the model always picks the right tool. 30 prompts are a sample, and an answer can differ the next time.
+- That the numbers are right for real customers. The data is made up: about 250 orders in a company.
+- That the server is fast or safe with many users at the same time. No load test was made.
+- That the live settings are right. The tests use a local Postgres and a stand-in for the AI search.
