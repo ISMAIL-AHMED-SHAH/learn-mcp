@@ -55,6 +55,8 @@ where o.org_id = '<companyId>'
 order by o.order_date, o.id;
 ```
 
+Without Neon's website, `node scripts/order-lines.mjs <companyId> order-lines-a.csv --production` saves the same rows as a CSV file.
+
 An order can have more than one line. So for "how many orders", count each `order_id` once.
 
 **Or with your own SQL**, there or with `node scripts/query.mjs <companyId> "select ..." --production`. Put the company in every query and every join, as
