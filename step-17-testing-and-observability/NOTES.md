@@ -3,7 +3,7 @@ Live server: https://learn-mcp-step-17.smile-mcp.workers.dev/mcp
 # Step 17: Testing, Evals and Observability
 
 Route: On my own
-Hours:
+Hours: about 9 so far (from start to pause on the first day, with short breaks; the last checks are still to come)
 
 ## What I built and how to run it
 
