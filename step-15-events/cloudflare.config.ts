@@ -68,7 +68,7 @@ export default defineConfig(({ mode }) => ({
       // Sign-in data only. Its migrations are in migrations/ (cf takes the folder as --dir).
       AUTH_DB: bindings.d1({ name: "learn-mcp-step-15-auth", id: "09eef418-cf29-40da-9632-9732dc885e90" }),
       // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
-      HYPERDRIVE: bindings.hyperdrive({ id: "00000000000000000000000000000000", dev }),
+      HYPERDRIVE: bindings.hyperdrive({ id: "a0d172c602fe47bca2663d47065d0a76", dev }),
       // HYPERDRIVE_ENTERPRISE is left out on the live server: the free plan allows 10 configs in
       // an account, and later steps need theirs, so this step uses one, not two. No company that can sign in here is on the enterprise tier, and one that
       // was moved there would be refused, never sent to the shared database (src/db.ts). See TENANCY.md.
