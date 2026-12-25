@@ -1,4 +1,4 @@
-Live server: https://learn-mcp-step-17.smile-mcp.workers.dev/mcp (not deployed yet)
+Live server: https://learn-mcp-step-17.smile-mcp.workers.dev/mcp
 
 # Step 17: Testing, Evals and Observability
 
