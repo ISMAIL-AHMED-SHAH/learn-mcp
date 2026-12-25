@@ -1,0 +1,33 @@
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select { background: var(--field); border: 1px solid var(--edge); border-radius: var(--radius); padding: 6px 8px; min-height: 36px; }
+.total { margin-top: 12px; }
+
+.columns { --plot: 200px; position: relative; padding-left: 48px; margin-top: 20px; }
+.grid { position: absolute; inset: 0 0 auto 0; height: var(--plot); }
+.tick { position: absolute; left: 48px; right: 0; border-top: 1px solid var(--line); }
+.tick span { position: absolute; right: 100%; margin-right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.plot, .months { display: flex; }
+.plot { position: relative; height: var(--plot); }
+/* The whole slot reacts to the pointer, not only the bar, so a short bar is easy to reach. */
+.slot { position: relative; flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; display: flex; align-items: flex-end; justify-content: center; }
+.slot:hover:not(:disabled) { background: none; }
+.column { width: min(24px, calc(100% - 4px)); background: var(--bar); border-radius: 4px 4px 0 0; }
+.slot:hover .column, .slot:focus-visible .column { filter: brightness(1.15); }
+.tip { position: absolute; bottom: 100%; z-index: 1; width: max-content; max-width: 180px; margin-bottom: -28px; padding: 6px 10px; text-align: left; font-size: 13px; color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--radius); pointer-events: none; }
+.tip b { display: block; }
+.from-left { left: 100%; }
+.from-right { right: 100%; }
+.months { margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
+.months span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.months small { display: block; font-size: 11px; }
+
+.ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ranking li { display: grid; grid-template-columns: minmax(90px, 30%) 1fr; gap: 12px; align-items: center; }
+.ranking .name { overflow-wrap: anywhere; }
+.track { display: flex; align-items: center; gap: 8px; }
+.bar { height: 18px; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; }
+
+/* Narrow chat: every second month name, so they do not run together. */
+@media (max-width: 520px) {
+  .months span:nth-child(even) { visibility: hidden; }
+}
