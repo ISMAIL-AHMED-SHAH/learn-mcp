@@ -59,15 +59,16 @@ Then the line was taken out again, and the check passed.
 
 The model sees 30 tools. These could be mixed up. The first pass of the evals showed one real mix-up: ChatGPT did not
 find `answer_business_question` for prompts 7 and 8. Its description was rewritten, and no tool was removed.
+I decided on 2026-12-26 to keep every tool in this step, because all the checks were made on this version.
 
 | Tools | Why they overlap | Proposal | My decision |
 | --- | --- | --- | --- |
-| `get_sales_summary` and `answer_business_question` | Both know revenue by month, best products and best customers | Take `monthly_revenue`, `top_products`, `best_customers` and `orders_per_month` out of the second one | |
-| `generate_sales_report` and `start_sales_report` | Both build the yearly report, one for apps with Tasks | Keep one. The first already works in an app without Tasks | |
-| `open_order_form`, `create_order`, `add_to_draft` | Three ways to a new order | Keep them. The descriptions say when to use which. Prompts 11 to 14 test it | |
-| `list_recent_events`, `list_orders`, `get_import_status`, `get_report_status` | Each can answer "what is new?" | Keep them. Prompt 26 tests it | |
-| `get_company_playbook` and `search_sales_policy` | Both know rules of the company | Keep them. Prompts 17, 18 and 20 test it | |
-| `describe_schema`, `compare_designs` | Teaching tools from step 5. A sales person never needs them, and they cost tokens on every message | Remove both before a customer uses the server | |
+| `get_sales_summary` and `answer_business_question` | Both know revenue by month, best products and best customers | Take `monthly_revenue`, `top_products`, `best_customers` and `orders_per_month` out of the second one | Keep both now, remove the four questions in a later step |
+| `generate_sales_report` and `start_sales_report` | Both build the yearly report, one for apps with Tasks | Keep one. The first already works in an app without Tasks | Keep both now. Not decided for later |
+| `open_order_form`, `create_order`, `add_to_draft` | Three ways to a new order | Keep them. The descriptions say when to use which. Prompts 11 to 14 test it | Keep |
+| `list_recent_events`, `list_orders`, `get_import_status`, `get_report_status` | Each can answer "what is new?" | Keep them. Prompt 26 tests it | Keep |
+| `get_company_playbook` and `search_sales_policy` | Both know rules of the company | Keep them. Prompts 17, 18 and 20 test it | Keep |
+| `describe_schema`, `compare_designs` | Teaching tools from step 5. A sales person never needs them, and they cost tokens on every message | Remove both before a customer uses the server | Keep now, remove both in a later step, before a customer uses the server |
 
 ## What the live logs showed
 
@@ -94,4 +95,8 @@ Practice:
 
 ## Reflection
 
-*A draft comes after the live tests.*
+1. **What I learned:** Tests that pass do not mean that the answers are right. So I worked out 12 answers myself in Excel, without looking at the server, and then compared them. All 12 matched. I also learned that a tool can work and still not be used: ChatGPT said that the server does not know which city sells the most, although it has a tool for exactly that. The words in a tool's description matter as much as its code.
+
+2. **What was hard, and how I got past it:** The 30 prompts were harder than they look. I sent one wrong prompt, skipped number 14, forgot to press "No", and ChatGPT's free plan stopped me twice. The server's own log showed which tool ran for which prompt, so the mistakes could be found and only a few prompts had to be sent again. One still fails in ChatGPT, and I wrote it down as a fail.
+
+3. **What I want to learn next:** How to bring a new version to real users safely: test it on a separate server first, and go back quickly if something is wrong. I also want to find out why the server is slow, about 1.5 seconds for a call, and if it helps to run it nearer to the database.
