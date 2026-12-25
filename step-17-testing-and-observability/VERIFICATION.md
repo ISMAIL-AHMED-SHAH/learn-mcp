@@ -7,7 +7,7 @@ What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4
 | 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, CI run (link to come) |
 | 2. Automated tests | 468 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
 | 2. Evals | 30 prompts | **not run yet** | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
-| 3. Browser | **not run yet**. The driver is Ali's choice | | `verification/browser/` |
+| 3. Browser | **not run yet**. Driver: the browser inside the Claude app | | `verification/browser/` |
 | 4. Domain | 12 oracle cases against the live server, as two test users, money exact to the cent | **12 of 12 match** on the first run, 2026-12-26 (Karachi) | `verification/oracle.md`, `verification/oracle-results.md` |
 
 ## The two design calls
@@ -22,7 +22,7 @@ What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4
 
 Claude's suggestion: the first, because it tests what a customer sees.
 
-- Driver: *to be chosen*
+- Driver: **the browser inside the Claude app**, chosen by Ali on 2026-12-26 (Karachi)
 - Why: *to be written*
 
 **The oracle cases and the match rule:** 12 cases and a rule in `verification/oracle.md`, proposed by Claude. Ali worked out every answer in Excel from the order
