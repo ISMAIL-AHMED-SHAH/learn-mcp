@@ -1,0 +1,47 @@
+/* Colours come from the host's theme variables. light-dark() gives the fallback for a host that
+   sends none: useHostStyles sets color-scheme from the host's theme. */
+:root {
+  color-scheme: light dark;
+  --ink: var(--color-text-primary, light-dark(#191919, #efefef));
+  --ink-soft: var(--color-text-secondary, light-dark(#5f5f5f, #a3a3a3));
+  --line: var(--color-border-tertiary, light-dark(#e2e2e2, #3a3a3a));
+  --edge: var(--color-border-primary, light-dark(#8a8a8a, #7a7a7a));
+  --field: var(--color-background-primary, light-dark(#ffffff, #1f1f1f));
+  --soft: var(--color-background-secondary, light-dark(#f4f4f4, #2a2a2a));
+  --danger: var(--color-text-danger, light-dark(#b3261e, #ff9a92));
+  --good: var(--color-text-success, light-dark(#11701f, #6fd580));
+  --ring: var(--color-ring-primary, light-dark(#257de0, #338ced));
+  --bar: light-dark(#257de0, #338ced);
+  --radius: var(--border-radius-md, 8px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+body {
+  color: var(--ink);
+  font: 400 14px/1.45 var(--font-sans, system-ui, sans-serif);
+  padding: 14px;
+}
+h1 { font-size: 16px; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.soft, .note { color: var(--ink-soft); }
+.problem { color: var(--danger); }
+.head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+button, input, select { font: inherit; color: inherit; }
+button {
+  background: var(--field); border: 1px solid var(--edge); border-radius: var(--radius);
+  padding: 7px 12px; min-height: 36px; cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--soft); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.main { background: var(--ink); border-color: var(--ink); color: var(--color-text-inverse, light-dark(#ffffff, #191919)); font-weight: 600; }
+button.main:hover:not(:disabled) { background: var(--ink); opacity: 0.88; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 500; color: var(--ink-soft); font-size: 13px; }
+th:last-child, td:last-child { padding-right: 0; }
+th.number, td.number { text-align: right; }
+.scroll { overflow-x: auto; }
