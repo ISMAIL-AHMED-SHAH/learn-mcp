@@ -2,7 +2,7 @@
 import { env, exports } from "cloudflare:workers";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createAuth } from "../../src/auth";
-import { ALL_SCOPES, FIRST_SCOPES, TOOL_RULES } from "../../src/tool-rules";
+import { ALL_SCOPES, TOOL_RULES } from "../../src/tool-rules";
 import { alice, bob, call, callModern, callOnce, rpcRequest, setupAuthDb } from "../helpers";
 
 beforeAll(setupAuthDb);
@@ -74,10 +74,9 @@ describe("the token", () => {
 });
 
 describe("scopes: what the app may do", () => {
-  it("the 401 asks for the everyday scopes only, and the metadata lists all of ours", async () => {
+  it("the 401 and the metadata name all of our scopes, so an app can ask for them when it connects", async () => {
     const r = await send(undefined);
-    expect(r.challenge).toContain(`scope="${FIRST_SCOPES.join(" ")}"`);
-    expect(r.challenge).not.toContain("company:admin");
+    expect(r.challenge).toContain(`scope="${ALL_SCOPES.join(" ")}"`);
     const url = /resource_metadata="([^"]+)"/.exec(r.challenge)![1];
     const metadata = (await (await exports.default.fetch(new Request(url))).json()) as { scopes_supported: string[] };
     expect(metadata.scopes_supported).toEqual(expect.arrayContaining(ALL_SCOPES));
@@ -151,6 +150,7 @@ describe("signing in", () => {
   it("the consent page says what is allowed and where the answer goes", async () => {
     const page = await (await exports.default.fetch(new Request(`${base()}/consent`))).text();
     expect(page).toContain("only if you are an admin");
+    expect(page).toContain("s !== 'company:admin' || $('admin').checked"); // it can be left out
     expect(page).toContain("redirect_uri");
     expect(page).not.toContain("innerHTML");
     expect(page).not.toContain("insertAdjacentHTML");

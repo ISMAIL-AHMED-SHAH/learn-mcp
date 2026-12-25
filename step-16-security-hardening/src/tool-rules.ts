@@ -11,9 +11,9 @@ export const SCOPES = {
 export type Scope = keyof typeof SCOPES;
 export const ALL_SCOPES = Object.keys(SCOPES) as Scope[];
 
-// What an app is told to ask for when it connects. company:admin is not in it: an app is asked for that one
-// only when somebody calls an admin tool, so most tokens never carry it.
-export const FIRST_SCOPES: Scope[] = ["sales:read", "sales:write"];
+// Every app is told to ask for all three when it connects, and the user can switch company:admin off on the
+// consent page (src/pages.ts). Asking for it only when somebody calls an admin tool would give fewer tokens
+// this power, but in the live test ChatGPT could not ask again, so its admins were locked out.
 
 type Rule = { scope: Scope; typedByPeople?: true; search?: true };
 

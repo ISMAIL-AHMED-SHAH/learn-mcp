@@ -154,7 +154,9 @@ it also needs a pass that is sent to the screen only, works once and ends after 
 | `sales:write` | Orders, drafts, imports, starting reports |
 | `company:admin` | Members, settings, playbook, policies, approving reports, the audit log |
 
-An app is first asked for the first two only. When somebody calls an admin tool, the answer is a 403 that names `company:admin`, and the app can ask the user for it.
+An app asks for all three when it connects, and the user can switch `company:admin` off on the consent page. My first version asked for it only when somebody called an admin tool, so
+that most tokens would never have it. In the live test Claude asked to be connected again, which worked, but ChatGPT's Reconnect button failed. An admin there could never have used
+an admin tool. A call without the scope still gets a 403 that names the missing one.
 
 **What the SDK's `requireScopes` does:** it compares the scopes in the token with the tool's, before the tool runs, and answers with HTTP 403 `insufficient_scope`.
 **What it leaves to us:** checking the token itself (`requireMcpAuth`), the person's role and membership (the database, on every call), whose data it is (the query and

@@ -29,7 +29,7 @@ import { registerSalesTools } from "./sales-tools";
 import { registerSkills } from "./skills";
 import { registerTasks } from "./tasks";
 import { asData } from "./text";
-import { FIRST_SCOPES } from "./tool-rules";
+import { ALL_SCOPES } from "./tool-rules";
 import { resolveTenant, tenantFrom, type TenantContext, type TenantInfo } from "./tenant";
 
 const MAX_ROWS = 100;
@@ -325,7 +325,7 @@ async function serveMcp(request: Request, e: Env, ctx: ExecutionContext): Promis
     resource: `${e.BETTER_AUTH_URL}/mcp`,
     // The least that every call needs. The scope of each tool is checked in src/gate.ts.
     requiredScopes: ["sales:read"],
-    challengeScopes: FIRST_SCOPES,
+    challengeScopes: ALL_SCOPES,
   });
   const res = await guarded(request);
   if (res.status === 401 || res.status === 403) {

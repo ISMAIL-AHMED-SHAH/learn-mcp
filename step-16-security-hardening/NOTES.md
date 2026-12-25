@@ -26,7 +26,8 @@ test plan. In short: `npm ci`, `npm run typecheck`, `npm test`, `npm run test:se
 - **A confirmation also holds what I was shown.** If the price changes before I answer, my yes does not count for the new price.
 - **It works once.** The step asks for a signature and an expiry, but those alone would let the same yes save two orders.
 - **The order form saves through its own tool**, `save_order_form`, because pressing Save is already a yes. It needs a pass that only the screen gets.
-- **`company:admin` is not asked for when an app connects**, only when somebody uses an admin tool. Most tokens then never have it.
+- **`company:admin` can be switched off on the consent page.** At first an app got it only when somebody used an admin tool, but ChatGPT could not ask for it afterwards. The role is
+  still checked in the database on every call.
 - **Not everything asks.** A draft or a setting can simply be changed back. If everything asked, people would stop reading the questions.
 - **The audit log holds no input and no answer**, because those can contain customers' names and emails.
 
