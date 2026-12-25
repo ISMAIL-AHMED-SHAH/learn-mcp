@@ -6,7 +6,7 @@ Claude suggested the questions and wrote the comparison. The answers are Ali's o
 **User a** is the admin of company A: the seed data and the seven orders of `samples/oracle-company-a.csv`.
 **User b** is the admin of company B: the seed data only. So the same question has another answer in each company.
 
-## The match rule (proposed, Ali decides)
+## The match rule (proposed by Claude, no objection from Ali)
 
 | Kind | Rule |
 | --- | --- |
@@ -21,18 +21,18 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 
 | # | Question | User | Kind | Answer | How I got it |
 | --- | --- | --- | --- | --- | --- |
-| 1 | What was our revenue in October 2026? | a | money |  |  |
-| 2 | How many orders did we get in October 2026? | a | number |  |  |
-| 3 | Which product had the highest revenue in 2026? | a | text |  |  |
-| 4 | Who were our top 3 customers by revenue in 2026, biggest first? | a | list, in order |  |  |
-| 5 | How many orders did we get in October 2025, with its first and last day? | a | number |  |  |
-| 6 | What was our revenue in November 2025? | a | money |  |  |
-| 7 | What was our revenue in December 2024? | a | money |  |  |
-| 8 | What is our average order value, over all orders? | a | money |  |  |
-| 9 | How much have we sold in Electronics, over all orders? | a | money |  |  |
-| 10 | How many Staplers have we sold, over all orders? | a | number |  |  |
-| 11 | How many orders did company A get in October 2025? (asked by company B) | b | number |  |  |
-| 12 | What was our revenue in 2026? (asked by company B) | b | money |  |  |
+| 1 | What was our revenue in October 2026? | a | money | 516,790.00 | Excel, file A: filter October 2026, sum of quantity x unit price |
+| 2 | How many orders did we get in October 2026? | a | number | 20 | Excel, file A: October 2026, each order_id once |
+| 3 | Which product had the highest revenue in 2026? | a | text | Office Chair | PivotTable: 2026, product, sum (2,312,500.00) |
+| 4 | Who were our top 3 customers by revenue in 2026, biggest first? | a | list, in order | Maryam Iqbal, Zainab Hussain, Sana Malik | PivotTable: 2026, customer, sum (769,975.00, 721,770.00, 715,100.00) |
+| 5 | How many orders did we get in October 2025, with its first and last day? | a | number | 3 | Excel, file A: orders 255, 256, 257 |
+| 6 | What was our revenue in November 2025? | a | money | 16,799.54 | Excel, file A: filter November 2025, sum |
+| 7 | What was our revenue in December 2024? | a | money | 0 | Excel, file A: no order in that month |
+| 8 | What is our average order value, over all orders? | a | money | 23,645.91 | 6,076,999.67 divided by 257 orders |
+| 9 | How much have we sold in Electronics, over all orders? | a | money | 2,291,899.82 | Excel, file A: filter Electronics, sum |
+| 10 | How many Staplers have we sold, over all orders? | a | number | 141 | Excel, file A: filter Stapler, sum of quantity |
+| 11 | How many orders did company A get in October 2025? (asked by company B) | b | number | 0 | Excel, file B: no date in 2025 |
+| 12 | What was our revenue in 2026? (asked by company B) | b | money | 6,034,950.00 | Excel, file B: sum of 2026 |
 
 What each one is for: a money total (1, 6, 9), a ranking (3, 4), a date edge (5: orders on the first and the last day,
 and one day outside on each side; 6: the first and the last day of November), an empty result (7), an average (8), and
