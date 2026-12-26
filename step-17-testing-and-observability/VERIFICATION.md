@@ -1,11 +1,13 @@
-# Verification: step 17, draft, commit not chosen yet
+# Verification: step 17, for the commit tagged `step-17-done`
+
+The live server runs the code of commit `b17fad0`. Everything after it is notes, results and pictures, no code.
 
 What gives you grounds to trust this server, on four levels. **All four levels were run.**
 
 | Level | What ran | Result | Evidence |
 | --- | --- | --- | --- |
-| 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, CI run (link to come) |
-| 2. Automated tests | 469 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
+| 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, [CI run 18](https://github.com/ISMAIL-AHMED-SHAH/learn-mcp/actions/runs/51863660384), `ci.png` |
+| 2. Automated tests | 469 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, [CI run 18](https://github.com/ISMAIL-AHMED-SHAH/learn-mcp/actions/runs/51863660384), `ci.png` |
 | 2. Evals | 30 prompts by hand, in Claude and in ChatGPT | First: 27 and 27. Final: **30 and 29**. Prompt 7 still fails in ChatGPT | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
 | 3. Browser | 6 oracle questions with a screen, on claude.ai: 4 as Manager A, 2 as Manager B | **6 of 6 match**. No console error that names our screens as Manager A; not looked at as Manager B | `verification/browser/` |
 | 4. Domain | 12 oracle cases against the live server, as two test users, money exact to the cent | **12 of 12 match** on the first run, 2026-12-26 (Karachi) | `verification/oracle.md`, `verification/oracle-results.md` |
@@ -23,7 +25,7 @@ What gives you grounds to trust this server, on four levels. **All four levels w
 Claude's suggestion: the first, because it tests what a customer sees.
 
 - Driver: **the browser inside the Claude app**, chosen by Ali on 2026-12-26 (Karachi)
-- Why: *to be written*
+- Why: I chose the browser inside the Claude app because it shows claude.ai as my client's users see it, and it needs no extra install or cost.
 
 **The oracle cases and the match rule:** 12 cases and a rule in `verification/oracle.md`, proposed by Claude. Ali worked out every answer in Excel from the order
 lines, before the comparison. Money must be the same to the cent.

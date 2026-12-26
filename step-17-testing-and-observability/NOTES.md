@@ -3,7 +3,7 @@ Live server: https://learn-mcp-step-17.smile-mcp.workers.dev/mcp
 # Step 17: Testing, Evals and Observability
 
 Route: On my own
-Hours: about 9 so far (from start to pause on the first day, with short breaks; the last checks are still to come)
+Hours: about 10 (about 9 on the first day, with short breaks, and up to one on the second)
 
 ## What I built and how to run it
 
@@ -79,8 +79,9 @@ The first real job was an import of 7 orders, from Claude, on 2026-12-25.
 - **Nothing private was in our lines or spans:** no email, name, product or amount.
 - **Metrics of the first 3 hours:** 65 requests and no server error. Three 401 (no sign-in yet) and six 404 (`favicon.ico`) are normal.
 - **It is slow, and the trace says where.** A call takes about 1.5 seconds, and each query to Neon 170 to 250 ms. The Worker ran in America and the database is in
-  Singapore, so the distance is the likely reason. It is not proven yet. Running the Worker near the database is something to try in step 18.
-- **Not explained:** one `/mcp` request stayed open for 141 seconds and was then cancelled.
+  Singapore, so the distance is the likely reason. A trace of 2026-12-26 shows the Worker in Washington. It is not proven yet. Running the Worker near the database is something to try in step 18.
+- **Not explained:** one `/mcp` request stayed open for 141 seconds and was then cancelled. On 2026-12-26 it happened again, for 1.96 minutes. No tool ran
+  in that one. It looks like the app holding a connection open and then closing it, but that is a guess.
 
 ## Good to know
 
@@ -88,6 +89,12 @@ The first real job was an import of 7 orders, from Claude, on 2026-12-25.
   `evals/results-manual.md`. The step's checklist allows this.
 - The check scripts sign in as an app that may only **read**, so they cannot change data by mistake.
 - No Neon migration is new in this step. The only new SQL, `verification/checks-client/`, goes to the sign-in database, after the first deploy.
+
+## The screenshots
+
+- `claude.png`: an answer in Claude, and the trace of a `get_sales_summary` call from Claude at the same time. The time in the tool, its limit check and its database queries are lines in it.
+- `chatgpt.png`: an answer in ChatGPT through this server.
+- `ci.png` and `evals.png`: the passing CI run and the eval results.
 
 ## Practice
 
