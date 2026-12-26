@@ -4,11 +4,13 @@ import { createExecutionContext, createMessageBatch, getQueueResult } from "clou
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import type { ImportMessage } from "../src/import-messages";
-import { IMPORT_QUEUE } from "../src/queue-names";
+import { namesOf } from "../src/environments";
 import { parseEnvelope } from "../src/tenant";
 import { errorType, parseOrigin } from "../src/trace";
 import { alice, call, callOnce, callTool } from "./helpers";
 import { connectorUrl, freshData, settings, setupTenancyAuth, setupTenancyData, teardownTenancyData, type World } from "./tenancy/world";
+
+const { importQueue: IMPORT_QUEUE } = namesOf("development");
 
 let world: World;
 let lines: string[] = [];

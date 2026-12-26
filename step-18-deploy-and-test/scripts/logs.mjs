@@ -2,11 +2,13 @@
 //   npm run logs                        the last hour of tool calls
 //   npm run logs -- <text> [minutes]    every line that holds the text, for example a request ID or database_error
 //   npm run logs -- --traces [minutes]  the list of traces
+//   add --staging for the staging server; without it: production
 // It builds the long "cf o11y telemetry query" command, because its JSON is hard to type in PowerShell.
 import { spawnSync } from "node:child_process";
+import { namesOf } from "../src/environments.ts";
 
-const WORKER = "learn-mcp-step-18";
-const args = process.argv.slice(2);
+const WORKER = namesOf(process.argv.includes("--staging") ? "staging" : "production").worker;
+const args = process.argv.slice(2).filter((a) => a !== "--staging");
 const traces = args[0] === "--traces";
 const text = traces ? undefined : (args[0] ?? "tool_call");
 const minutes = Number(args[1] ?? 60);

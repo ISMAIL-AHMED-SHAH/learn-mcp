@@ -18,9 +18,7 @@ export const ALL_SCOPES = Object.keys(SCOPES) as Scope[];
 type Rule = { scope: Scope; typedByPeople?: true; search?: true };
 
 export const TOOL_RULES: Record<string, Rule> = {
-  describe_schema: { scope: "sales:read" },
   answer_business_question: { scope: "sales:read", typedByPeople: true },
-  compare_designs: { scope: "sales:read", typedByPeople: true },
   list_orders: { scope: "sales:read", typedByPeople: true },
   get_sales_summary: { scope: "sales:read", typedByPeople: true },
   open_order_form: { scope: "sales:read", typedByPeople: true },

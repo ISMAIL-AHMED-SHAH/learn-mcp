@@ -5,11 +5,13 @@ import { createExecutionContext, createMessageBatch, getQueueResult } from "clou
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import type { ImportMessage } from "../src/import-messages";
-import { IMPORT_DLQ, IMPORT_QUEUE } from "../src/queue-names";
+import { namesOf } from "../src/environments";
 import { retryDelay } from "../src/import-consumer";
 import { alice, bob, carol, erin, setupTenancyAuth, setupTenancyData, teardownTenancyData, freshData, settings, connectorUrl, type World } from "./tenancy/world";
 import { callTool } from "./helpers";
 import { asCompany, ownerUrl } from "./helpers.db";
+
+const { importDlq: IMPORT_DLQ, importQueue: IMPORT_QUEUE } = namesOf("development");
 
 const HEAD = "customer_email,order_date,product,quantity,unit_price";
 const good = (n: number, day = 1) =>

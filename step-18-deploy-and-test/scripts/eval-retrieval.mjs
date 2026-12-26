@@ -6,11 +6,11 @@
 import fs from "node:fs";
 import { THRESHOLDS } from "../src/embed.ts";
 import { searchPassages } from "../src/policies.ts";
-import { args, connect, production } from "./connect.mjs";
+import { args, connect, environment } from "./connect.mjs";
 import { embedder } from "./embedder.mjs";
 import { inCompany, loadPolicies } from "./load-policies.mjs";
 
-if (production) throw new Error("The eval writes test companies: run it on the development branch only.");
+if (environment !== "development") throw new Error("The eval writes test companies: run it on the development branch only.");
 const ai = embedder(args.includes("--test-embedder"));
 const set = JSON.parse(fs.readFileSync("evals/retrieval.json", "utf8"));
 const codes = JSON.parse(fs.readFileSync("evals/codes.json", "utf8"));

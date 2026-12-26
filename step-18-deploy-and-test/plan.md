@@ -1,7 +1,7 @@
 # Production plan: step 18
 
-**Status: proposed by Claude on 2026-12-26. Waiting for Ali's approval.** Until then nothing is created in Cloudflare, Neon or GitHub.
-The code in this folder is a renamed copy of step 17, with no other change yet. Its 469 tests pass.
+**Status: proposed by Claude and approved by Ali on 2026-12-26, with `workers.dev` as the address (section 3).**
+At that time the code in this folder was a renamed copy of step 17. Its 469 tests passed.
 
 ## 1. Three environments
 

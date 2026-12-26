@@ -10,7 +10,7 @@ import { z } from "zod";
 import type { DbEnv } from "./db";
 import { encodePosition, eventById, markPublished, unpublishedEvents } from "./events";
 import { memberIds } from "./identity";
-import { EVENT_DLQ } from "./queue-names";
+import { queueKind } from "./environments";
 import { companyOfEnvelope, envelopeOf, parseEnvelope, recheckEnvelope, userStateOf, type TenantEnvelope } from "./tenant";
 import { errorType, inBackgroundSpan, inSpan } from "./trace";
 import type { Delivery } from "./user-state";
@@ -126,7 +126,7 @@ async function handle(message: Message, queue: string, env: DeliveryEnv): Promis
   };
   try {
     const result = await inBackgroundSpan(`queue event ${job.type}`, envelope, { attempt: message.attempts }, async (add) => {
-      const done = queue === EVENT_DLQ ? await giveUp(job, env)
+      const done = queueKind(queue) === "events-dlq" ? await giveUp(job, env)
         : job.type === "publish" ? await publish(job, env) : await deliver(job, env, message.attempts);
       add({ outcome: String(done.outcome) });
       return done;

@@ -1,6 +1,6 @@
 # Where to look when something breaks
 
-Three things are kept, all in Cloudflare (**Workers & Pages**, `learn-mcp-step-18`, **Observability**), plus one in Neon.
+Three things are kept, all in Cloudflare (**Workers & Pages**, `learn-mcp-step-18` or `learn-mcp-step-18-staging`, **Observability**), plus one in Neon.
 
 | | What it answers | Kept for |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ npm run logs                                    # the tool calls of the last hou
 npm run logs -- <request ID>                    # everything one call did, in the background too
 npm run logs -- database_error 1440             # one kind of line, for the last day
 npm run logs -- --traces                        # the list of traces
+npm run logs -- --staging                       # the same for the staging server
 npx cf observability tail --worker learn-mcp-step-18    # live, while you try something
 ```
 `npm run logs` builds the long `npx cf o11y telemetry query` command. New lines can need a minute to appear.

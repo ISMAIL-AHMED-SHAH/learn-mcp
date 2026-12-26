@@ -2,7 +2,7 @@
 // first, then each dedicated one. A dedicated database that falls behind would break a tool
 // only for its company, so migrations are never run by hand, one database at a time.
 // Usage: npm run migrate:all                       (development branch)
-//        node scripts/migrate-all.mjs --production (graded branch)
+//        node scripts/migrate-all.mjs --production (also: --staging)
 import { TENANT_BINDINGS, DATABASE_BY_BINDING } from "../src/tenant-databases.ts";
 import { connect } from "./connect.mjs";
 import { applyMigrations } from "./migrations.mjs";

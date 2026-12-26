@@ -8,11 +8,11 @@
 //              a message that is damaged or does not fit its import. Trying again changes nothing.
 import { checkRow } from "./csv";
 import type { DbEnv } from "./db";
+import { queueKind } from "./environments";
 import { announce } from "./event-delivery";
 import { isAdmin } from "./identity";
 import { importBody } from "./import-messages";
 import { failRows, refuseImport, saveRows } from "./imports";
-import { IMPORT_DLQ, IMPORT_QUEUE } from "./queue-names";
 import { companyOfEnvelope, parseEnvelope, recheckEnvelope } from "./tenant";
 import { errorType, inBackgroundSpan } from "./trace";
 
@@ -61,10 +61,10 @@ async function giveUp(message: Incoming, env: ConsumerEnv): Promise<Record<strin
   return { outcome: "gave_up", failed };
 }
 
-const HANDLERS: Record<string, typeof importRows> = { [IMPORT_QUEUE]: importRows, [IMPORT_DLQ]: giveUp };
+const HANDLERS: Partial<Record<string, typeof importRows>> = { imports: importRows, "imports-dlq": giveUp };
 
 export async function consumeQueue(batch: MessageBatch, env: ConsumerEnv): Promise<void> {
-  const handle = HANDLERS[batch.queue];
+  const handle = HANDLERS[queueKind(batch.queue) ?? ""];
   if (!handle) throw new Error("Messages from an unknown queue"); // keeps them, instead of losing them
   for (const message of batch.messages) {
     const incoming = read(message.body);

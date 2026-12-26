@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { eventRetryDelay, SWEEPER } from "../src/event-delivery";
 import { CALLBACK_FAILED, EVENTS, MAX_TTL_MS, NOT_FOUND, RESOURCE_EXHAUSTED, UNSUPPORTED } from "../src/events-extension";
 import worker from "../src/index";
-import { EVENT_DLQ, EVENT_QUEUE } from "../src/queue-names";
+import { namesOf } from "../src/environments";
 import { forTenant } from "../src/db";
 import { createOrder } from "../src/sales";
 import { TASKS } from "../src/tasks";
@@ -16,6 +16,8 @@ import { call, callModern, callTool, type Claims } from "./helpers";
 import { asCompany, ownerUrl } from "./helpers.db";
 import { fakeInternet, SECRET, SECRET_2 } from "./receiver";
 import { alice, bob, carol, connectorUrl, erin, freshData, settings, setupTenancyAuth, setupTenancyData, teardownTenancyData, zoeInA, zoeInE, type World } from "./tenancy/world";
+
+const { eventDlq: EVENT_DLQ, eventQueue: EVENT_QUEUE } = namesOf("development");
 
 const HOOK = "https://hooks.receiver.dev/a";
 type Message = { type: string; tenant: { orgId: string; userId: string }; event_id?: string; subscription_id?: string };

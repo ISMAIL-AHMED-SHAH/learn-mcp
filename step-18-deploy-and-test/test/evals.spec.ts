@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { matches, judge } from "../evals/match.mjs";
 import prompts from "../evals/prompts.json";
+import { automatedVerdict, fingerprint, manualVerdict } from "../evals/verdict.mjs";
 import { alice, call, setupAuthDb } from "./helpers";
 
 type Prompt = { id: number; who: string; prompt: string; tools: string[]; arguments?: Record<string, unknown>; widget: string | null; live?: boolean };
@@ -53,7 +54,7 @@ describe("the judge", () => {
   });
 
   it("looks at the first call only", () => {
-    expect(judge(test, [{ name: "describe_schema", input: {} }, { name: "list_orders", input: { customer: "ayesha", limit: 3 } }])).toEqual({ pass: false, why: "called describe_schema" });
+    expect(judge(test, [{ name: "find_products", input: {} }, { name: "list_orders", input: { customer: "ayesha", limit: 3 } }])).toEqual({ pass: false, why: "called find_products" });
     expect(judge(test, []).pass).toBe(false);
   });
 
@@ -67,5 +68,41 @@ describe("the judge", () => {
     expect(matches(wanted, [{ product: "Stapler", quantity: 1 }, { product: "Desk Lamp", quantity: 2 }])).toBe(true);
     expect(matches(wanted, [{ product: "Desk Lamp", quantity: 20 }])).toBe(false);
     expect(matches(wanted, "Desk Lamp")).toBe(false);
+  });
+});
+
+
+describe("the gate before production", () => {
+  const sheet = (code: string, rows: string[][]) =>
+    [`Tools: \`${code}\``, "", "| # | Prompt | Claude | ChatGPT |", "| --- | --- | --- | --- |", ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+  const good = [["1", "a \\| b", "pass", "pass (step 17)"], ["2", "c", "pass", "fail, no tool"]];
+  const before = { claude: 2, chatgpt: 1 };
+
+  it("lets a complete pass through that is as good as before", () => {
+    expect(manualVerdict(sheet("ab12", good), "ab12", before, 2)).toEqual([]);
+  });
+
+  it("stops other tools, an empty result, a lower score and a missing prompt", () => {
+    expect(manualVerdict(sheet("ab12", good), "ff00", before, 2)[0]).toContain("tools changed");
+    expect(manualVerdict(sheet("not measured", good), "ab12", before, 2)[0]).toContain("tools changed");
+    expect(manualVerdict(sheet("ab12", [good[0], ["2", "c", "", "pass"]]), "ab12", before, 2)).toEqual(["Claude has no result for 2"]);
+    expect(manualVerdict(sheet("ab12", good), "ab12", { claude: 2, chatgpt: 2 }, 2)).toEqual(["ChatGPT passed 1 of 2, before it was 2"]);
+    expect(manualVerdict(sheet("ab12", good), "ab12", before, 3)).toEqual(["the table has 2 prompts, not 3"]);
+  });
+
+  it("compares an automated run with the saved one, and does not pass without one", () => {
+    expect(automatedVerdict({ choice: 28, live: 6 }, { choice: 28, live: 6 })).toEqual([]);
+    expect(automatedVerdict({ choice: 27, live: 6 }, { choice: 28, live: 6 })).toHaveLength(1);
+    expect(automatedVerdict({ choice: 30, live: 6 }, null)).toHaveLength(1);
+  });
+
+  it("one changed word in a description gives another code, the order of the tools does not", async () => {
+    const tools = [{ name: "a", description: "x", inputSchema: { type: "object" } }, { name: "b", description: "y", inputSchema: {} }];
+    const code = await fingerprint(tools);
+    expect(code).toMatch(/^[0-9a-f]{16}$/);
+    expect(await fingerprint([...tools].reverse())).toBe(code);
+    expect(await fingerprint([{ ...tools[0], description: "x." }, tools[1]])).not.toBe(code);
+    // A tool that only a widget calls is not in it.
+    expect(await fingerprint([...tools, { name: "c", description: "z", inputSchema: {}, _meta: { ui: { visibility: ["app"] } } }])).toBe(code);
   });
 });

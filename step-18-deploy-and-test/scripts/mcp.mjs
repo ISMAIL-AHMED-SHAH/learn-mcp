@@ -9,6 +9,12 @@ export function readTokens() {
   return fs.existsSync(TOKENS_FILE) ? JSON.parse(fs.readFileSync(TOKENS_FILE, "utf8")) : {};
 }
 
+export function saveToken(user, server, answer) {
+  const saved = { server, token: answer.access_token, expiresAt: Date.now() + (answer.expires_in ?? 3600) * 1000 };
+  fs.writeFileSync(TOKENS_FILE, JSON.stringify({ ...readTokens(), [user]: saved }), { mode: 0o600 });
+  return saved;
+}
+
 export function tokenOf(user) {
   const saved = readTokens()[user];
   if (!saved) throw new Error(`Nobody is signed in as "${user}". Run: node scripts/login.mjs ${user}`);

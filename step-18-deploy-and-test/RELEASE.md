@@ -1,0 +1,93 @@
+# RELEASE.md: how a version reaches the customers
+
+## The order
+
+```text
+merge to main -> tests -> one build per environment -> staging -> checks on staging
+   Ali approves -> 10 percent of production -> smoke test of that version
+   Ali looks at the logs, approves -> 100 percent -> smoke test
+```
+
+The very first deploy of each environment is made by hand (`SETUP.md`), because there is no older version to share the traffic with.
+
+## Checklist for every release
+
+Copy it into the pull request.
+
+**Before the merge**
+- [ ] `package.json` has a new version, and `CHANGELOG.md` says in plain words what changes for a user
+- [ ] The approved plan covers the change. If not: stop, explain, wait for a new approval
+- [ ] A database change only **adds**. It is applied by hand first: `node scripts/migrate-all.mjs --staging`, later `--production`
+- [ ] No new shape for queue messages, drafts or Workflow steps that the older version cannot read
+- [ ] A changed tool has a new manual pass (`evals/results-manual.md`)
+
+**The release gate, on staging**
+- [ ] The staging job is green: smoke test, two companies kept apart, 12 oracle answers, evals
+- [ ] The browser check was done again on staging
+- [ ] `VERIFICATION.md` names the commit that is released
+- [ ] The review by the rules of `REVIEW.md` has no open **blocking** finding
+
+**Production**
+- [ ] First approval: 10 percent, and the smoke test of that version is green
+- [ ] At least 15 minutes of real calls, and the table below looks normal
+- [ ] Second approval: 100 percent, and the smoke test is green
+- [ ] One question in Claude and one in ChatGPT
+
+A file that only holds notes (`*.md`, pictures) starts no pipeline, so the evidence can be written after the staging job without making a new release.
+
+## Which version is live?
+
+```powershell
+npm run release -- production status
+```
+
+`https://learn-mcp-step-18.smile-mcp.workers.dev/version` shows the number, the environment and Cloudflare's ID of the version that answered. During the 10 percent, two calls
+can come from two versions.
+
+**Numbers:** `1.<step>.<patch>`. A fix raises the last number. A removed or renamed tool is a big change for an app that uses it, so it is written first in the changelog.
+
+## What to watch after a release
+
+| Look at | Normal | Take it back when |
+| --- | --- | --- |
+| `npm run logs` (production) | Almost every line `ok`. A few `invalid_input` or `forbidden` | `database_…` appears, or many more `tool_error` than before |
+| Anybody who reports data of another company | Nobody | **At once**, for one single case |
+| Dashboard, **Workers & Pages**, the Worker, **Metrics**, by version | Errors as before | The new version has clearly more errors than the old one |
+| `npm run logs -- --traces` | About the time of before | Calls take twice as long |
+| Queues `…-dlq` | Empty | A message arrives |
+
+With few users, 10 percent can mean no call at all. Then the smoke test of exactly that version is the evidence, and not the quiet logs.
+
+## Rollback
+
+```powershell
+npm run release -- production rollback
+node scripts/smoke.mjs production --version <the ID it printed>
+```
+
+It gives the version before all of the traffic. To choose another one, add its ID at the end. Check first with `status`.
+
+**What a rollback does not take back:** saved data, database changes, secrets, queue settings and the hourly check. Work that already waits on a queue is done by the older code.
+Cloudflare refuses a rollback when a Durable Object class was added or removed in between. Then the way back is a new release.
+
+Afterwards: say in `CHANGELOG.md` that it was taken back and why. The next merge to `main` releases again, so fix or revert the change in git first.
+
+## Practice rollback
+
+On staging first, then once on production. For each: `status`, `rollback`, smoke test with the ID, a question in Claude, then the newer version again
+(`rollback <the newer ID>`), smoke test.
+
+| Environment | Date | From version | To version | Time it took | A call during it | Newer version back |
+| --- | --- | --- | --- | --- | --- | --- |
+| staging | not done yet | | | | | |
+| production | not done yet | | | | | |
+
+## Does it help to run near the database?
+
+`placement` in `cloudflare.config.ts` asks Cloudflare to run the Worker near Neon in Singapore. Step 17, without it, needed about 1.5 seconds for a call.
+Measure the same question ten times on staging with it, take the line out, deploy staging, measure again, and keep the better one.
+
+| Staging | Median `ms` of ten `get_sales_summary` calls |
+| --- | --- |
+| with `placement` | not measured yet |
+| without | not measured yet |

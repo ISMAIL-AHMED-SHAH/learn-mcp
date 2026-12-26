@@ -3,3 +3,5 @@
 hyperdrive*.json
 # Order lines for the oracle (scripts/order-lines.mjs)
 order-lines*.csv
+# The pipeline's scores of one run (evals/run.mjs)
+evals/scores.json

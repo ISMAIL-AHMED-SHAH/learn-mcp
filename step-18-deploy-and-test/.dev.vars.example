@@ -10,9 +10,10 @@ DB_OVER_WEBSOCKET=true
 # The dedicated (enterprise) database needs no line of its own here: it is the same branch and
 # the same role, with the database name stockroom_enterprise (see src/tenant-databases.ts).
 
-# Two more git-ignored files, each with one OWNER_DATABASE_URL= line:
+# Three more git-ignored files, each with one OWNER_DATABASE_URL= line:
 #   .dev.vars.owner        development branch (scripts and tests)
-#   .dev.vars.production   graded branch (only `npm run ... -- --production`)
+#   .dev.vars.staging      branch step-18-staging (only with --staging)
+#   .dev.vars.production   branch step-18 (only with --production)
 
 # From step 08. Only for "node scripts/embed.mjs" and "npm run eval:retrieval" on your machine.
 # Put these two lines in a separate git-ignored file, .dev.vars.workers-ai:
@@ -20,7 +21,7 @@ DB_OVER_WEBSOCKET=true
 #   WORKERS_AI_API_TOKEN=a-token-with-workers-ai-permission
 
 # From step 17. Only for "npm run evals" on your machine, never for the server. Each run costs a little.
-# Without API credits leave it out and do the manual pass (npm run evals -- --sheet).
+# Without API credits leave it out: the manual pass in evals/results-manual.md counts instead.
 # ANTHROPIC_API_KEY=your-key
 
 # scripts/login.mjs writes one more git-ignored file, .dev.vars.tokens: the test users' tokens, for about an hour.

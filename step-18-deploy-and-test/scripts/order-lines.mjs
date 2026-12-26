@@ -1,12 +1,12 @@
 // Saves one company's order lines as a CSV file for Excel, to work out the oracle without Neon's website:
-//   node scripts/order-lines.mjs <companyId> <file.csv> --production
+//   node scripts/order-lines.mjs <companyId> <file.csv> --staging
 // It only lists the rows of verification/oracle.md's query. It adds nothing up: the sums are yours to make.
 // The CSV is git-ignored. It is the owner's connection, so this must stay a script and never become a tool.
 import fs from "node:fs";
 import { args, connect, databaseFor } from "./connect.mjs";
 
 const [orgId, file] = args;
-if (!orgId || !file?.endsWith(".csv")) throw new Error("Usage: node scripts/order-lines.mjs <companyId> <file.csv> [--production]");
+if (!orgId || !file?.endsWith(".csv")) throw new Error("Usage: node scripts/order-lines.mjs <companyId> <file.csv> [--staging|--production]");
 const sql = /```sql\r?\n([\s\S]*?);\r?\n```/.exec(fs.readFileSync("verification/oracle.md", "utf8"))?.[1];
 if (!sql?.includes("'<companyId>'")) throw new Error("The query was not found in verification/oracle.md");
 

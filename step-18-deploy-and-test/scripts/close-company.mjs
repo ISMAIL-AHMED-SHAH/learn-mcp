@@ -1,6 +1,6 @@
 // Closes a company: deletes its business rows and settings from the database it lives in, and
 // its routing row. DESTRUCTIVE, so it needs the word --really-close.
-// Usage: node scripts/close-company.mjs <companyId> --really-close [--production]
+// Usage: node scripts/close-company.mjs <companyId> --really-close [--staging|--production]
 // A company's data is in more than one place. This script covers Neon; it then prints the
 // commands for the rest (sign-in rows in D1, cached settings in KV), which YOU run.
 import { closeCompanyData } from "../src/company-life.ts";
@@ -8,7 +8,7 @@ import { args, connect, databaseFor } from "./connect.mjs";
 
 const [orgId, confirm] = args;
 if (!orgId || confirm !== "--really-close") {
-  throw new Error("Usage: node scripts/close-company.mjs <companyId> --really-close [--production]");
+  throw new Error("Usage: node scripts/close-company.mjs <companyId> --really-close [--staging|--production]");
 }
 const database = await databaseFor(orgId);
 const own = await connect(database);

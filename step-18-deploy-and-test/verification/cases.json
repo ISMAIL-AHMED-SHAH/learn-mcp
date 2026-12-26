@@ -8,7 +8,7 @@
   {"id": 7, "question": "What was our revenue in December 2024?", "user": "a", "tool": "get_sales_summary", "arguments": {"group_by": "month", "from_date": "2024-12-01", "to_date": "2024-12-31"}, "value": "totals.revenue", "match": "money"},
   {"id": 8, "question": "What is our average order value, over all orders?", "user": "a", "tool": "answer_business_question", "arguments": {"question": "average_order_value"}, "value": "rows.0.average_order_value", "match": "money"},
   {"id": 9, "question": "How much have we sold in Electronics, over all orders?", "user": "a", "tool": "answer_business_question", "arguments": {"question": "revenue_by_category"}, "value": "rows.category=Electronics.revenue", "match": "money"},
-  {"id": 10, "question": "How many Staplers have we sold, over all orders?", "user": "a", "tool": "answer_business_question", "arguments": {"question": "top_products", "limit": 20}, "value": "rows.product=Stapler.units_sold", "match": "number"},
+  {"id": 10, "question": "How many Staplers have we sold, over all orders?", "user": "a", "tool": "get_sales_summary", "arguments": {"group_by": "product", "limit": 24}, "value": "rows.label=Stapler.units", "match": "number"},
   {"id": 11, "question": "How many orders did company A get in October 2025? (asked by company B)", "user": "b", "tool": "list_orders", "arguments": {"from_date": "2025-10-01", "to_date": "2025-10-31", "limit": 1}, "value": "matching_orders", "match": "number"},
   {"id": 12, "question": "What was our revenue in 2026? (asked by company B)", "user": "b", "tool": "get_sales_summary", "arguments": {"group_by": "month", "from_date": "2026-01-01", "to_date": "2026-12-31"}, "value": "totals.revenue", "match": "money"}
 ]

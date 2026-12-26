@@ -1,7 +1,6 @@
 // The eval set: does the model choose the right tool for what a user really says?
 //   npm run evals                  both parts, and writes evals/results-automated.md
 //   npm run evals -- --only 3,8    these prompts only, printed and not written
-//   npm run evals -- --sheet       makes the empty table for the manual pass (never overwrites one)
 //
 // Part 1, choice only: the server's own tool list and one prompt go to the Claude API. The model says which tool it
 //   would call. Nothing runs, so prompts that write are safe here.
@@ -15,13 +14,13 @@ import fs from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { connectAs, tokenOf } from "../scripts/mcp.mjs";
 import { judge } from "./match.mjs";
+import { forModel } from "./verdict.mjs";
 
 const MODEL = "claude-opus-5-6";
 const EFFORT = "medium";
 const PRICE = { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 }; // dollars for a million tokens, December 2026
 const AT_ONCE = 4;
 const RESULTS = "evals/results-automated.md";
-const SHEET = "evals/results-manual.md";
 // The date is fixed, because the prompts say "this year" and the expected dates are written down.
 const SYSTEM =
   "You are the assistant of Stockroom, a company that sells office products. Today is Friday 2026-12-25. " +
@@ -35,28 +34,10 @@ const cell = (text) => String(text).replaceAll("|", "\\|").replaceAll("\n", "<br
 const expected = (test) => (test.tools.length ? test.tools.join(" or ") : "no tool");
 const table = (head, rows) => [head, head.map(() => "---"), ...rows].map((r) => `| ${r.map(cell).join(" | ")} |`).join("\n");
 
-function writeSheet() {
-  if (fs.existsSync(SHEET)) throw new Error(`${SHEET} is there already. Its results are yours, so it is not overwritten.`);
-  const rows = prompts.map((p) => [p.id, p.who, p.prompt, expected(p), p.widget ?? "none", "", "", "", "", ""]);
-  const head = ["#", "Who", "Prompt", "Expected tool", "Widget", "Claude, first", "Claude, final", "ChatGPT, first", "ChatGPT, final", "What happened"];
-  fs.writeFileSync(SHEET, `# Evals: the manual pass
-
-Every prompt in a **new chat**, in Claude and in ChatGPT. Write \`pass\`, or \`fail\` and which tool was called.
-"First" is the result before any change to a description. "Final" is after the last change: test the failed ones again.
-
-- \`manager\`: signed in as an admin of the company. \`staff\`: signed in as a member (an admin works too).
-- When the app asks to confirm (13, 16, 21, 25), look at the tool it chose and then answer **no**, so nothing is saved.
-- ChatGPT has no Tasks, so for 23 it calls \`start_sales_report\` or \`generate_sales_report\`: both are right.
-
-${table(head, rows)}
-`);
-  console.log(`Wrote ${SHEET}.`);
-}
-
 function apiKey() {
   const line = fs.existsSync(".dev.vars") ? /^ANTHROPIC_API_KEY=(.+)$/m.exec(fs.readFileSync(".dev.vars", "utf8")) : null;
   const key = process.env.ANTHROPIC_API_KEY || line?.[1].trim();
-  if (!key) throw new Error("No ANTHROPIC_API_KEY in .dev.vars. Without API credits, do the manual pass instead: npm run evals -- --sheet");
+  if (!key) throw new Error("No ANTHROPIC_API_KEY in .dev.vars. Without API credits, use the manual pass: evals/results-manual.md");
   return key;
 }
 
@@ -168,20 +149,21 @@ ${wrong.join("\n") || "Nothing in part 1."}
 }
 
 async function main() {
-  if (args.includes("--sheet")) return writeSheet();
   const claude = new Anthropic({ apiKey: apiKey() });
   const server = await connectAs("a");
   const { tools } = await server.listTools();
   await server.close();
-  // An app does not show the model a tool that only a widget may call, so neither does this.
-  const forModel = tools.filter((t) => t._meta?.ui?.visibility?.includes("model") ?? true);
-  console.log(`${forModel.length} tools, ${prompts.length} prompts.\n\nPart 1, choice only`);
-  const part1 = await choiceOnly(claude, forModel);
+  const visible = forModel(tools);
+  console.log(`${visible.length} tools, ${prompts.length} prompts.\n\nPart 1, choice only`);
+  const part1 = await choiceOnly(claude, visible);
   console.log("\nPart 2, live and read-only");
-  const part2 = await live(claude, forModel);
+  const part2 = await live(claude, visible);
   console.log(`\nPart 1: ${score(part1)}. Part 2: ${score(part2)}. Cost: $${dollars().toFixed(2)}.`);
   if (!only) {
     fs.writeFileSync(RESULTS, report(part1, part2));
+    // For evals/gate.mjs.
+    const passed = (results) => results.filter((r) => r.pass).length;
+    fs.writeFileSync("evals/scores.json", JSON.stringify({ choice: passed(part1), live: passed(part2) }));
     console.log(`Wrote ${RESULTS}.`);
   }
 }

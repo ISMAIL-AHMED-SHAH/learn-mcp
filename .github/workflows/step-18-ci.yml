@@ -1,0 +1,200 @@
+# Every push: the tests. Every change on main, once the repository variable STEP_18_RELEASES is "on":
+#   build once -> staging -> checks on staging -> Ali approves -> 10 percent of production -> Ali approves -> 100 percent
+# The two approvals are the rule "required reviewers" of the GitHub environment "production" (SETUP.md, section 8).
+name: step-18
+on:
+  push:
+    branches: ["**"] # a tag is not a change, so it starts nothing
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci.yml"
+      # Notes and pictures change nothing on a server.
+      - "!step-18-deploy-and-test/*.md"
+      - "!step-18-deploy-and-test/**/*.png"
+  workflow_dispatch:
+
+# The job's own token may read the code and nothing else.
+permissions:
+  contents: read
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+defaults:
+  run:
+    working-directory: step-18-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # A newer push to a branch makes the older run useless. On main every run ends.
+    concurrency:
+      group: step-18-test-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # A throwaway database inside this job. Nothing here is a real secret.
+      OWNER_DATABASE_URL: postgresql://neonish:ci-only@localhost:5432/stockroom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: An owner like Neon's (not a superuser, bypasses row-level security)
+        env:
+          PGPASSWORD: ci-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create role neonish login password 'ci-only' createrole createdb bypassrls"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -d template1 -c "create extension vector"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create database stockroom owner neonish"
+      - name: Architecture check (needs nothing installed, so it runs first)
+        run: bash scripts/check-architecture.sh
+      - run: npm ci
+      - name: Nothing is shared between staging and production
+        run: npm run check:environments
+      - name: Local settings, migrations and the connector role
+        run: |
+          printf 'OWNER_DATABASE_URL=%s\n' "$OWNER_DATABASE_URL" > .dev.vars.owner
+          printf 'BETTER_AUTH_SECRET=ci-only-secret-0123456789abcdef0123\nCONFIRM_SECRET=ci-only-confirm-0123456789abcdef012\n' > .dev.vars
+          node scripts/create-tenant-database.mjs
+          node scripts/migrate-all.mjs
+          node scripts/set-app-password.mjs
+      - run: npm run typecheck
+      - run: npm test
+      - name: Cross-tenant tests, two users over MCP, and security tests, by name
+        run: npx vitest run test/tenancy test/integration test/security --reporter=verbose
+      - name: Retrieval question set (test embedder)
+        run: node scripts/eval-retrieval.mjs --test-embedder
+
+  # One build for each environment, from one commit. Nothing is built again after this job.
+  build:
+    needs: test
+    if: github.ref == 'refs/heads/main' && vars.STEP_18_RELEASES == 'on'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [staging, production]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/check-environments.mjs --ready ${{ matrix.environment }}
+      - run: npm run build:${{ matrix.environment }}
+      - run: npx cf deploy --prebuilt --dry-run --mode ${{ matrix.environment }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.environment }}
+          path: step-18-deploy-and-test/.cloudflare/output
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  staging:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://learn-mcp-step-18-staging.smile-mcp.workers.dev
+    # One release at a time. A second one waits, and does not stop the first in the middle.
+    concurrency: step-18-staging
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-staging
+          path: step-18-deploy-and-test/.cloudflare/output
+      - name: Deploy the build
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx cf deploy --prebuilt --mode staging --tag "${GITHUB_SHA::12}" --message "main ${GITHUB_SHA::12}"
+      - name: Smoke test
+        run: node scripts/smoke.mjs staging
+      - name: Sign in the two test users (they may only read)
+        env:
+          TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
+          TEST_USER_A_PASSWORD: ${{ secrets.TEST_USER_A_PASSWORD }}
+          TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
+          TEST_USER_B_PASSWORD: ${{ secrets.TEST_USER_B_PASSWORD }}
+        run: node scripts/login-staging.mjs
+      - name: Two companies are kept apart on staging
+        run: npm run check:isolation
+      - name: The twelve oracle answers
+        run: npm run oracle
+      - name: The evals are as good as before
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run evals:gate
+
+  # Waits for Ali's approval. The new version gets 10 percent of the traffic.
+  production-start:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.smile-mcp.workers.dev
+    concurrency: step-18-production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-production
+          path: step-18-deploy-and-test/.cloudflare/output
+      - name: Upload the build, without traffic
+        run: node scripts/release.mjs production upload
+      - name: 10 percent of the traffic
+        id: start
+        run: node scripts/release.mjs production start
+      - name: Smoke test of exactly this version
+        run: node scripts/smoke.mjs production --version "${{ steps.start.outputs.version }}"
+      - name: Take it back if the smoke test failed
+        if: failure() && steps.start.outcome == 'success'
+        run: node scripts/release.mjs production rollback
+
+  # Waits for a second approval, after a look at the logs (RELEASE.md).
+  production-finish:
+    needs: production-start
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.smile-mcp.workers.dev
+    concurrency: step-18-production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-production
+          path: step-18-deploy-and-test/.cloudflare/output
+      - name: All of the traffic
+        id: finish
+        run: node scripts/release.mjs production finish
+      - name: Smoke test
+        run: node scripts/smoke.mjs production --version "${{ steps.finish.outputs.version }}"

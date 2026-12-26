@@ -1,5 +1,5 @@
 // Loads a company's sample policies and embeds its product descriptions.
-// Usage: node scripts/embed.mjs <companyId> <a|b> [--production] [--test-embedder]
+// Usage: node scripts/embed.mjs <companyId> <a|b> [--staging|--production] [--test-embedder]
 import { saveProductVector } from "../src/policies.ts";
 import { args, connect, databaseFor } from "./connect.mjs";
 import { embedder } from "./embedder.mjs";

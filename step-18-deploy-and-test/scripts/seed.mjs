@@ -1,4 +1,4 @@
-// Usage: npm run seed -- <companyId> [--production]   (the company id is in the sign-in token)
+// Usage: npm run seed -- <companyId> [--staging|--production]   (the company id is in the sign-in token)
 // Goes to the database the company lives in (shared, or its own dedicated one).
 import { seedCompany } from "../src/seed.ts";
 import { args, connect, databaseFor } from "./connect.mjs";

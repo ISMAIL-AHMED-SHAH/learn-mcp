@@ -9,18 +9,19 @@ import { registerCompanyTools } from "./company-tools";
 import { registerDraftTools } from "./draft-tools";
 import { consumeQueue } from "./import-consumer";
 import { consumeEvents, sweepOutboxes } from "./event-delivery";
+import { queueKind } from "./environments";
 import { registerEventTools } from "./event-tools";
 import { registerEvents } from "./events-extension";
 import { registerImportTools } from "./import-tools";
 import { addGate } from "./gate";
+import { version } from "../package.json";
 import { ToolError, paramsFor, type Row } from "./db";
 import type { EmbedEnv } from "./embed";
 import { isAdmin, listCompanies, listMembers, lookupRole } from "./identity";
 import { acceptInvitation, type AuthAdapter } from "./members";
 import { acceptInvitationPage, consentPage, homePage, loginPage, selectCompanyPage } from "./pages";
 import { registerPlaybookTools } from "./playbook-tools";
-import { EVENT_DLQ, EVENT_QUEUE } from "./queue-names";
-import { COMPARISON_NAMES, COMPARISONS, QUESTION_NAMES, QUESTIONS } from "./questions";
+import { QUESTION_NAMES, QUESTIONS } from "./questions";
 import { forbidden } from "./results";
 import { registerReportTools } from "./report-tools";
 import { registerScreens } from "./screens";
@@ -56,87 +57,14 @@ function tenantOf(authInfo: { extra?: Record<string, unknown> } | undefined): Te
   return tenantFrom(e as unknown as TenantInfo, env);
 }
 
-// Fixed SQL that describes the design. It never touches business rows except for counting
-// the signed-in company's own rows.
-const SCHEMA_COLUMNS_SQL = `select table_schema as "schema", table_name as "table", column_name as "column",
-       data_type as "type", (is_nullable = 'YES') as nullable
-from information_schema.columns
-where (table_schema = 'public' and table_name <> 'schema_migrations')
-   or (table_schema = 'staging' and table_name = 'flat_sales')
-order by table_schema, table_name, ordinal_position`;
-const SCHEMA_KEYS_SQL = `select conrelid::regclass::text as "table", pg_get_constraintdef(oid) as definition
-from pg_constraint
-where contype in ('p', 'f', 'u', 'c')
-  and ((connamespace = 'public'::regnamespace and conrelid::regclass::text <> 'schema_migrations')
-       or conrelid::regclass::text = 'staging.flat_sales')
-order by 1, 2`;
-const SCHEMA_COUNTS_SQL = `select 'customers' as "table", count(*)::int as rows from public.customers where org_id = $1
-union all select 'categories', count(*)::int from public.categories where org_id = $1
-union all select 'products', count(*)::int from public.products where org_id = $1
-union all select 'orders', count(*)::int from public.orders where org_id = $1
-union all select 'order_items', count(*)::int from public.order_items where org_id = $1`;
-
-const tableShape = z.object({
-  table: z.string(),
-  columns: z.array(z.object({ name: z.string(), type: z.string(), nullable: z.boolean() })),
-  constraints: z.array(z.string()),
-  rows_for_your_company: z.number().optional(),
-});
-
 // Called on EVERY request: nothing about a request is kept between calls.
 function createServer(who: TenantContext): McpServer {
-  const server = new McpServer({ name: "learn-mcp-step-18", version: "1.0.0" }, { requestState: { verify: verifyState } });
+  const server = new McpServer({ name: "learn-mcp-step-18", version }, { requestState: { verify: verifyState } });
   // Before any tool is registered: from here on, each one goes through src/gate.ts.
   addGate(server, who);
   // Every business query goes through this: one transaction, scoped to the token's company,
   // in the database the router chose for that company. A tool never learns which one.
   const inCompany = who.inCompany;
-
-  server.registerTool(
-    "describe_schema",
-    {
-      description:
-        "Describe the sales database design: every table with its columns, keys and constraints, and how many rows your company has in each normalized table. The normalized tables are customers, categories, products, orders and order_items. The shared sample spreadsheet staging.flat_sales is also listed. Use this first when the user asks how the data is organized, or before answering a question about it.",
-      inputSchema: z.object({}),
-      outputSchema: z.object({ tables: z.array(tableShape) }),
-      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-    },
-    async () => {
-      // One connection runs one query at a time, so these are awaited in turn.
-      const { columns, keys, counts } = await inCompany(async (query) => ({
-        columns: await query(SCHEMA_COLUMNS_SQL),
-        keys: await query(SCHEMA_KEYS_SQL),
-        counts: await query(SCHEMA_COUNTS_SQL, [who.orgId]),
-      }));
-      const qualify = (schema: unknown, table: unknown) =>
-        schema === "public" ? String(table) : `${schema}.${table}`;
-      const tables = new Map<string, z.infer<typeof tableShape>>();
-      for (const c of columns) {
-        const name = qualify(c.schema, c.table);
-        if (!tables.has(name)) tables.set(name, { table: name, columns: [], constraints: [] });
-        tables.get(name)!.columns.push({
-          name: String(c.column),
-          type: String(c.type),
-          nullable: c.nullable === true,
-        });
-      }
-      for (const k of keys) tables.get(String(k.table))?.constraints.push(String(k.definition));
-      for (const n of counts) {
-        const t = tables.get(String(n.table));
-        if (t) t.rows_for_your_company = Number(n.rows);
-      }
-      const list = [...tables.values()];
-      const text = list
-        .map(
-          (t) =>
-            `${t.table}${t.rows_for_your_company === undefined ? "" : ` (${t.rows_for_your_company} rows for your company)`}\n` +
-            t.columns.map((c) => `  ${c.name}: ${c.type}${c.nullable ? "" : " not null"}`).join("\n") +
-            (t.constraints.length ? "\n  " + t.constraints.join("\n  ") : ""),
-        )
-        .join("\n\n");
-      return { content: [{ type: "text" as const, text }], structuredContent: { tables: list } };
-    },
-  );
 
   server.registerTool(
     "answer_business_question",
@@ -160,43 +88,6 @@ function createServer(who: TenantContext): McpServer {
       return {
         content: [{ type: "text" as const, text }],
         structuredContent: { question, title: q.title, rows },
-      };
-    },
-  );
-
-  server.registerTool(
-    "compare_designs",
-    {
-      description:
-        "Ask the same question of the old flat spreadsheet (staging.flat_sales, a shared sample file) and of the normalized tables (your company's rows), and explain the anomalies the flat design causes. Choose the comparison by name: " +
-        COMPARISON_NAMES.map((n) => `${n} (${COMPARISONS[n].title})`).join("; ") +
-        ". Use it when the user asks why normalizing matters, or why the spreadsheet disagrees with itself.",
-      inputSchema: z.object({
-        comparison: z.enum(COMPARISON_NAMES).describe("The name of the comparison"),
-      }),
-      outputSchema: z.object({
-        comparison: z.string(),
-        title: z.string(),
-        explanation: z.string(),
-        flat: rowsShape,
-        normalized: rowsShape,
-      }),
-      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-    },
-    async ({ comparison }) => {
-      const c = COMPARISONS[comparison];
-      const { flat, normalized } = await inCompany(async (query) => ({
-        flat: await query(c.flat, paramsFor(c.flat, who.orgId, 5)),
-        normalized: await query(c.normalized, paramsFor(c.normalized, who.orgId, 5)),
-      }));
-      const f = flat.slice(0, MAX_ROWS);
-      const n = normalized.slice(0, MAX_ROWS);
-      const text =
-        `${c.title}\n\nFLAT SPREADSHEET:\n${asData(textTable(f))}\n\nNORMALIZED TABLES (your company):\n` +
-        `${n.length === 0 ? NO_DATA_HINT : asData(textTable(n))}\n\nWHY: ${c.explanation}`;
-      return {
-        content: [{ type: "text" as const, text }],
-        structuredContent: { comparison, title: c.title, explanation: c.explanation, flat: f, normalized: n },
       };
     },
   );
@@ -419,6 +310,8 @@ export default {
 
     if (request.method === "GET") {
       if (pathname === "/") return homePage();
+      // Which release answers here? scripts/smoke.mjs asks after every deploy. It holds nothing about a customer.
+      if (pathname === "/version") return jsonResponse({ version, environment: e.ENVIRONMENT, id: e.VERSION?.id ?? "local", tag: e.VERSION?.tag ?? "" });
       if (pathname === "/login") return loginPage();
       if (pathname === "/select-company") return selectCompanyPage();
       if (pathname === "/consent") return consentPage();
@@ -433,7 +326,7 @@ export default {
 
   // Called by Cloudflare Queues, not by a person: there is no token here, only the message.
   async queue(batch, e) {
-    if (batch.queue === EVENT_QUEUE || batch.queue === EVENT_DLQ) await consumeEvents(batch, e);
+    if (queueKind(batch.queue)?.startsWith("events")) await consumeEvents(batch, e);
     else await consumeQueue(batch, e);
   },
 

@@ -4,12 +4,14 @@ import { env } from "cloudflare:workers";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SWEEPER } from "../../src/event-delivery";
 import { consumeQueue } from "../../src/import-consumer";
-import { IMPORT_QUEUE } from "../../src/queue-names";
+import { namesOf } from "../../src/environments";
 import { userStateOf } from "../../src/tenant";
 import { LIMITS } from "../../src/user-state";
 import { alice, bob, call, callModern, callOnce, callTool, carol, type Claims } from "../helpers";
 import { asCompany, ownerUrl } from "../helpers.db";
 import { erin, freshData, setupTenancyAuth, setupTenancyData, teardownTenancyData, type World } from "../tenancy/world";
+
+const { importQueue: IMPORT_QUEUE } = namesOf("development");
 
 const email = "ayesha.khan@example.com";
 const order = { customer_email: email, items: [{ product: "Stapler", quantity: 1 }] };

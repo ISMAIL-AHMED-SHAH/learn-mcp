@@ -1,7 +1,8 @@
 # The business oracle
 
 The right answers, worked out **without the server**. `npm run oracle` compares them with what the server says.
-Claude suggested the questions and wrote the comparison. The answers are Ali's own.
+Claude suggested the questions and wrote the comparison. The answers are Ali's own, worked out in step 17. Staging of step 18 gets the same sample data and the same
+seven orders, so they must hold here too.
 
 **User a** is the admin of company A: the seed data and the seven orders of `samples/oracle-company-a.csv`.
 **User b** is the admin of company B: the seed data only. So the same question has another answer in each company.
@@ -41,7 +42,7 @@ answer than B's own number in 11 is a leak.
 
 ## How to work out an answer
 
-**In a spreadsheet.** In Neon's SQL editor, on the branch `step-18`, list the order lines of one company, save them as CSV and open the file in
+**In a spreadsheet.** In Neon's SQL editor, on the branch `step-18-staging`, list the order lines of one company, save them as CSV and open the file in
 Excel. The query only lists rows. It works out nothing, so the sums are yours: the value of a line is quantity times unit price.
 
 ```sql
@@ -55,11 +56,11 @@ where o.org_id = '<companyId>'
 order by o.order_date, o.id;
 ```
 
-Without Neon's website, `node scripts/order-lines.mjs <companyId> order-lines-a.csv --production` saves the same rows as a CSV file.
+Without Neon's website, `node scripts/order-lines.mjs <companyId> order-lines-a.csv --staging` saves the same rows as a CSV file.
 
 An order can have more than one line. So for "how many orders", count each `order_id` once.
 
-**Or with your own SQL**, there or with `node scripts/query.mjs <companyId> "select ..." --production`. Put the company in every query and every join, as
+**Or with your own SQL**, there or with `node scripts/query.mjs <companyId> "select ..." --staging`. Put the company in every query and every join, as
 above: the owner's connection sees all companies. Do not copy a query from `src/questions.ts` or `src/sales.ts`, and do not ask the
 server or Claude for an answer.
 

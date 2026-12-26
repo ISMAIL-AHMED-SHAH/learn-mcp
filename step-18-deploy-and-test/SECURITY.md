@@ -169,6 +169,7 @@ row-level security), and methods that are not tools, such as `tasks/cancel` (`ga
 ## 7. Secrets, and how to change each one
 
 None of them is in the code, and none is shown in chat. Every command below is run by you, in your own terminal.
+Staging and production have different values. The commands are for production; add `--worker learn-mcp-step-18-staging` or `--staging` for the other one.
 
 | Secret | Where | How to change it | What happens then |
 | --- | --- | --- | --- |
@@ -177,6 +178,8 @@ None of them is in the code, and none is shown in chat. Every command below is r
 | Database password (`stockroom_app`) | Hyperdrive only | `node scripts/set-app-password.mjs --production`, then **at once** update the Hyperdrive config with the new `hyperdrive.json`, and delete that file | Calls fail for the moment in between |
 | Neon owner password | `.dev.vars.production`, never in the Worker | Reset it in the Neon console, then change the file | Only the scripts need the new one |
 | Workers AI token | `.dev.vars.workers-ai`, for the scripts only | Roll it in the Cloudflare dashboard | The live server is not affected: it uses a binding |
+| Cloudflare token of the pipeline | GitHub, environments `staging` and `production` | Roll it in the Cloudflare dashboard, then paste the new one in both environments | Releases stop in between. The live server is not affected |
+| Passwords of the two staging test users | GitHub, environment `staging` | Make a new account on staging, or change it there | Only the pipeline's checks need them |
 | Webhook secrets | The subscriber's `UserState` | The app subscribes again with a new one | Kept as they are, because the server must sign with them |
 
 If one leaked: change it first, then look at `list_audit_log` and the Worker's logs for the time since.

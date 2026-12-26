@@ -15,7 +15,6 @@ export const MARKER = "ONLY-A";
 
 async function everyRead(actor: Claims): Promise<Record<string, unknown>> {
   const calls: [string, Record<string, unknown>][] = [
-    ["describe_schema", {}],
     ["get_company_playbook", {}],
     ["view_draft", {}],
     ["list_recent_events", { limit: 50 }],
@@ -29,12 +28,8 @@ async function everyRead(actor: Claims): Promise<Record<string, unknown>> {
     ["get_sales_summary", { group_by: "product", limit: 24 }],
     ["get_sales_summary", { group_by: "customer", limit: 24 }],
     ...[
-      "monthly_revenue", "top_products", "best_customers", "revenue_by_category", "revenue_by_city",
-      "orders_per_month", "average_order_value", "repeat_customers", "slowest_products", "price_changes",
+      "revenue_by_category", "revenue_by_city", "average_order_value", "repeat_customers", "slowest_products", "price_changes",
     ].map((question): [string, Record<string, unknown>] => ["answer_business_question", { question, limit: 20 }]),
-    ...["revenue_by_category", "customer_city", "product_price", "split_cells"].map(
-      (comparison): [string, Record<string, unknown>] => ["compare_designs", { comparison }],
-    ),
   ];
   const results: Record<string, unknown> = {};
   for (const [name, args] of calls) {
@@ -44,7 +39,7 @@ async function everyRead(actor: Claims): Promise<Record<string, unknown>> {
     // run outside forTenant) would "not change" when A changes, and pass.
     if (args.customer !== MARKER && args.product !== MARKER) {
       const data = r.structuredContent as Record<string, unknown>;
-      const lists = ["orders", "rows", "normalized", "tables", "customers", "products"].filter((k) => k in data);
+      const lists = ["orders", "rows", "customers", "products"].filter((k) => k in data);
       for (const k of lists) expect((data[k] as unknown[]).length, `${name} ${JSON.stringify(args)}: ${k}`).toBeGreaterThan(0);
     }
     results[`${name} ${JSON.stringify(args)}`] = r.structuredContent;

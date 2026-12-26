@@ -303,3 +303,12 @@ No new data and no new way to a company. New is how the separation is tested and
 * **Logs and spans hold the company's ID**, and never its data (`test/telemetry.spec.ts`).
 * **Oracle cases 11 and 12** ask the live server as company B, where company A has orders and B has none.
 * Step 17 on a local PostgreSQL 16 with pgvector: **30 test files, 468 tests (469 since the eval fixes, on GitHub), all passed**. Four new planted bugs were caught. The 76 older ones were not run again: their lines are unchanged.
+
+## Step 18: also kept apart between environments
+* **Nothing is shared between staging and production.** Every name comes from `src/environments.ts`. `npm run check:environments` compares the two finished configurations and fails if one
+  name, ID or address is the same. CI runs it on every push.
+* **A token belongs to one environment.** Each has its own sign-in database, its own secret and its own address, so a token of staging is refused in production.
+* **The tests are now also asked of the deployed server.** `npm run check:isolation` signs in to staging as Manager A and Manager B and only reads. It is smaller than the full suite, which makes and
+  deletes companies and so runs on a throwaway database just before.
+* **During a release two versions run side by side.** Both read the same database with the same row-level security. The Durable Object of one user is always run by one version.
+* The enterprise tier still has no Hyperdrive config here, in both environments. It fails closed.
