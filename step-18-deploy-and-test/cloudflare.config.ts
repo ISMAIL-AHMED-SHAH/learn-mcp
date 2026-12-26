@@ -15,14 +15,14 @@ const IDS: Record<Environment, { signInDatabase: string; settingsCache: string; 
   // Only names for local files. Nothing in Cloudflare has them, so development cannot be deployed by accident.
   development: { signInDatabase: "00000000-0000-4000-8000-000000000018", settingsCache: NO_ID, hyperdrive: NO_ID },
   staging: {
-    signInDatabase: "00000000-0000-0000-0000-000000000000",
-    settingsCache: NO_ID,
-    hyperdrive: NO_ID,
+    signInDatabase: "8635e103-4e27-4950-95d3-b8c5487ad7c5",
+    settingsCache: "d12b12f6669d46d0b7534763cff438d0",
+    hyperdrive: "1abb94f40474435ea4717654dd7f4eda",
   },
   production: {
-    signInDatabase: "00000000-0000-0000-0000-000000000000",
-    settingsCache: NO_ID,
-    hyperdrive: NO_ID,
+    signInDatabase: "5640d51d-fbf5-45bd-a9f3-a478c4807435",
+    settingsCache: "f7d50a41e6b24d9797a5bce62b0baeb6",
+    hyperdrive: "6c9e978e9a0e48ac9a26c5352746d237",
   },
 };
 
