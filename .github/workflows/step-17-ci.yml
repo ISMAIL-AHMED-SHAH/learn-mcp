@@ -1,0 +1,51 @@
+name: step-17
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-ci.yml"]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # A throwaway database inside this job. Nothing here is a real secret.
+      OWNER_DATABASE_URL: postgresql://neonish:ci-only@localhost:5432/stockroom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: An owner like Neon's (not a superuser, bypasses row-level security)
+        env:
+          PGPASSWORD: ci-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create role neonish login password 'ci-only' createrole createdb bypassrls"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -d template1 -c "create extension vector"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create database stockroom owner neonish"
+      - name: Architecture check (needs nothing installed, so it runs first)
+        run: bash scripts/check-architecture.sh
+      - run: npm ci
+      - name: Local settings, migrations and the connector role
+        run: |
+          printf 'OWNER_DATABASE_URL=%s\n' "$OWNER_DATABASE_URL" > .dev.vars.owner
+          printf 'BETTER_AUTH_SECRET=ci-only-secret-0123456789abcdef0123\nCONFIRM_SECRET=ci-only-confirm-0123456789abcdef012\n' > .dev.vars
+          node scripts/create-tenant-database.mjs
+          node scripts/migrate-all.mjs
+          node scripts/set-app-password.mjs
+      - run: npm run typecheck
+      - run: npm test
+      - name: Cross-tenant tests, two users over MCP, and security tests, by name
+        run: npx vitest run test/tenancy test/integration test/security --reporter=verbose
+      - run: npx cf build
+      - name: Retrieval question set (test embedder)
+        run: node scripts/eval-retrieval.mjs --test-embedder
