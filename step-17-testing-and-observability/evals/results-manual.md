@@ -17,7 +17,7 @@ ChatGPT does not show a tool's name. For the three denied calls (13, 21, 25) no 
 | --- | --- | --- |
 | 7, 8 | `answer_business_question` said "one named question" and then a long list, and did not say when to use it. `get_sales_summary` did not say what it cannot do | Each description now says what the other one is for: city, category, average order value |
 | 25 | The description said that a missing price becomes today's price, so Claude asked about it first | It now says to call the tool. The tool's own question tells the user how many rows get today's price |
-| 1, 22 | Not the server: 1 was not sent, and 22 was answered from an earlier message in the same chat | Sent again, each in a new chat |
+| 1, 22 | Not the server: 1 was not sent, and 22 was answered from an earlier message in the same chat | Sent again, in a new chat |
 
 **Final, after the deploy of 2026-12-26 03:50 (Karachi): Claude 30 of 30, ChatGPT 29 of 30.** Only the prompts that had not passed were sent again; "not repeated" keeps its first result.
 Each app used one new chat for its three prompts.

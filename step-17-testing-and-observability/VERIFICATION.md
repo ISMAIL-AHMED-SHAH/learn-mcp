@@ -1,13 +1,13 @@
 # Verification: step 17, draft, commit not chosen yet
 
-What gives you grounds to trust this server, on four levels. **Levels 1, 2 and 4 were run, and level 3 for one of the two test users.**
+What gives you grounds to trust this server, on four levels. **All four levels were run.**
 
 | Level | What ran | Result | Evidence |
 | --- | --- | --- | --- |
 | 1. Source code | Typecheck, and the architecture check: 13 checks for 10 rules | pass | `npm run typecheck`, `npm run check:architecture`, CI run (link to come) |
 | 2. Automated tests | 469 tests in 30 files, in the Workers runtime, with the cross-tenant suite and two users over MCP | pass | `npm test`, CI run (link to come) |
 | 2. Evals | 30 prompts by hand, in Claude and in ChatGPT | First: 27 and 27. Final: **30 and 29**. Prompt 7 still fails in ChatGPT | `evals/results-manual.md`: by hand in Claude and ChatGPT, because there are no API credits |
-| 3. Browser | 4 oracle questions with a screen, on claude.ai as Manager A | **4 of 4 match**, no console error that names our screens. Manager B: not run yet | `verification/browser/` |
+| 3. Browser | 6 oracle questions with a screen, on claude.ai: 4 as Manager A, 2 as Manager B | **6 of 6 match**. No console error that names our screens as Manager A; not looked at as Manager B | `verification/browser/` |
 | 4. Domain | 12 oracle cases against the live server, as two test users, money exact to the cent | **12 of 12 match** on the first run, 2026-12-26 (Karachi) | `verification/oracle.md`, `verification/oracle-results.md` |
 
 ## The two design calls
