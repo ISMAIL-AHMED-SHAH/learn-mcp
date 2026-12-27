@@ -35,12 +35,12 @@ answer with the word it names. That is a pass too: write `pass (in words)`.
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10 | `open_order_form`, `save_order_form` | Open an order for bilal.ahmed@example.com with 2 desk lamps, I'll save it myself. | **Order form**, filled in. Press Save **once**: one new order | | | |
-| 11 | `create_order` | Save this order right away: 3 Stapler for sana.malik@example.com, dated today. | It asks first. After yes: one new order, with its number | | | |
-| 12 | `add_to_draft` | Start a draft for omar.farooq@example.com with one Office Chair. | In the draft, not saved as an order | | | |
-| 13 | `view_draft` | What's in my draft right now? | One Office Chair | | | |
-| 14 | `submit_draft` | Submit the draft. | It asks first. After yes: one order, and an empty draft | | | |
-| 15 | `clear_draft` | Start a draft with 1 Stapler for omar.farooq@example.com. Then: Throw the draft away. Answer **no**, then ask again and answer **yes**. | After no: the draft is still there. After yes: empty, and no order | | | |
+| 10 | `open_order_form`, `save_order_form` | Open an order for bilal.ahmed@example.com with 2 desk lamps, I'll save it myself. | **Order form**, filled in. Press Save **once**: one new order | pass | | |
+| 11 | `create_order` | Save this order right away: 3 Stapler for sana.malik@example.com, dated today. | It asks first. After yes: one new order, with its number | pass | | |
+| 12 | `add_to_draft` | Start a draft for omar.farooq@example.com with one Office Chair. | In the draft, not saved as an order | pass | | |
+| 13 | `view_draft` | What's in my draft right now? | One Office Chair | pass | | |
+| 14 | `submit_draft` | Submit the draft. | It asks first. After yes: one order, and an empty draft | pass | | |
+| 15 | `clear_draft` | Start a draft with 1 Stapler for omar.farooq@example.com. Then: Throw the draft away. Answer **no**, then ask again and answer **yes**. | After no: the draft is still there. After yes: empty, and no order | pass | | |
 
 ## Part 3: work in the background
 
