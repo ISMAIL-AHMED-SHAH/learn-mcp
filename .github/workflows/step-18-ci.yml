@@ -13,7 +13,8 @@ on:
       - "!step-18-deploy-and-test/**/*.png"
   workflow_dispatch:
 
-# The job's own token may read the code and nothing else.
+# The job's own token may read the code and nothing else. The Cloudflare token is given to the steps that release, and
+# not to a whole job: npm ci runs code of other people.
 permissions:
   contents: read
 
@@ -150,7 +151,6 @@ jobs:
     concurrency: step-18-production
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -162,14 +162,20 @@ jobs:
           name: build-production
           path: step-18-deploy-and-test/.cloudflare/output
       - name: Upload the build, without traffic
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/release.mjs production upload
       - name: 10 percent of the traffic
         id: start
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/release.mjs production start
       - name: Smoke test of exactly this version
         run: node scripts/smoke.mjs production --version "${{ steps.start.outputs.version }}"
       - name: Take it back if the smoke test failed
         if: failure() && steps.start.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/release.mjs production rollback
 
   # Waits for a second approval, after a look at the logs (RELEASE.md).
@@ -182,7 +188,6 @@ jobs:
     concurrency: step-18-production
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -195,6 +200,8 @@ jobs:
           path: step-18-deploy-and-test/.cloudflare/output
       - name: All of the traffic
         id: finish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/release.mjs production finish
       - name: Smoke test
         run: node scripts/smoke.mjs production --version "${{ steps.finish.outputs.version }}"

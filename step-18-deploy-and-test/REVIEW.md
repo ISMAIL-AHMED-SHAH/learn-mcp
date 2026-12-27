@@ -1,6 +1,6 @@
 # REVIEW.md: the rules for every release
 
-**Status: draft by Claude, 2026-12-26. Waiting for Ali's approval.** Until then no release is judged by it.
+**Status: written by Claude, approved by Ali on 2026-12-27.**
 
 Before production is approved, the change is read against these rules. Every finding gets one of three marks:
 
@@ -40,7 +40,19 @@ Before production is approved, the change is read against these rules. Every fin
 
 ## Review of 1.18.0
 
-Not started. It begins when Ali has approved the rules above.
+By Claude, 2026-12-27. Read: every difference in `src/` from step 17, the configuration, the pipeline and the new scripts. `ARCHITECTURE.md`, the database migrations and the
+screens did not change.
 
 | # | Finding | Rule | Mark | What was done |
 | --- | --- | --- | --- | --- |
+| 1 | `VERIFICATION.md` does not name the released commit yet, and the browser check on staging is not finished | 5 | **blocking** | Open |
+| 2 | In the two production jobs the Cloudflare token was given to the whole job, so also to `npm ci`, which runs code of other packages. That token can change every Worker of the account | 2 | **important** | Fixed: only the steps that release get it |
+| 3 | The plan says that running near the database is measured and stays only if it helps. It is not measured yet | 1 | **important** | Open. `scripts/measure.mjs` was written for it |
+| 4 | The pipeline also compares the 12 oracle answers. The plan does not name this check | 1 | minor | Kept: it only makes the gate stricter |
+| 5 | The first production deploy was made by hand, before this review. The plan has it in that order, because a gradual release needs an older version | 1 | minor | Only sample data was there. This review comes before the first release by the pipeline |
+| 6 | If the smoke test fails after 100 percent, nothing is taken back by itself. After 10 percent it is | 6 | minor | `RELEASE.md` has the command |
+| 7 | The connector role may still read the shared sample table `staging.flat_sales`, which no tool uses any more | 2 | minor | Holds made-up data only. Can be taken away in a later migration |
+| 8 | The pipeline uses GitHub's own actions by version (`@v4`) and not by an exact commit | 2 | minor | Written down |
+
+**No finding on:** where the company, user and role come from; the queries that are left; secrets in the code or in commits; shared names or IDs; hints and descriptions of the tools (no
+tool that stayed was changed); reading the older version's messages and drafts (no shape changed).
