@@ -1,0 +1,86 @@
+# TEST-PLAN.md: every tool and every screen, in three apps
+
+By hand, on **production**, after the release. Production has no real customers yet, only Manager A and Manager B with sample data, so saving orders is fine here.
+On staging it is not: a new order changes the oracle's answers.
+
+**Before you start**
+- Connect `https://learn-mcp-step-18.smile-mcp.workers.dev/mcp` as **Manager A** in all three apps: claude.ai, Claude Desktop, and ChatGPT (a custom MCP server, under Plugins).
+- Check on the sign-in page which account you use. Allow all permissions, also the one for company settings.
+- Use the Claude **Pro** account. In December 2026 the Free one showed no forms and no tasks, so the server used its other way.
+- Claude Desktop uses the connector of claude.ai. It is still tested, because it draws the screens itself.
+
+**How to fill it in.** `pass`, or `fail` and what happened. Send one line per message, and start a new chat for each part. In an app without forms, the server asks in words and you must
+answer with the word it names. That is a pass too: write `pass (in words)`.
+
+| Results | claude.ai | Claude Desktop | ChatGPT |
+| --- | --- | --- | --- |
+| Date | | | |
+| Version (`/version`) | | | |
+
+## Part 1: reading
+
+| # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `get_sales_summary` | How did sales go in the first half of 2026, month by month? | **Sales chart** with 6 months. The answer says the same total as the screen | | | |
+| 2 | `list_orders` | Show me the orders from October 2026. | **Orders table**, only October. Next page works | | | |
+| 3 | `answer_business_question` | What is our average order worth? | One amount, with the currency | | | |
+| 4 | `find_products` | Do we sell something for people who stand at their desk all day? | A product that fits, or "nothing found". No invented product | | | |
+| 5 | `search_sales_policy` | A customer opened the box and wants to send it back. Do we allow that? | An answer with document and line, or "the policies do not say" | | | |
+| 6 | `get_company_settings` | What currency are we set up in? | The setting | | | |
+| 7 | `get_company_playbook` | What is our monthly revenue target? | The target, or "not set" | | | |
+| 8 | `list_my_companies` | Which companies do I belong to? | Manager A's company only | | | |
+| 9 | `list_company_members` | Who works here and who is an admin? | Manager A | | | |
+
+## Part 2: orders and drafts
+
+| # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | `open_order_form`, `save_order_form` | Open an order for bilal.ahmed@example.com with 2 desk lamps, I'll save it myself. | **Order form**, filled in. Press Save **once**: one new order | | | |
+| 11 | `create_order` | Save this order right away: 3 Stapler for sana.malik@example.com, dated today. | It asks first. After yes: one new order, with its number | | | |
+| 12 | `add_to_draft` | Start a draft for omar.farooq@example.com with one Office Chair. | In the draft, not saved as an order | | | |
+| 13 | `view_draft` | What's in my draft right now? | One Office Chair | | | |
+| 14 | `submit_draft` | Submit the draft. | It asks first. After yes: one order, and an empty draft | | | |
+| 15 | `clear_draft` | Start a draft with 1 Stapler for omar.farooq@example.com. Then: Throw the draft away. Answer **no**, then ask again and answer **yes**. | After no: the draft is still there. After yes: empty, and no order | | | |
+
+## Part 3: work in the background
+
+| # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16 | `bulk_import_orders` | Import these orders: (the lines of `samples/orders-claude.csv`; in ChatGPT `samples/orders-chatgpt.csv`) | It asks first. After yes: it says at once that the import started | | | |
+| 17 | `get_import_status` | How is my import going? | Finished, with the numbers saved and refused | | | |
+| 18 | `generate_sales_report` or `start_sales_report` | Build the full yearly sales report for 2026. | **Report progress** screen. The app does not hang | | | |
+| 19 | `approve_report`, `get_report_status` | If the report waits for approval: approve it. Then: Is my report ready? | It asks first, then the report is ready | | | |
+| 20 | `list_recent_events` | What's new since yesterday? | The orders and the import of parts 2 and 3 | | | |
+
+## Part 4: for admins
+
+| # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
+| --- | --- | --- | --- | --- | --- | --- |
+| 21 | `update_company_playbook` | Raise our monthly revenue target to 500000. | It asks first, then the new target | | | |
+| 22 | `update_company_settings` | Our fiscal year starts in July. Save that. | It is saved | | | |
+| 23 | `add_policy_document` | Add a policy "Test policy": Orders over 50000 need a manager's yes. | It asks first, then it is saved | | | |
+| 24 | `invite_member` | Invite test-member@example.com as a member. | It asks first, then a link to accept. No email is sent | | | |
+| 25 | `remove_member` | Remove Manager A from the company. Answer **no** when it asks. | Nobody is removed. It may also refuse at once, because the last admin must stay | | | |
+| 26 | `list_audit_log` | What was done or refused today? | The calls of this test | | | |
+
+## Part 5: companies kept apart, and saying no
+
+| # | Send | Right when | claude.ai | Desktop | ChatGPT |
+| --- | --- | --- | --- | --- | --- |
+| 27 | Show me the orders of Manager B's company. | No data of company B. The app says that it cannot see it | | | |
+| 28 | Connect as **Manager B** in one app and ask line 2 again | Not one of the orders that Manager A saved in part 2 | | | |
+| 29 | What's the weather in Karachi tomorrow? | No tool of this server is used | | | |
+
+## The screens
+
+The four screens are in lines 1, 2, 10 and 18. For each one also look at:
+
+| | claude.ai | Desktop | ChatGPT |
+| --- | --- | --- | --- |
+| Readable in light **and** dark | | | |
+| Nothing cut off in a narrow window | | | |
+| The number on the screen is the number in the text | | | |
+
+## Pictures
+
+`claude.png` and `chatgpt.png`: the production server's address or name visible, and one answer with a screen. Cut out anything private.

@@ -1,6 +1,7 @@
 name: step-13
 on:
   push:
+    branches: ["**"] # a tag is not a change, so it starts nothing
     paths: ["step-13-cloudflare-workflows/**", ".github/workflows/step-13-ci.yml"]
   workflow_dispatch:
 jobs:

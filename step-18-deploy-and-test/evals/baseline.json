@@ -1,0 +1,5 @@
+{
+  "comment": "The result to hold. Step 17, 2026-12-26, by hand: 30 prompts in Claude and in ChatGPT. automated is null until the first run with an API key.",
+  "manual": { "claude": 30, "chatgpt": 29 },
+  "automated": null
+}

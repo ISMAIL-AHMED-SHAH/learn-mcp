@@ -1,6 +1,7 @@
 name: step-15
 on:
   push:
+    branches: ["**"] # a tag is not a change, so it starts nothing
     paths: ["step-15-events/**", ".github/workflows/step-15-ci.yml"]
   workflow_dispatch:
 jobs:
