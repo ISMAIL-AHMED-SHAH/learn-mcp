@@ -2,7 +2,7 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
-## 1.18.0 (not released yet)
+## 1.18.0 (2026-12-27)
 
 **Removed. An app that calls these gets an error:**
 - The tools `describe_schema` and `compare_designs`. They explained the database to a learner and are of no use to a sales team.

@@ -72,6 +72,12 @@ Cloudflare refuses a rollback when a Durable Object class was added or removed i
 
 Afterwards: say in `CHANGELOG.md` that it was taken back and why. The next merge to `main` releases again, so fix or revert the change in git first.
 
+## Releases so far
+
+| Release | Commit | Version | 10 percent | 100 percent | What was seen in between |
+| --- | --- | --- | --- | --- | --- |
+| 1.18.0 | `0925ef468842` | `73e5fe9f` | 2026-12-27 16:11 Karachi, smoke test 4 of 4 | 18:14, smoke test 4 of 4 | 5 tool calls, all `ok`, no `database_` line. One of the five reached the new version (183 ms). So few calls only show that nothing is plainly broken |
+
 ## Practice rollback
 
 On staging first, then once on production. For each: `status`, `rollback`, smoke test with the ID, a question in Claude, then the newer version again

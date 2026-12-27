@@ -34,7 +34,7 @@ Also on a local server:
 
 ## What this does not prove
 
-- That the production jobs work. They start after this file is written, and `RELEASE.md` has what happened.
+- That the release to production went well. That is in `RELEASE.md`: it came after these checks.
 - That a prompt which passed in step 17 still passes. 23 of 30 are carried over, because their tools did not change.
 - That production's settings are right. Production gets a smoke test and the manual test plan. The oracle runs only on staging.
 - Speed or safety with many users. There was no load test.
