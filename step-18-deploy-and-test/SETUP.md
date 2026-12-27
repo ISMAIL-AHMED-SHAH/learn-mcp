@@ -120,6 +120,8 @@ npm run check:environments
 Make two accounts at `https://learn-mcp-step-18.smile-mcp.workers.dev/login`, and read the company IDs at `/companies`, as in section 5. The emails may be the same as on staging. **The passwords must be
 different**, because the staging ones go to GitHub. Then `node scripts/seed.mjs <ID> --production` for each company.
 
+A password is lost? There is no "forgot password" page, because the server sends no email. For the test accounts: `node scripts/reset-password.mjs production manager-a@example.com`.
+
 Save the IDs. An ID is not a secret:
 
 ```powershell
