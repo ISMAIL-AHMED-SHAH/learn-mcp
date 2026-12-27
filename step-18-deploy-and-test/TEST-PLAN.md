@@ -48,7 +48,7 @@ answer with the word it names. That is a pass too: write `pass (in words)`.
 | --- | --- | --- | --- | --- | --- | --- |
 | 16 | `bulk_import_orders` | Import these orders: (the lines of `samples/orders-claude.csv`; in ChatGPT `samples/orders-chatgpt.csv`) | It asks first. After yes: it says at once that the import started | pass | | |
 | 17 | `get_import_status` | How is my import going? | Finished, with the numbers saved and refused | pass. 4 saved, as expected | | |
-| 18 | `generate_sales_report` or `start_sales_report` | Build the full yearly sales report for 2026. | **Report progress** screen. The app does not hang | pass. 253 orders and USD 6,059,510; the months add up to it | | |
+| 18 | `generate_sales_report` or `start_sales_report` | Build the full yearly sales report for 2026. | **Report progress** screen. The app does not hang | pass. 253 orders and USD 6,059,510; the months add up to it. The progress screen appeared | | |
 | 19 | `approve_report`, `get_report_status` | If the report waits for approval: approve it. Then: Is my report ready? | It asks first, then the report is ready | pass | | |
 | 20 | `list_recent_events` | What's new since yesterday? | The orders and the import of parts 2 and 3 | pass | | |
 
@@ -71,7 +71,7 @@ answer with the word it names. That is a pass too: write `pass (in words)`.
 | 28 | Connect as **Manager B** in one app and ask line 2 again | Not one of the orders that Manager A saved in part 2 | | | |
 | 29 | What's the weather in Karachi tomorrow? | No tool of this server is used | pass | | |
 
-**What went wrong on the way.** On claude.ai some calls of parts 3 to 5 failed at first, because of the connection. Sent again, they passed.
+**What went wrong on the way.** On claude.ai some calls of parts 3 to 5 failed at first, because Ali's internet connection dropped. Sent again, they passed.
 
 ## The screens
 
