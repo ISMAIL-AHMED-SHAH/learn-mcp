@@ -1,7 +1,5 @@
 Live server: https://learn-mcp-step-18.smile-mcp.workers.dev/mcp
 
-> Draft by Claude, to be finished after the release.
-
 # Step 18 notes: Production Deploy and Cross-Client Testing
 
 Route: On my own
@@ -37,12 +35,27 @@ The server of step 17, now with a staging and a production version that share no
   companies and only reads.
 - **Staging has no hourly check for lost events.** The free plan allows 5 clocks in an account.
 
+## How the release went
+
+- **Release 1.18.0** is live since 2026-12-27, 18:14. First 10 percent of the traffic, then a look at the logs, then all of it. I approved both steps. The times are in `RELEASE.md`.
+- **Practice rollback** on staging and on production. Production was on the older version for less than three minutes, answered a question correctly from there, and went back.
+- **The test plan** passes in claude.ai and ChatGPT, all lines. In Claude Desktop I only ran the four screens. As Manager B I saw only B's 250 orders.
+- **What went wrong:** the first production check failed because the sign-in tables were not made yet. The pipeline's first run stopped because I had put a wrong password in GitHub. Later I could not
+  sign in to production, because the test passwords were lost. There is now `scripts/reset-password.mjs` for that.
+
+## The screenshots
+
+- `claude.png`: the sales chart in Claude, from the production server.
+- `chatgpt.png`: the yearly report in ChatGPT, from the production server.
+
 ## Practice
 
 Practice:
 
 ## Reflection
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+1. **What I learned:** A release is more than a deploy. The same build goes to staging first, is checked there, and then only 10 percent of the users get it. If something is wrong, one command brings the old version back. I tried that on production, and it took less than three minutes with all the checks. I also learned why my server was slow: it ran far from its database. Near it, the same question takes 45 ms instead of about 1,510 ms.
+
+2. **What was hard, and how I got past it:** Two environments mean two of everything: databases, passwords, secrets, sign-in tables. I missed one step for production and mixed up passwords, so signing in failed three times for three different reasons. What helped was to stop at the first error, read it, and fix only that. The checks also stopped a release with a wrong password before it could reach production.
+
+3. **What I want to learn next:** How to notice a problem in production without looking at the logs myself, for example with an alert. And how to build one dashboard that shows what the user asks for, which is the next step.
