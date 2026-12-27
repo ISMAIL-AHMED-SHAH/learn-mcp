@@ -85,9 +85,11 @@ On staging first, then once on production. For each: `status`, `rollback`, smoke
 ## Does it help to run near the database?
 
 `placement` in `cloudflare.config.ts` asks Cloudflare to run the Worker near Neon in Singapore. Step 17, without it, needed about 1.5 seconds for a call.
-Measure the same question ten times on staging with it, take the line out, deploy staging, measure again, and keep the better one.
+So the same question was asked eleven times on staging with it, and eleven times without it (`scripts/measure.mjs`, 2026-12-27). The time is the one the server wrote in its audit log.
 
-| Staging | Median `ms` of ten `get_sales_summary` calls |
-| --- | --- |
-| with `placement` | not measured yet |
-| without | not measured yet |
+| Staging | Median of `get_sales_summary` | Fastest | Slowest |
+| --- | --- | --- | --- |
+| with `placement` | **45 ms** | 33 ms | 782 ms (the first call, which wakes the database) |
+| without | about 1,510 ms | 1,457 ms | 2,174 ms |
+
+**It stays.** A user also waits for the way from the app to the Worker, which is not in these numbers.

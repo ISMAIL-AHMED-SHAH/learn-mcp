@@ -45,9 +45,9 @@ screens did not change.
 
 | # | Finding | Rule | Mark | What was done |
 | --- | --- | --- | --- | --- |
-| 1 | `VERIFICATION.md` does not name the released commit yet, and the browser check on staging is not finished | 5 | **blocking** | Open |
+| 1 | `VERIFICATION.md` does not name the released commit yet, because the merge makes it. The browser check on staging was not finished either | 5 | **blocking** | Open. The browser check is done. The commit is written in after the merge and the staging job, and before production is approved |
 | 2 | In the two production jobs the Cloudflare token was given to the whole job, so also to `npm ci`, which runs code of other packages. That token can change every Worker of the account | 2 | **important** | Fixed: only the steps that release get it |
-| 3 | The plan says that running near the database is measured and stays only if it helps. It is not measured yet | 1 | **important** | Open. `scripts/measure.mjs` was written for it |
+| 3 | The plan says that running near the database is measured and stays only if it helps. It was not measured yet | 1 | **important** | Done: 45 ms with it, about 1,510 ms without. It stays (`RELEASE.md`) |
 | 4 | The pipeline also compares the 12 oracle answers. The plan does not name this check | 1 | minor | Kept: it only makes the gate stricter |
 | 5 | The first production deploy was made by hand, before this review. The plan has it in that order, because a gradual release needs an older version | 1 | minor | Only sample data was there. This review comes before the first release by the pipeline |
 | 6 | If the smoke test fails after 100 percent, nothing is taken back by itself. After 10 percent it is | 6 | minor | `RELEASE.md` has the command |

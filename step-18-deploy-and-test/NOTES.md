@@ -1,6 +1,6 @@
 Live server: https://learn-mcp-step-18.smile-mcp.workers.dev/mcp
 
-> Draft by Claude. The server is not deployed yet, so the address above does not answer yet.
+> Draft by Claude, to be finished after the release.
 
 # Step 18 notes: Production Deploy and Cross-Client Testing
 
@@ -28,6 +28,7 @@ The server of step 17, now with a staging and a production version that share no
 
 - **No domain of my own.** I approved the plan with `workers.dev`: a domain costs money every year, and the checklist does not ask for one.
 - **Teaching tools removed.** `describe_schema`, `compare_designs` and four doubled questions are gone, as I decided in step 17.
+- **The server stays near the database.** We measured it on staging: about 1,510 ms for a sales question without that setting, 45 ms with it. In step 17 I had asked why it is slow. This was the reason.
 
 ## What is weaker than it should be
 
