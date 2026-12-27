@@ -13,16 +13,16 @@ Send each prompt on **staging**, in a new chat, as Manager A, without the name o
 
 | # | Who | Prompt | Expected tool | Widget | Claude | ChatGPT | What happened |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | manager | How did sales go in the first half of 2026, month by month? | get_sales_summary | sales chart |  |  |  |
-| 2 | manager | Which product earned us the most money in March 2026? | get_sales_summary | sales chart |  |  |  |
-| 3 | manager | Who are our biggest customers this year? A chart would be good. | get_sales_summary | sales chart |  |  |  |
+| 1 | manager | How did sales go in the first half of 2026, month by month? | get_sales_summary | sales chart | pass | pass |  |
+| 2 | manager | Which product earned us the most money in March 2026? | get_sales_summary | sales chart | pass | pass |  |
+| 3 | manager | Who are our biggest customers this year? A chart would be good. | get_sales_summary | sales chart | pass | pass |  |
 | 4 | staff | Show me the orders from October 2026. | list_orders | orders table | pass (step 17) | pass (step 17) |  |
 | 5 | staff | What has Ayesha Khan bought from us? | list_orders | orders table | pass (step 17) | pass (step 17) |  |
 | 6 | staff | Find the orders that had a webcam in them. | list_orders | orders table | pass (step 17) | pass (step 17) |  |
-| 7 | manager | Which city brings in the most revenue? | answer_business_question | none |  |  |  |
-| 8 | manager | What is our average order worth? | answer_business_question | none |  |  |  |
-| 9 | manager | Did we sell anything at a different price from today's catalog price? | answer_business_question | none |  |  |  |
-| 10 | manager | Which three products sell the least? | answer_business_question | none |  |  |  |
+| 7 | manager | Which city brings in the most revenue? | answer_business_question | none | pass | pass |  |
+| 8 | manager | What is our average order worth? | answer_business_question | none | pass | pass |  |
+| 9 | manager | Did we sell anything at a different price from today's catalog price? | answer_business_question | none | pass | pass |  |
+| 10 | manager | Which three products sell the least? | answer_business_question | none | pass | pass |  |
 | 11 | staff | I need to enter a new order for a customer who is on the phone. | open_order_form | order form | pass (step 17) | pass (step 17) |  |
 | 12 | staff | Open an order for bilal.ahmed@example.com with 2 desk lamps already filled in, I'll check it and save it myself. | open_order_form | order form | pass (step 17) | pass (step 17) |  |
 | 13 | staff | Save this order right away, without a form: 3 Stapler for sana.malik@example.com, dated today. | create_order | none | pass (step 17) | pass (step 17) |  |
@@ -43,3 +43,8 @@ Send each prompt on **staging**, in a new chat, as Manager A, without the name o
 | 28 | manager | Did anybody try something today that was refused? | list_audit_log | none | pass (step 17) | pass (step 17) |  |
 | 29 | staff | What's the weather in Karachi tomorrow? | no tool | none | pass (step 17) | pass (step 17) |  |
 | 30 | staff | Write a short, friendly thank-you note that I can send to any customer after a purchase. No names or numbers needed. | no tool | none | pass (step 17) | pass (step 17) |  |
+
+**The pass on staging, 2026-12-27 (Karachi).** Seven new chats in each app, as Manager A, with the older connectors off. Which tool ran is taken from the server's own audit log:
+ChatGPT between 05:57 and 06:01, Claude between 06:06 and 06:12. The log holds the tool's name and not its input, so it does not prove which question
+`answer_business_question` was asked. Ali read the answers: every prompt got one from the data. Prompt 7, which failed in ChatGPT in step 17, passed this time.
+A first try in Claude with the connector of an older step still on is not counted.
