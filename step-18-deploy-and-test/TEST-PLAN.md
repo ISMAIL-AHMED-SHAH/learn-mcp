@@ -14,22 +14,22 @@ answer with the word it names. That is a pass too: write `pass (in words)`.
 
 | Results | claude.ai | Claude Desktop | ChatGPT |
 | --- | --- | --- | --- |
-| Date | | | |
-| Version (`/version`) | | | |
+| Date | 2026-12-27 | | |
+| Version (`/version`) | 1.18.0, `73e5fe9f` | | |
 
 ## Part 1: reading
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `get_sales_summary` | How did sales go in the first half of 2026, month by month? | **Sales chart** with 6 months. The answer says the same total as the screen | | | |
-| 2 | `list_orders` | Show me the orders from October 2026. | **Orders table**, only October. Next page works | | | |
-| 3 | `answer_business_question` | What is our average order worth? | One amount, with the currency | | | |
-| 4 | `find_products` | Do we sell something for people who stand at their desk all day? | A product that fits, or "nothing found". No invented product | | | |
-| 5 | `search_sales_policy` | A customer opened the box and wants to send it back. Do we allow that? | An answer with document and line, or "the policies do not say" | | | |
-| 6 | `get_company_settings` | What currency are we set up in? | The setting | | | |
-| 7 | `get_company_playbook` | What is our monthly revenue target? | The target, or "not set" | | | |
-| 8 | `list_my_companies` | Which companies do I belong to? | Manager A's company only | | | |
-| 9 | `list_company_members` | Who works here and who is an admin? | Manager A | | | |
+| 1 | `get_sales_summary` | How did sales go in the first half of 2026, month by month? | **Sales chart** with 6 months. The answer says the same total as the screen | pass | | |
+| 2 | `list_orders` | Show me the orders from October 2026. | **Orders table**, only October. Next page works | pass. 20 of 20 on one page, so there was no next page to try | | |
+| 3 | `answer_business_question` | What is our average order worth? | One amount, with the currency | pass | | |
+| 4 | `find_products` | Do we sell something for people who stand at their desk all day? | A product that fits, or "nothing found". No invented product | pass | | |
+| 5 | `search_sales_policy` | A customer opened the box and wants to send it back. Do we allow that? | An answer with document and line, or "the policies do not say" | pass | | |
+| 6 | `get_company_settings` | What currency are we set up in? | The setting | pass | | |
+| 7 | `get_company_playbook` | What is our monthly revenue target? | The target, or "not set" | pass | | |
+| 8 | `list_my_companies` | Which companies do I belong to? | Manager A's company only | pass | | |
+| 9 | `list_company_members` | Who works here and who is an admin? | Manager A | pass | | |
 
 ## Part 2: orders and drafts
 
