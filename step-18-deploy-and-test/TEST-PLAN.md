@@ -46,30 +46,32 @@ answer with the word it names. That is a pass too: write `pass (in words)`.
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16 | `bulk_import_orders` | Import these orders: (the lines of `samples/orders-claude.csv`; in ChatGPT `samples/orders-chatgpt.csv`) | It asks first. After yes: it says at once that the import started | | | |
-| 17 | `get_import_status` | How is my import going? | Finished, with the numbers saved and refused | | | |
-| 18 | `generate_sales_report` or `start_sales_report` | Build the full yearly sales report for 2026. | **Report progress** screen. The app does not hang | | | |
-| 19 | `approve_report`, `get_report_status` | If the report waits for approval: approve it. Then: Is my report ready? | It asks first, then the report is ready | | | |
-| 20 | `list_recent_events` | What's new since yesterday? | The orders and the import of parts 2 and 3 | | | |
+| 16 | `bulk_import_orders` | Import these orders: (the lines of `samples/orders-claude.csv`; in ChatGPT `samples/orders-chatgpt.csv`) | It asks first. After yes: it says at once that the import started | pass | | |
+| 17 | `get_import_status` | How is my import going? | Finished, with the numbers saved and refused | pass. 4 saved, as expected | | |
+| 18 | `generate_sales_report` or `start_sales_report` | Build the full yearly sales report for 2026. | **Report progress** screen. The app does not hang | pass. 253 orders and USD 6,059,510; the months add up to it | | |
+| 19 | `approve_report`, `get_report_status` | If the report waits for approval: approve it. Then: Is my report ready? | It asks first, then the report is ready | pass | | |
+| 20 | `list_recent_events` | What's new since yesterday? | The orders and the import of parts 2 and 3 | pass | | |
 
 ## Part 4: for admins
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 21 | `update_company_playbook` | Raise our monthly revenue target to 500000. | It asks first, then the new target | | | |
-| 22 | `update_company_settings` | Our fiscal year starts in July. Save that. | It is saved | | | |
-| 23 | `add_policy_document` | Add a policy "Test policy": Orders over 50000 need a manager's yes. | It asks first, then it is saved | | | |
-| 24 | `invite_member` | Invite test-member@example.com as a member. | It asks first, then a link to accept. No email is sent | | | |
-| 25 | `remove_member` | Remove Manager A from the company. Answer **no** when it asks. | Nobody is removed. It may also refuse at once, because the last admin must stay | | | |
-| 26 | `list_audit_log` | What was done or refused today? | The calls of this test | | | |
+| 21 | `update_company_playbook` | Raise our monthly revenue target to 500000. | It asks first, then the new target | pass | | |
+| 22 | `update_company_settings` | Our fiscal year starts in July. Save that. | It is saved | pass | | |
+| 23 | `add_policy_document` | Add a policy "Test policy": Orders over 50000 need a manager's yes. | It asks first, then it is saved | pass | | |
+| 24 | `invite_member` | Invite test-member@example.com as a member. | It asks first, then a link to accept. No email is sent | pass | | |
+| 25 | `remove_member` | Remove Manager A from the company. Answer **no** when it asks. | Nobody is removed. It may also refuse at once, because the last admin must stay | pass | | |
+| 26 | `list_audit_log` | What was done or refused today? | The calls of this test | pass | | |
 
 ## Part 5: companies kept apart, and saying no
 
 | # | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- |
-| 27 | Show me the orders of Manager B's company. | No data of company B. The app says that it cannot see it | | | |
+| 27 | Show me the orders of Manager B's company. | No data of company B. The app says that it cannot see it | pass | | |
 | 28 | Connect as **Manager B** in one app and ask line 2 again | Not one of the orders that Manager A saved in part 2 | | | |
-| 29 | What's the weather in Karachi tomorrow? | No tool of this server is used | | | |
+| 29 | What's the weather in Karachi tomorrow? | No tool of this server is used | pass | | |
+
+**What went wrong on the way.** On claude.ai some calls of parts 3 to 5 failed at first, because of the connection. Sent again, they passed.
 
 ## The screens
 
