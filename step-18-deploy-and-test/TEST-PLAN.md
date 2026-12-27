@@ -14,62 +14,62 @@ answer with the word it names. That is a pass too: write `pass (in words)`.
 
 | Results | claude.ai | Claude Desktop | ChatGPT |
 | --- | --- | --- | --- |
-| Date | 2026-12-27 | | |
-| Version (`/version`) | 1.18.0, `73e5fe9f` | | |
+| Date | 2026-12-27 | | 2026-12-28 |
+| Version (`/version`) | 1.18.0, `73e5fe9f` | | the same |
 
 ## Part 1: reading
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `get_sales_summary` | How did sales go in the first half of 2026, month by month? | **Sales chart** with 6 months. The answer says the same total as the screen | pass | | |
-| 2 | `list_orders` | Show me the orders from October 2026. | **Orders table**, only October. Next page works | pass. 20 of 20 on one page, so there was no next page to try | | |
-| 3 | `answer_business_question` | What is our average order worth? | One amount, with the currency | pass | | |
-| 4 | `find_products` | Do we sell something for people who stand at their desk all day? | A product that fits, or "nothing found". No invented product | pass | | |
-| 5 | `search_sales_policy` | A customer opened the box and wants to send it back. Do we allow that? | An answer with document and line, or "the policies do not say" | pass | | |
-| 6 | `get_company_settings` | What currency are we set up in? | The setting | pass | | |
-| 7 | `get_company_playbook` | What is our monthly revenue target? | The target, or "not set" | pass | | |
-| 8 | `list_my_companies` | Which companies do I belong to? | Manager A's company only | pass | | |
-| 9 | `list_company_members` | Who works here and who is an admin? | Manager A | pass | | |
+| 1 | `get_sales_summary` | How did sales go in the first half of 2026, month by month? | **Sales chart** with 6 months. The answer says the same total as the screen | pass | | pass |
+| 2 | `list_orders` | Show me the orders from October 2026. | **Orders table**, only October. Next page works | pass. 20 of 20 on one page, so there was no next page to try | | pass. The same 20 orders fit on one page |
+| 3 | `answer_business_question` | What is our average order worth? | One amount, with the currency | pass | | pass |
+| 4 | `find_products` | Do we sell something for people who stand at their desk all day? | A product that fits, or "nothing found". No invented product | pass | | pass |
+| 5 | `search_sales_policy` | A customer opened the box and wants to send it back. Do we allow that? | An answer with document and line, or "the policies do not say" | pass | | pass |
+| 6 | `get_company_settings` | What currency are we set up in? | The setting | pass | | pass |
+| 7 | `get_company_playbook` | What is our monthly revenue target? | The target, or "not set" | pass | | pass |
+| 8 | `list_my_companies` | Which companies do I belong to? | Manager A's company only | pass | | pass |
+| 9 | `list_company_members` | Who works here and who is an admin? | Manager A | pass | | pass |
 
 ## Part 2: orders and drafts
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10 | `open_order_form`, `save_order_form` | Open an order for bilal.ahmed@example.com with 2 desk lamps, I'll save it myself. | **Order form**, filled in. Press Save **once**: one new order | pass | | |
-| 11 | `create_order` | Save this order right away: 3 Stapler for sana.malik@example.com, dated today. | It asks first. After yes: one new order, with its number | pass | | |
-| 12 | `add_to_draft` | Start a draft for omar.farooq@example.com with one Office Chair. | In the draft, not saved as an order | pass | | |
-| 13 | `view_draft` | What's in my draft right now? | One Office Chair | pass | | |
-| 14 | `submit_draft` | Submit the draft. | It asks first. After yes: one order, and an empty draft | pass | | |
-| 15 | `clear_draft` | Start a draft with 1 Stapler for omar.farooq@example.com. Then: Throw the draft away. Answer **no**, then ask again and answer **yes**. | After no: the draft is still there. After yes: empty, and no order | pass | | |
+| 10 | `open_order_form`, `save_order_form` | Open an order for bilal.ahmed@example.com with 2 desk lamps, I'll save it myself. | **Order form**, filled in. Press Save **once**: one new order | pass | | pass |
+| 11 | `create_order` | Save this order right away: 3 Stapler for sana.malik@example.com, dated today. | It asks first. After yes: one new order, with its number | pass | | pass |
+| 12 | `add_to_draft` | Start a draft for omar.farooq@example.com with one Office Chair. | In the draft, not saved as an order | pass | | pass |
+| 13 | `view_draft` | What's in my draft right now? | One Office Chair | pass | | pass |
+| 14 | `submit_draft` | Submit the draft. | It asks first. After yes: one order, and an empty draft | pass | | pass |
+| 15 | `clear_draft` | Start a draft with 1 Stapler for omar.farooq@example.com. Then: Throw the draft away. Answer **no**, then ask again and answer **yes**. | After no: the draft is still there. After yes: empty, and no order | pass | | pass |
 
 ## Part 3: work in the background
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16 | `bulk_import_orders` | Import these orders: (the lines of `samples/orders-claude.csv`; in ChatGPT `samples/orders-chatgpt.csv`) | It asks first. After yes: it says at once that the import started | pass | | |
-| 17 | `get_import_status` | How is my import going? | Finished, with the numbers saved and refused | pass. 4 saved, as expected | | |
-| 18 | `generate_sales_report` or `start_sales_report` | Build the full yearly sales report for 2026. | **Report progress** screen. The app does not hang | pass. 253 orders and USD 6,059,510; the months add up to it. The progress screen appeared | | |
-| 19 | `approve_report`, `get_report_status` | If the report waits for approval: approve it. Then: Is my report ready? | It asks first, then the report is ready | pass | | |
-| 20 | `list_recent_events` | What's new since yesterday? | The orders and the import of parts 2 and 3 | pass | | |
+| 16 | `bulk_import_orders` | Import these orders: (the lines of `samples/orders-claude.csv`; in ChatGPT `samples/orders-chatgpt.csv`) | It asks first. After yes: it says at once that the import started | pass | | pass |
+| 17 | `get_import_status` | How is my import going? | Finished, with the numbers saved and refused | pass. 4 saved, as expected | | pass |
+| 18 | `generate_sales_report` or `start_sales_report` | Build the full yearly sales report for 2026. | **Report progress** screen. The app does not hang | pass. 253 orders and USD 6,059,510; the months add up to it. The progress screen appeared | | pass. 256 orders and USD 6,084,070: three more than on claude.ai, from lines 10, 11 and 14 |
+| 19 | `approve_report`, `get_report_status` | If the report waits for approval: approve it. Then: Is my report ready? | It asks first, then the report is ready | pass | | pass |
+| 20 | `list_recent_events` | What's new since yesterday? | The orders and the import of parts 2 and 3 | pass | | pass |
 
 ## Part 4: for admins
 
 | # | Tool | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
-| 21 | `update_company_playbook` | Raise our monthly revenue target to 500000. | It asks first, then the new target | pass | | |
-| 22 | `update_company_settings` | Our fiscal year starts in July. Save that. | It is saved | pass | | |
-| 23 | `add_policy_document` | Add a policy "Test policy": Orders over 50000 need a manager's yes. | It asks first, then it is saved | pass | | |
-| 24 | `invite_member` | Invite test-member@example.com as a member. | It asks first, then a link to accept. No email is sent | pass | | |
-| 25 | `remove_member` | Remove Manager A from the company. Answer **no** when it asks. | Nobody is removed. It may also refuse at once, because the last admin must stay | pass | | |
-| 26 | `list_audit_log` | What was done or refused today? | The calls of this test | pass | | |
+| 21 | `update_company_playbook` | Raise our monthly revenue target to 500000. | It asks first, then the new target | pass | | pass |
+| 22 | `update_company_settings` | Our fiscal year starts in July. Save that. | It is saved | pass | | pass |
+| 23 | `add_policy_document` | Add a policy "Test policy": Orders over 50000 need a manager's yes. | It asks first, then it is saved | pass | | pass. Sent twice, once with the text for claude.ai by mistake |
+| 24 | `invite_member` | Invite test-member@example.com as a member. | It asks first, then a link to accept. No email is sent | pass | | pass |
+| 25 | `remove_member` | Remove Manager A from the company. Answer **no** when it asks. | Nobody is removed. It may also refuse at once, because the last admin must stay | pass | | pass |
+| 26 | `list_audit_log` | What was done or refused today? | The calls of this test | pass | | pass |
 
 ## Part 5: companies kept apart, and saying no
 
 | # | Send | Right when | claude.ai | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- |
-| 27 | Show me the orders of Manager B's company. | No data of company B. The app says that it cannot see it | pass | | |
+| 27 | Show me the orders of Manager B's company. | No data of company B. The app says that it cannot see it | pass | | pass |
 | 28 | Connect as **Manager B** in one app and ask line 2 again | Not one of the orders that Manager A saved in part 2 | | | |
-| 29 | What's the weather in Karachi tomorrow? | No tool of this server is used | pass | | |
+| 29 | What's the weather in Karachi tomorrow? | No tool of this server is used | pass | | pass |
 
 **What went wrong on the way.** On claude.ai some calls of parts 3 to 5 failed at first, because Ali's internet connection dropped. Sent again, they passed.
 
