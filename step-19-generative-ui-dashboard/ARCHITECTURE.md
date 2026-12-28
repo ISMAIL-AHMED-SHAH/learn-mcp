@@ -4,7 +4,8 @@ Coding agents write most of this code, so nobody reads every line. These rules k
 the ones a search can check, and CI runs it on every push: `npm run check:architecture`.
 
 **Status: decided.** Claude proposed the rules from what the code did, and Ali read all ten and accepted them without a change on 2026-12-25.
-Each one was then compared with the code again by hand, beside the check: none is broken.
+Rule 11 was added in step 19: Ali accepted it with `plan.md` on 2026-12-28.
+Each of the first ten was then compared with the code again by hand, beside the check: none is broken.
 
 ## The rules
 
@@ -20,6 +21,7 @@ Each one was then compared with the code again by hand, beside the check: none i
 | 8 | Screens take only types from the server | A screen runs in somebody else's page. Server code does not belong there | `widgets/` may import types from `src/shapes.ts` |
 | 9 | The server imports nothing from tests, scripts, evals or the screens' source | None of it may reach the live server | `src/screens.ts` may import the built screens |
 | 10 | Only the gate takes the place of `registerTool` | Every tool then passes the scope check, the limit, the cleaning and the log | `src/gate.ts` |
+| 11 | No screen writes raw HTML | React turns a name into text. A product called `<img onerror=…>` must stay a name | Nobody in `widgets/` |
 
 Two more rules that a search cannot check, so people and tests do:
 

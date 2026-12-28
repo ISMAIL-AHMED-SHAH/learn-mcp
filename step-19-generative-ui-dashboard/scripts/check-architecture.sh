@@ -76,7 +76,10 @@ rule "9  the server imports nothing from tests, scripts, evals or the screens' s
 rule "10 only src/gate.ts takes the place of registerTool" \
   "\.registerTool[[:space:]]*=|registerTool\.bind" "src" 'src/gate\.ts' seen
 
-[ "$rules" -eq 13 ] || stop "expected 13 checks, ran $rules"
+rule "11 no screen writes raw HTML" \
+  "dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment" "widgets" "$NOBODY"
+
+[ "$rules" -eq 14 ] || stop "expected 14 checks, ran $rules"
 if [ "$failed" -ne 0 ]; then
   echo
   echo "The architecture check failed. ARCHITECTURE.md says why each rule exists. Change the code, or change the rule in a commit of its own."
