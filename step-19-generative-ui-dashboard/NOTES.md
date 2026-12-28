@@ -49,7 +49,7 @@ To do: check this against the 20 prompts.
 
 ## The screenshots
 
-- `claude.png`: to do
+- `claude.png`: two screenshots from Claude, side by side. Left: "How did we do last quarter?" with key figures, months and products. Right: "Show me my pending import and my draft order."
 - `chatgpt.png`: to do
 
 ## Practice

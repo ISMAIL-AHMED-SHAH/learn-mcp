@@ -32,13 +32,14 @@ Rules for the pass:
 | 19 | manager | What's the weather in Karachi tomorrow? | No tool | none | ok, no tool (log) | |
 | 20 | staff | Write a short, friendly thank-you note that I can send to any customer after a purchase. No names or numbers needed. | No tool | none | ok, no tool (log) | |
 
-**Result:** Claude, first pass: 17 of 20, ChatGPT _ of 20.
+**Result:** Claude 17 of 20 in the first pass, 20 of 20 after the second try of 5, 7 and 10, ChatGPT _ of 20.
 
 ## What we changed after the first pass
 
 **Prompt 5 failed in Claude, twice** (2026-12-28, 12:21 and 12:22 UTC). The audit log shows `view_draft` and `get_import_status`, so there were two text answers and no screen. The descriptions of
 those two tools said "whenever they ask" about the draft or the import, which was stronger than the general words in `show_dashboard`. Now both say to use `show_dashboard` when the user asks for more
 than one of them, and `show_dashboard` names this question as an example. At 12:41 the same prompt opened one dashboard, but still on the old version, so
-it proves nothing about the change. To do: deploy, and run prompt 5 again in Claude.
+it proves nothing about the change. The change went live as version `760715d8`. After that prompt 5 opened one dashboard with both blocks, twice, each time in a new chat.
 
-**Prompts 7 and 10 had no tool call and no screen.** Prompts 6 and 4, in the same chat, had already brought the same figures. The answers were right. To do: run both again, each in a new chat.
+**Prompts 7 and 10 had no tool call and no screen.** Prompts 6 and 4, in the same chat, had already brought the same figures. The answers were right. Run again in new chats: prompt 7 opened the dashboard (kpis, trend, products) and
+prompt 10 the city chart.
