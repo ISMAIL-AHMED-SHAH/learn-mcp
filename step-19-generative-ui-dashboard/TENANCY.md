@@ -49,7 +49,7 @@ token (verified) -> claims { sub, org_id }
   falls back to the shared database.
 * One log line per request starts with the company and shows where it went:
   `{"org":"...","event":"tenant","tier":"enterprise","db":"HYPERDRIVE_ENTERPRISE",...}`.
-  `npx cf observability tail --worker learn-mcp-step-18` shows it live.
+  `npx cf observability tail --worker learn-mcp-step-19` shows it live.
 
 ### Names that carry the company (`src/tenant.ts`)
 
@@ -304,11 +304,16 @@ No new data and no new way to a company. New is how the separation is tested and
 * **Oracle cases 11 and 12** ask the live server as company B, where company A has orders and B has none.
 * Step 17 on a local PostgreSQL 16 with pgvector: **30 test files, 468 tests (469 since the eval fixes, on GitHub), all passed**. Four new planted bugs were caught. The 76 older ones were not run again: their lines are unchanged.
 
-## Step 18: also kept apart between environments
-* **Nothing is shared between staging and production.** Every name comes from `src/environments.ts`. `npm run check:environments` compares the two finished configurations and fails if one
-  name, ID or address is the same. CI runs it on every push.
-* **A token belongs to one environment.** Each has its own sign-in database, its own secret and its own address, so a token of staging is refused in production.
-* **The tests are now also asked of the deployed server.** `npm run check:isolation` signs in to staging as Manager A and Manager B and only reads. It is smaller than the full suite, which makes and
-  deletes companies and so runs on a throwaway database just before.
-* **During a release two versions run side by side.** Both read the same database with the same row-level security. The Durable Object of one user is always run by one version.
-* The enterprise tier still has no Hyperdrive config here, in both environments. It fails closed.
+## Step 18: also asked of the live server
+* **The tests are also asked of the deployed server.** `npm run check:isolation` signs in as Manager A and Manager B and only reads. It is smaller than the full suite, which makes and
+  deletes companies and so runs on a throwaway database.
+* Step 18 has a staging server too. This step has one live server (`plan.md`, section 6). It shares no name, database or secret with step 18, so a token of step 18 is refused here.
+* The enterprise tier still has no Hyperdrive config here. It fails closed.
+
+## Step 19: one screen from several places
+* **No block has a field for a company or a person.** `show_dashboard` takes names of blocks and a period. An extra field, such as `org_id`, is refused.
+* **The company's numbers** (KPIs, trend, rankings, orders) are read in the caller's tenant transaction, with row-level security, like every other sales tool.
+* **The personal blocks:** `draft` is the caller's own Durable Object, `import` the caller's own latest import. `report` follows `get_report_status`: your own reports and published ones, and all of
+  the company's for an admin.
+* **The buttons on the screen** call the same tool through the app, with the user's own token. The screen holds no data of its own: it is the same file for every company.
+* **Proved by** `test/dashboard.spec.ts` and the matrix in `test/tenancy/`, which now has every block: company A's data is changed, and company B's dashboard must stay the same.

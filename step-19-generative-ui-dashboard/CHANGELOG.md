@@ -2,6 +2,21 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
+## 1.19.0 (not live yet)
+
+**New:**
+- `show_dashboard`: one screen that answers a whole question, made of 1 to 4 blocks. Buttons show the period before and after.
+- `get_sales_summary` can also group by `city` and `category`, with a chart.
+- A skill `sales-dashboard`: which blocks fit which question.
+
+**Removed. An app that calls these gets an error:**
+- Two questions of `answer_business_question`: `revenue_by_city` and `revenue_by_category`. `get_sales_summary` answers both now.
+
+**Changed:**
+- The skill `monthly-sales-review` is 2.0.0 and shows one dashboard, not three charts.
+- The four older screens look the same but are built from one shared library.
+- This server has its own sign-in and data. An account of step 18 does not exist here.
+
 ## 1.18.0 (2026-12-27)
 
 **Removed. An app that calls these gets an error:**

@@ -51,8 +51,8 @@ tried again an hour later, it would trust that old answer.
 ## Watching a run
 
 ```powershell
-npx cf workflows instances list --workflow-name learn-mcp-step-18-sales-report
-npx cf workflows instances get <report ID> --workflow-name learn-mcp-step-18-sales-report
+npx cf workflows instances list --workflow-name learn-mcp-step-19-sales-report
+npx cf workflows instances get <report ID> --workflow-name learn-mcp-step-19-sales-report
 ```
 `get` lists every step with its attempts and its saved result. That includes product and customer names, so crop a
 screenshot of it. On the free plan a finished run is kept for 3 days. The report itself stays in Neon.

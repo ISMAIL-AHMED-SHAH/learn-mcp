@@ -1,0 +1,72 @@
+# Every push: the tests. Nothing is released from here: this step is deployed by hand (SETUP.md).
+name: step-19
+on:
+  push:
+    branches: ["**"] # a tag is not a change, so it starts nothing
+    paths:
+      - "step-19-generative-ui-dashboard/**"
+      - ".github/workflows/step-19-ci.yml"
+      # Notes and pictures change nothing on a server.
+      - "!step-19-generative-ui-dashboard/*.md"
+      - "!step-19-generative-ui-dashboard/**/*.png"
+  workflow_dispatch:
+
+# The job's own token may read the code and nothing else. This workflow has no secrets.
+permissions:
+  contents: read
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+defaults:
+  run:
+    working-directory: step-19-generative-ui-dashboard
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # A newer push to a branch makes the older run useless. On main every run ends.
+    concurrency:
+      group: step-19-test-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # A throwaway database inside this job. Nothing here is a real secret.
+      OWNER_DATABASE_URL: postgresql://neonish:ci-only@localhost:5432/stockroom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: An owner like Neon's (not a superuser, bypasses row-level security)
+        env:
+          PGPASSWORD: ci-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create role neonish login password 'ci-only' createrole createdb bypassrls"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -d template1 -c "create extension vector"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "create database stockroom owner neonish"
+      - name: Architecture check (needs nothing installed, so it runs first)
+        run: bash scripts/check-architecture.sh
+      - run: npm ci
+      - name: No environment shares a name or an ID with another
+        run: npm run check:environments
+      - name: Local settings, migrations and the connector role
+        run: |
+          printf 'OWNER_DATABASE_URL=%s\n' "$OWNER_DATABASE_URL" > .dev.vars.owner
+          printf 'BETTER_AUTH_SECRET=ci-only-secret-0123456789abcdef0123\nCONFIRM_SECRET=ci-only-confirm-0123456789abcdef012\n' > .dev.vars
+          node scripts/create-tenant-database.mjs
+          node scripts/migrate-all.mjs
+          node scripts/set-app-password.mjs
+      - run: npm run typecheck
+      - run: npm test
+      - name: Cross-tenant tests, two users over MCP, and security tests, by name
+        run: npx vitest run test/tenancy test/integration test/security --reporter=verbose
+      - name: Retrieval question set (test embedder)
+        run: node scripts/eval-retrieval.mjs --test-embedder

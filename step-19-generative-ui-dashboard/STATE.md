@@ -5,12 +5,12 @@
 | Orders, customers, products | Neon | Business records, asked about across users, under row-level security |
 | The draft order, the write counter | `UserState` Durable Object, one per user of a company | Small, short-lived, and must be exact when two calls arrive together |
 | Imports and the state of each of their rows | Neon | Saved in the same transaction as the orders they made |
-| Rows waiting to be imported | A queue, `learn-mcp-step-18-order-imports` | Work to do later, brought back if it fails |
+| Rows waiting to be imported | A queue, `learn-mcp-step-19-order-imports` | Work to do later, brought back if it fails |
 | Reports and their tasks: whose they are, how far, and the finished numbers | Neon | Business records that must stay, seen only by the right people. A task has no other storage |
-| The saved steps of a running report | The Workflow `learn-mcp-step-18-sales-report` | Lets the job go on after a crash. Kept for 3 days after it ends |
+| The saved steps of a running report | The Workflow `learn-mcp-step-19-sales-report` | Lets the job go on after a crash. Kept for 3 days after it ends |
 | Events, and which targets were announced | Neon | Saved in the same transaction as the order (`EVENTS.md`) |
 | Event subscriptions and open deliveries | `UserState`, beside the draft | They belong to one person, and must be exact when two messages arrive together |
-| Event messages on their way | A queue, `learn-mcp-step-18-events` | They hold only IDs, and are brought back if sending fails |
+| Event messages on their way | A queue, `learn-mcp-step-19-events` | They hold only IDs, and are brought back if sending fails |
 | Company settings cache | Workers KV | May be up to a minute old without harm |
 | The Worker's memory | Nothing | The next call may reach another copy |
 
