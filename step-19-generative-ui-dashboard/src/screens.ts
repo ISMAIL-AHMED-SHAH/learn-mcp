@@ -5,12 +5,14 @@
 // tool result, which was read for the signed-in company only.
 import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
+import dashboardHtml from "../widgets/dist/dashboard.html?raw";
 import orderFormHtml from "../widgets/dist/order-form.html?raw";
 import ordersTableHtml from "../widgets/dist/orders-table.html?raw";
 import salesChartHtml from "../widgets/dist/sales-chart.html?raw";
 import taskStatusHtml from "../widgets/dist/task-status.html?raw";
 
 export const SCREENS = {
+  dashboard: "ui://stockroom/dashboard.html",
   ordersTable: "ui://stockroom/orders-table.html",
   salesChart: "ui://stockroom/sales-chart.html",
   orderForm: "ui://stockroom/order-form.html",
@@ -18,6 +20,7 @@ export const SCREENS = {
 } as const;
 
 const PAGES = [
+  { uri: SCREENS.dashboard, name: "Dashboard", description: "One to four blocks that the model chose: figures, charts, orders, draft, import, report", html: dashboardHtml },
   { uri: SCREENS.ordersTable, name: "Orders table", description: "A page of orders, with paging", html: ordersTableHtml },
   { uri: SCREENS.salesChart, name: "Sales chart", description: "Sales totals as a bar chart", html: salesChartHtml },
   { uri: SCREENS.orderForm, name: "Order form", description: "A form that records a new order", html: orderFormHtml },

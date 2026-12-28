@@ -1,10 +1,8 @@
-// Six named business questions: the ones get_sales_summary cannot answer. Every query is fixed SQL that
+// Four named business questions: the ones without a chart. Every query is fixed SQL that
 // was written and reviewed here. The model only picks a name, never writes SQL.
 // $1 is always the company (org_id) from the verified token. $2 is a row limit (1 to 20).
 
 export const QUESTION_NAMES = [
-  "revenue_by_category",
-  "revenue_by_city",
   "average_order_value",
   "repeat_customers",
   "slowest_products",
@@ -15,30 +13,6 @@ export type QuestionName = (typeof QUESTION_NAMES)[number];
 export type Question = { title: string; sql: string };
 
 export const QUESTIONS: Record<QuestionName, Question> = {
-  revenue_by_category: {
-    title: "Revenue and units sold in each product category",
-    sql: `select c.name as category,
-       round(sum(oi.quantity * oi.unit_price), 2)::float8 as revenue,
-       sum(oi.quantity)::int as units_sold
-from public.order_items oi
-join public.products p on p.org_id = oi.org_id and p.id = oi.product_id
-join public.categories c on c.org_id = p.org_id and c.id = p.category_id
-where oi.org_id = $1
-group by c.id, c.name
-order by revenue desc`,
-  },
-  revenue_by_city: {
-    title: "Revenue and number of orders for each customer city",
-    sql: `select cu.city,
-       round(sum(oi.quantity * oi.unit_price), 2)::float8 as revenue,
-       count(distinct o.id)::int as orders
-from public.orders o
-join public.customers cu on cu.org_id = o.org_id and cu.id = o.customer_id
-join public.order_items oi on oi.org_id = o.org_id and oi.order_id = o.id
-where o.org_id = $1
-group by cu.city
-order by revenue desc`,
-  },
   average_order_value: {
     title: "Average, smallest and largest order value",
     sql: `select count(*)::int as orders,

@@ -2,7 +2,7 @@
 // signed-in company's rows. How the pages LOOK is checked with `npm run preview:widgets`.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { removeCompany, seedCompany } from "../src/seed";
-import { axisTicks, monthBars } from "../widgets/shared/chart-data";
+import { axisTicks, monthBars } from "../widgets/library/chart-data";
 import { alice, bob, call, callTool, carol, setupAuthDb } from "./helpers";
 import { asCompany, openDb, ownerUrl } from "./helpers.db";
 
@@ -24,6 +24,7 @@ afterAll(async () => {
 
 type Listed = { name: string; _meta?: { ui?: { resourceUri?: string } } };
 const LINKS: Record<string, string> = {
+  show_dashboard: "ui://stockroom/dashboard.html",
   list_orders: "ui://stockroom/orders-table.html",
   get_sales_summary: "ui://stockroom/sales-chart.html",
   open_order_form: "ui://stockroom/order-form.html",
@@ -32,7 +33,7 @@ const LINKS: Record<string, string> = {
 const read = async (who: typeof alice, uri: string) => (await call(who, "resources/read", { uri })).body.result.contents[0];
 
 describe("the link from a tool to its screen", () => {
-  it("four tools name a screen, and no other tool does", async () => {
+  it("five tools name a screen, and no other tool does", async () => {
     const tools = (await call(alice, "tools/list", {})).body.result.tools as Listed[];
     const linked = tools.filter((t) => t._meta?.ui?.resourceUri).map((t) => [t.name, t._meta!.ui!.resourceUri]);
     expect(Object.fromEntries(linked)).toEqual(LINKS);

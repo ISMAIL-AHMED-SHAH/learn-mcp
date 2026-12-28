@@ -5,7 +5,7 @@ import prompts from "../evals/prompts.json";
 import { alice, call, setupAuthDb } from "./helpers";
 
 type Prompt = { id: number; who: string; prompt: string; tools: string[]; arguments?: Record<string, unknown>; widget: string | null; live?: boolean };
-type Tool = { name: string; inputSchema: { properties?: Record<string, { enum?: string[] }> }; annotations: { readOnlyHint?: boolean }; _meta?: any };
+type Tool = { name: string; inputSchema: { properties?: Record<string, { enum?: string[]; items?: { enum?: string[] } }> }; annotations: { readOnlyHint?: boolean }; _meta?: any };
 const all = prompts as Prompt[];
 
 beforeAll(setupAuthDb);
@@ -13,8 +13,8 @@ beforeAll(setupAuthDb);
 describe("the eval prompts fit the server", () => {
   const tools = async () => new Map(((await call(alice, "tools/list", {})).body.result.tools as Tool[]).map((t) => [t.name, t]));
 
-  it("there are 30, numbered, from managers and staff", () => {
-    expect(all.map((p) => p.id)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+  it("there are 20, numbered, from managers and staff", () => {
+    expect(all.map((p) => p.id)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
     expect(new Set(all.map((p) => p.who))).toEqual(new Set(["manager", "staff"]));
   });
 
@@ -27,9 +27,11 @@ describe("the eval prompts fit the server", () => {
         expect(tool!._meta?.ui?.visibility ?? ["model"]).toContain("model");
         for (const [key, value] of Object.entries(p.arguments ?? {})) {
           expect(Object.keys(tool!.inputSchema.properties ?? {}), `${p.id}: ${name}.${key}`).toContain(key);
-          const choices = tool!.inputSchema.properties![key].enum;
-          if (choices) expect(choices).toContain(value);
+          const { enum: one, items } = tool!.inputSchema.properties![key];
+          const choices = one ?? items?.enum;
+          if (choices) for (const v of [value].flat()) expect(choices, `${p.id}: ${name}.${key}`).toContain(v);
         }
+        expect(p.widget?.startsWith("dashboard") ?? false, `${p.id}: widget`).toBe(name === "show_dashboard");
         expect(Boolean(tool!._meta?.ui?.resourceUri) || p.widget === null || p.widget === "report progress", `${p.id}: widget`).toBe(true);
       }
     }

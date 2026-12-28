@@ -58,7 +58,7 @@ describe("answer_business_question", () => {
       arguments: { question: "average_order_value; drop table public.orders" },
     });
     expect(body.error !== undefined || body.result?.isError === true).toBe(true);
-    const still = await callTool(alice, "answer_business_question", { question: "revenue_by_city" });
+    const still = await callTool(alice, "answer_business_question", { question: "average_order_value" });
     expect(still.isError).toBeFalsy();
   });
 
@@ -73,7 +73,7 @@ describe("the teaching tools of steps 5 to 17", () => {
     const names = ((await call(alice, "tools/list", {})).body.result.tools as { name: string }[]).map((t) => t.name);
     expect(names).toContain("answer_business_question");
     for (const gone of ["describe_schema", "compare_designs"]) expect(names).not.toContain(gone);
-    for (const question of ["monthly_revenue", "top_products", "best_customers", "orders_per_month"]) {
+    for (const question of ["monthly_revenue", "top_products", "best_customers", "orders_per_month", "revenue_by_city", "revenue_by_category"]) {
       const { body } = await call(alice, "tools/call", { name: "answer_business_question", arguments: { question } });
       expect(body.error !== undefined || body.result?.isError === true, question).toBe(true);
     }
@@ -95,7 +95,7 @@ describe("the database itself keeps companies apart", () => {
   });
 
   it("members can read data but the admin-only tool still refuses them", async () => {
-    expect((await callTool(bob, "answer_business_question", { question: "revenue_by_city" })).isError).toBeFalsy();
+    expect((await callTool(bob, "answer_business_question", { question: "average_order_value" })).isError).toBeFalsy();
     expect((await callTool(bob, "list_company_members")).isError).toBe(true);
   });
 });

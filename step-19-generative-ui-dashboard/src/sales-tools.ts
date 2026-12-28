@@ -18,7 +18,7 @@ import { orderFormShape, ordersPageShape, salesSummaryShape, savedOrderShape } f
 import type { TenantContext } from "./tenant";
 import { asData, plainText } from "./text";
 
-const dateInput = z.iso.date().refine((d) => d >= "1970-01-01" && d <= "2100-12-31", "Use a date from 1970 to 2100").describe("A date as YYYY-MM-DD");
+export const dateInput = z.iso.date().refine((d) => d >= "1970-01-01" && d <= "2100-12-31", "Use a date from 1970 to 2100").describe("A date as YYYY-MM-DD");
 // One day of slack, because it may already be tomorrow where the company is.
 export const orderDate = dateInput.refine((d) => d <= new Date(Date.now() + 86_400_000).toISOString().slice(0, 10), "An order cannot be dated in the future");
 const itemsInput = z.array(
@@ -79,9 +79,9 @@ export function registerSalesTools(server: McpServer, who: TenantContext, settin
     {
       title: "Sales chart",
       description:
-        "Show sales totals (revenue, orders, units) as a bar chart, grouped by month, product or customer, optionally within a date range. Use it for 'how much', 'how are sales going', 'compare', trend and 'which is biggest' questions. Months are newest first; products and customers are highest revenue first. It shows totals only: to see the orders themselves use list_orders. For revenue by city or category, or the average order value, use answer_business_question.",
+        "Show sales totals (revenue, orders, units) as ONE bar chart, grouped by month, product, customer, city or product category, optionally within a date range. Use it for one question about one thing: 'which product sells best', 'who are our biggest customers', 'revenue by city', 'sales month by month'. Months are newest first; the others are highest revenue first. For how a period went overall, a comparison with the target or the period before, or several things at once, use show_dashboard. To see the orders themselves use list_orders.",
       inputSchema: z.object({
-        group_by: z.enum(SUMMARY_GROUPS).describe("What each bar totals: month for a trend, product or customer for a ranking"),
+        group_by: z.enum(SUMMARY_GROUPS).describe("What each bar totals: month for a trend, the others for a ranking"),
         from_date: dateInput.optional(),
         to_date: dateInput.optional(),
         limit: z.number().int().min(1).max(24).default(12).describe("Most bars to return"),

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createAuth } from "./auth";
 import { verifyState } from "./confirm";
 import { registerCompanyTools } from "./company-tools";
+import { registerDashboard } from "./dashboard-tool";
 import { registerDraftTools } from "./draft-tools";
 import { consumeQueue } from "./import-consumer";
 import { consumeEvents, sweepOutboxes } from "./event-delivery";
@@ -70,7 +71,7 @@ function createServer(who: TenantContext): McpServer {
     "answer_business_question",
     {
       description:
-        "Answer one named business question over ALL your company's orders, without a chart. Use it for what get_sales_summary cannot do: revenue by CITY or product category, the AVERAGE order value, repeat customers, the slowest products, and prices that changed. Choose the question by name: " +
+        "Answer one named business question over ALL your company's orders, without a chart. Use it for what get_sales_summary cannot do: the AVERAGE, smallest and largest order value over all time, repeat customers, the slowest products, and prices that changed. Choose the question by name: " +
         QUESTION_NAMES.map((n) => `${n} (${QUESTIONS[n].title})`).join("; ") +
         ". 'limit' (1 to 20, default 5) caps the rows for the questions marked 'uses the limit'. You cannot send SQL: pick a name.",
       inputSchema: z.object({
@@ -142,6 +143,8 @@ function createServer(who: TenantContext): McpServer {
   const jobs = { who, workflow: env.SALES_REPORTS, settingsCache: env.SETTINGS_CACHE };
   registerReportTools(server, jobs);
   registerTasks(server, jobs);
+  // Step 19: one screen for a whole question, put together from approved blocks.
+  registerDashboard(server, jobs);
   // Step 15: events that apps can subscribe to, and a plain tool for apps that cannot.
   registerEvents(server, who, env.EVENTS);
   registerEventTools(server, who);

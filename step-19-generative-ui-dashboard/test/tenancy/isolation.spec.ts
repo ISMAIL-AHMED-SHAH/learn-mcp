@@ -127,11 +127,11 @@ describe("the doors a tool could be tricked through", () => {
   it("no resource or prompt exposes company data", async () => {
     const empty = (r: { body: { error?: unknown; result?: Record<string, unknown> } }) =>
       Boolean(r.body.error) || Object.values(r.body.result ?? {}).every((v) => Array.isArray(v) && v.length === 0);
-    // Steps 9 and 14 added the screens. They are the only resources, and test/screens.spec.ts proves
+    // Steps 9, 14 and 19 added the screens. They are the only resources, and test/screens.spec.ts proves
     // each one is the same file for every company, so it cannot hold anyone's data.
     const listed = (await call(alice, "resources/list", {})).body.result.resources as { uri: string }[];
     expect(listed.map((r) => r.uri).sort()).toEqual([
-      "ui://stockroom/order-form.html", "ui://stockroom/orders-table.html", "ui://stockroom/sales-chart.html",
+      "ui://stockroom/dashboard.html", "ui://stockroom/order-form.html", "ui://stockroom/orders-table.html", "ui://stockroom/sales-chart.html",
       "ui://stockroom/task-status.html",
     ]);
     // Step 10 added one template: skill files. test/tenancy/skills.spec.ts proves who gets which.

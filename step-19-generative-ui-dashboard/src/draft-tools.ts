@@ -3,7 +3,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { confirm, confirmationToken } from "./confirm";
-import { ToolError } from "./db";
+import { ToolError, type Query } from "./db";
 import { checkNames, describeDraft } from "./draft";
 import { announce } from "./event-delivery";
 import { limited } from "./rate-limit";
@@ -11,39 +11,33 @@ import { recoverable } from "./results";
 import { createOrder, orderOfDraft } from "./sales";
 import { orderDate, orderText } from "./sales-tools";
 import { readSettings } from "./settings";
-import { savedOrderShape } from "./shapes";
+import { draftShape, savedOrderShape, type DraftView } from "./shapes";
 import type { TenantContext } from "./tenant";
 import { asData, plainText } from "./text";
 import { DRAFT_LIFE_MS, MAX_DRAFT_LINES, type Draft } from "./user-state";
-
-const draftShape = z.object({
-  has_draft: z.boolean(),
-  currency: z.string(),
-  customer: z.string().nullable(),
-  customer_email: z.string().nullable(),
-  order_date: z.string().nullable().describe("null means the day it is submitted"),
-  items: z.array(z.object({ product: z.string(), quantity: z.number(), unit_price: z.number().nullable() })),
-  total: z.number(),
-  problems: z.array(z.string()).describe("What still stops the draft from being submitted; empty when it is ready"),
-  expires_at: z.string().nullable(),
-});
 
 const SUBMITTING =
   "This draft is being submitted, so it cannot be changed. Call submit_draft again to learn the result: the same draft is never saved twice.";
 
 const notReady = (problems: string[]) => `Not submitted, the draft is still there. ${problems.join(" ")} Fix it with add_to_draft.`;
 
+// The draft as every screen and tool shows it. Used by view_draft and by the dashboard.
+export async function draftView(query: Query, orgId: string, draft: Draft | null, currency: string): Promise<DraftView> {
+  if (!draft) {
+    return { has_draft: false, currency, customer: null, customer_email: null, order_date: null, items: [], total: 0, problems: [], expires_at: null };
+  }
+  const now = await describeDraft(query, orgId, draft);
+  if (draft.submitting) now.problems.push(SUBMITTING);
+  return { has_draft: true, currency, ...now, expires_at: new Date(draft.updated_at + DRAFT_LIFE_MS).toISOString() };
+}
+
 export function registerDraftTools(server: McpServer, who: TenantContext, settingsCache: KVNamespace, events: Queue): void {
   const show = async (draft: Draft | null) => {
     const currency = (await readSettings(who, settingsCache)).settings.currency;
-    if (!draft) {
-      const empty = { customer: null, customer_email: null, order_date: null, items: [], total: 0, problems: [], expires_at: null };
-      const text = "There is no draft order. Start one with add_to_draft.";
-      return { content: [{ type: "text" as const, text }], structuredContent: { has_draft: false, currency, ...empty } };
+    const now = await who.inCompany((query) => draftView(query, who.orgId, draft, currency));
+    if (!now.has_draft) {
+      return { content: [{ type: "text" as const, text: "There is no draft order. Start one with add_to_draft." }], structuredContent: now };
     }
-    const now = await who.inCompany((query) => describeDraft(query, who.orgId, draft));
-    if (draft.submitting) now.problems.push(SUBMITTING);
-    const expires_at = new Date(draft.updated_at + DRAFT_LIFE_MS).toISOString();
     const text = [
       "Draft order, NOT saved as an order yet.",
       asData([
@@ -53,9 +47,9 @@ export function registerDraftTools(server: McpServer, who: TenantContext, settin
         `Total: ${now.total} ${currency}`,
       ].join("\n")),
       now.problems.length ? `Before it can be submitted: ${now.problems.join(" ")}` : "Ready to submit when the user wants it.",
-      `The draft is deleted if nobody changes it before ${expires_at}.`,
+      `The draft is deleted if nobody changes it before ${now.expires_at}.`,
     ].join("\n");
-    return { content: [{ type: "text" as const, text }], structuredContent: { has_draft: true, currency, ...now, expires_at } };
+    return { content: [{ type: "text" as const, text }], structuredContent: now };
   };
 
   server.registerTool(

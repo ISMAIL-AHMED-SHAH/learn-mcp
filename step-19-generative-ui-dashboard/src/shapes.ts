@@ -25,7 +25,7 @@ export const ordersPageShape = z.object({
 
 export const salesSummaryShape = z.object({
   currency,
-  group_by: z.enum(["month", "product", "customer"]),
+  group_by: z.enum(["month", "product", "customer", "city", "category"]),
   totals: z.object({ orders: z.number(), units: z.number(), revenue: z.number() }),
   rows: z.array(z.object({ label: z.string(), orders: z.number(), units: z.number(), revenue: z.number() })),
   truncated: z.boolean(),
@@ -76,9 +76,87 @@ export const reportStatusShape = z.object({
     .describe("null until the numbers are ready"),
 });
 
+export const draftShape = z.object({
+  has_draft: z.boolean(),
+  currency: z.string(),
+  customer: z.string().nullable(),
+  customer_email: z.string().nullable(),
+  order_date: z.string().nullable().describe("null means the day it is submitted"),
+  items: z.array(z.object({ product: z.string(), quantity: z.number(), unit_price: z.number().nullable() })),
+  total: z.number(),
+  problems: z.array(z.string()).describe("What still stops the draft from being submitted; empty when it is ready"),
+  expires_at: z.string().nullable(),
+});
+
+export const importStatusShape = z.object({
+  import_id: z.string(),
+  started_at: z.string(),
+  state: z.enum(["running", "finished", "refused", "stalled"]),
+  finished: z.boolean().describe("true when nothing more will happen, also after a refusal"),
+  stopped_because: z.string().nullable(),
+  rows_total: z.number(),
+  rows_done: z.number(),
+  rows_failed: z.number(),
+  rows_not_processed: z.number(),
+  failure_kinds: z.array(z.object({ problem: z.string(), rows: z.number() })).describe("All failed rows, counted by kind"),
+  failures: z.array(z.object({ row: z.number(), reason: z.string() })).describe("The first failed rows; the header is row 1"),
+  rows_left: z.array(z.string()).describe("Rows never processed, when the import has stopped"),
+});
+
+// ---- The dashboard (src/dashboard.ts) -----------------------------------------------------------------
+// The approved blocks. The model picks from this list and from nothing else: a name that is not here is refused.
+export const RANKINGS = ["ranking_by_product", "ranking_by_customer", "ranking_by_city", "ranking_by_category"] as const;
+export const BLOCKS = ["kpis", "trend", ...RANKINGS, "orders", "draft", "import", "report"] as const;
+
+const days = z.object({ from_date: z.string(), to_date: z.string() });
+const line = z.object({ label: z.string(), orders: z.number(), units: z.number(), revenue: z.number() });
+const measure = z.object({
+  value: z.number().nullable(),
+  before: z.number().nullable().describe("The same measure in compared_with"),
+  change_percent: z.number().nullable().describe("null when there is nothing to compare with"),
+});
+const target = z.object({ value: z.number(), reached_percent: z.number() }).nullable();
+
+export const blockShape = z.discriminatedUnion("show", [
+  z.object({
+    show: z.literal("kpis"),
+    revenue: measure, orders: measure, units: measure, average_order: measure,
+    revenue_target: target.describe("For the whole period: the monthly target times its months. null: no target, or no whole months"),
+    order_target: target,
+    month_estimate: z.number().nullable().describe("Only for the running month: revenue so far / days so far x days in the month"),
+  }),
+  z.object({ show: z.literal("trend"), months: z.array(line.extend({ in_period: z.boolean() })) }),
+  z.object({ show: z.enum(RANKINGS), rows: z.array(line), more: z.boolean().describe("true when only the first ones are here") }),
+  z.object({
+    show: z.literal("orders"), matching_orders: z.number(),
+    rows: z.array(z.object({ order_id: z.number(), order_date: z.string(), customer: z.string(), products: z.number(), total: z.number() })),
+  }),
+  z.object({ show: z.literal("draft"), draft: draftShape }),
+  z.object({ show: z.literal("import"), import: importStatusShape.nullable() }),
+  z.object({
+    show: z.literal("report"),
+    report: reportStatusShape.omit({ report: true, currency: true }).extend({ totals: z.object({ orders: z.number(), units: z.number(), revenue: z.number() }).nullable() }).nullable(),
+  }),
+]);
+
+export const dashboardShape = z.object({
+  currency,
+  period: days
+    .extend({ name: z.string(), in_progress: z.boolean(), compared_with: days, earlier: days, later: days.nullable() })
+    .nullable()
+    .describe("null when no block needs a period"),
+  blocks: z.array(blockShape),
+});
+
 export type OrderRow = z.infer<typeof orderShape>;
 export type OrdersPage = z.infer<typeof ordersPageShape>;
 export type SalesSummary = z.infer<typeof salesSummaryShape>;
 export type SavedOrder = z.infer<typeof savedOrderShape>;
 export type OrderForm = z.infer<typeof orderFormShape>;
 export type ReportStatus = z.infer<typeof reportStatusShape>;
+export type DraftView = z.infer<typeof draftShape>;
+export type ImportView = z.infer<typeof importStatusShape>;
+export type BlockName = (typeof BLOCKS)[number];
+export type RankingName = (typeof RANKINGS)[number];
+export type Block = z.infer<typeof blockShape>;
+export type Dashboard = z.infer<typeof dashboardShape>;

@@ -3,6 +3,7 @@
 | Skill | Files | Who gets it |
 | --- | --- | --- |
 | `monthly-sales-review` | `src/skills/monthly-sales-review/` | Every company, word for word the same |
+| `sales-dashboard` | `src/skills/sales-dashboard/` | Every company, word for word the same |
 | `company-playbook` | Built by `src/skills.ts` from `public.company_playbooks` | Only the company it describes, once an admin has set one |
 
 ## What the SDK does, and what we decide
@@ -22,7 +23,9 @@ skills still reads it. A skill holds a procedure across several tools.
 
 | Text | Where | Why |
 | --- | --- | --- |
-| Order of calls for a monthly review, which chart to show, how long the report is | Skill | Spans four tools, and matters only for this job |
+| Which blocks answer which question, all of it | Skill `sales-dashboard` | Spans six tools |
+| The four most common choices of blocks | Both, on purpose | ChatGPT and the free Claude plan read no skills (step 10), so the short version stands in the description of `show_dashboard` |
+| Order of calls for a monthly review, how long the report is | Skill | Spans four tools, and matters only for this job |
 | Check a recommended discount against the policies | Skill | Links two tools |
 | "To enter a new order use open_order_form" | Removed from `list_orders` | `open_order_form` already says when to use it |
 | "For totals use get_sales_summary" | Stays in `list_orders` | Helps the model pick the right one of two similar tools on every call |
@@ -34,7 +37,7 @@ skills still reads it. A skill holds a procedure across several tools.
 
 ## Did the app really use the skill?
 
-Run `npx cf observability tail --worker learn-mcp-step-18` and ask the question. Each file an app reads
+Run `npx cf observability tail --worker learn-mcp-step-19` and ask the question. Each file an app reads
 prints one line, with `"event":"skill_read"`, the skill and the file. The request itself shows up too. If
 the request shows and no `skill_read` line does, the skill was not read. If nothing shows at all, check that
 `observability` is on in `cloudflare.config.ts` and deployed: the tail stays empty without it.

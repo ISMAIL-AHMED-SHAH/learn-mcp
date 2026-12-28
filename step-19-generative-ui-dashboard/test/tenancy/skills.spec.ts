@@ -4,6 +4,7 @@
 import { DATA_NOTE } from "../../src/text";
 import { env } from "cloudflare:workers";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { BLOCKS } from "../../src/shapes";
 import { renderPlaybook } from "../../src/skills";
 import { call, callModern, callTool, type Claims } from "../helpers";
 import { asCompany, ownerUrl } from "../helpers.db";
@@ -13,6 +14,7 @@ import {
 
 const REVIEW = "skill://monthly-sales-review/SKILL.md";
 const FORMAT = "skill://monthly-sales-review/references/report-format.md";
+const DASHBOARD = "skill://sales-dashboard/SKILL.md";
 const PLAYBOOK = "skill://company-playbook/SKILL.md";
 // Company B never sets a playbook, so any playbook B receives is a leak.
 const playbookOf = (org: string, target: number) => ({
@@ -56,7 +58,7 @@ describe("the extension", () => {
     const { body } = await callModern(alice, "server/discover", {});
     expect(body.result.capabilities.extensions).toHaveProperty(["io.modelcontextprotocol/skills"]);
     const { skills } = await list(alice);
-    expect(skills.map((s) => s.uri)).toEqual([REVIEW, PLAYBOOK]);
+    expect(skills.map((s) => s.uri)).toEqual([REVIEW, DASHBOARD, PLAYBOOK]);
     for (const skill of skills) {
       expect((await get(alice, skill.uri)).body.result.skill).toEqual(skill);
       for (const file of skill.resources) {
@@ -69,23 +71,30 @@ describe("the extension", () => {
 
   it("marks every answer private, so no shared cache can pass it on", async () => {
     const answers = [await callModern(alice, "skills/list", {})];
-    for (const uri of [REVIEW, PLAYBOOK]) answers.push(await get(alice, uri), await read(alice, uri));
+    for (const uri of [REVIEW, DASHBOARD, PLAYBOOK]) answers.push(await get(alice, uri), await read(alice, uri));
     for (const { body } of answers) expect(body.result).toMatchObject({ cacheScope: "private", ttlMs: 0 });
   });
 });
 
 describe("the shared skill", () => {
   it("is the same for every company, so it can hold no company's data", async () => {
-    for (const uri of [REVIEW, FORMAT]) expect(await textOf(erin, uri)).toBe(await textOf(alice, uri));
+    for (const uri of [REVIEW, FORMAT, DASHBOARD]) expect(await textOf(erin, uri)).toBe(await textOf(alice, uri));
     expect(named((await list(carol)).skills, "monthly-sales-review")).toEqual(named((await list(alice)).skills, "monthly-sales-review"));
   });
 
   it("names only tools this server has, and only files it ships", async () => {
     const tools = ((await call(alice, "tools/list", {})).body.result.tools as { name: string }[]).map((t) => t.name);
+    const toolsIn = (text: string) => new Set([...text.matchAll(/`((?:get|list|search|find|open|create|update|answer|show|start|generate)_[a-z_]+)`/g)].map((m) => m[1]));
     const text = await textOf(alice, REVIEW);
-    const used = [...text.matchAll(/`((?:get|list|search|find|open|create|update|answer|compare|describe)_[a-z_]+)`/g)].map((m) => m[1]);
-    expect(new Set(used)).toEqual(new Set(["get_company_playbook", "get_sales_summary", "list_orders", "search_sales_policy"]));
-    for (const name of used) expect(tools, name).toContain(name);
+    const used = toolsIn(text);
+    expect(used).toEqual(new Set(["show_dashboard", "get_company_playbook", "get_sales_summary", "list_orders", "search_sales_policy"]));
+    const map = await textOf(alice, DASHBOARD);
+    // generate_sales_report is listed only to apps that support MCP tasks, and the skill names the other way too.
+    for (const name of [...used, ...toolsIn(map)]) if (name !== "generate_sales_report") expect(tools, name).toContain(name);
+    // A block that does not exist would be refused, so the skills may name only real ones.
+    const blocks = [...`${text}${map}`.matchAll(/`(kpis|trend|ranking_[a-z_]+|orders|draft|import|report)`/g)].map((m) => m[1]);
+    expect(new Set(blocks).size).toBeGreaterThan(6);
+    for (const block of blocks) expect(BLOCKS as readonly string[]).toContain(block);
     for (const [, path] of text.matchAll(/`(references\/[^`]+)`/g)) {
       expect((await read(alice, `skill://monthly-sales-review/${path}`)).body.result.contents).toHaveLength(1);
     }
@@ -103,7 +112,7 @@ describe("the company playbook", () => {
     }
     expect(named((await list(alice)).skills, "company-playbook")).not.toEqual(named((await list(erin)).skills, "company-playbook"));
     // B is in the same database as A and has no playbook: nothing is listed, and nothing is served.
-    expect((await list(carol)).skills.map((s) => s.uri)).toEqual([REVIEW]);
+    expect((await list(carol)).skills.map((s) => s.uri)).toEqual([REVIEW, DASHBOARD]);
     expect((await get(carol, PLAYBOOK)).body.error).toBeTruthy();
     expect((await read(carol, PLAYBOOK)).body.error).toBeTruthy();
     expect((await callTool(carol, "get_company_playbook")).structuredContent).toMatchObject({ monthly_revenue_target: null, product_terms: [] });
@@ -171,7 +180,7 @@ describe("changing the playbook", () => {
     const r = await callTool(alice, "update_company_playbook", { monthly_revenue_target: null });
     expect(r.structuredContent).toEqual({ ...playbookOf(A, 0), monthly_revenue_target: null, data_note: DATA_NOTE });
     await callTool(alice, "update_company_playbook", { monthly_order_target: null, product_terms: [], sign_off_steps: [] });
-    expect((await list(alice)).skills.map((s) => s.uri)).toEqual([REVIEW]);
+    expect((await list(alice)).skills.map((s) => s.uri)).toEqual([REVIEW, DASHBOARD]);
     expect((await get(alice, PLAYBOOK)).body.error).toBeTruthy();
   });
 

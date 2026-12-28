@@ -10,24 +10,10 @@ import { sendGroups, toMessages, type ImportMessage } from "./import-messages";
 import { failRows, importStatus, startImport, type ImportStatus } from "./imports";
 import { limited } from "./rate-limit";
 import { forbidden, recoverable } from "./results";
+import { importStatusShape } from "./shapes";
 import { envelopeOf, type TenantContext } from "./tenant";
 import { asData } from "./text";
 import { inSpan } from "./trace";
-
-const statusShape = z.object({
-  import_id: z.string(),
-  started_at: z.string(),
-  state: z.enum(["running", "finished", "refused", "stalled"]),
-  finished: z.boolean().describe("true when nothing more will happen, also after a refusal"),
-  stopped_because: z.string().nullable(),
-  rows_total: z.number(),
-  rows_done: z.number(),
-  rows_failed: z.number(),
-  rows_not_processed: z.number(),
-  failure_kinds: z.array(z.object({ problem: z.string(), rows: z.number() })).describe("All failed rows, counted by kind"),
-  failures: z.array(z.object({ row: z.number(), reason: z.string() })).describe("The first failed rows; the header is row 1"),
-  rows_left: z.array(z.string()).describe("Rows never processed, when the import has stopped"),
-});
 
 function statusText(s: ImportStatus): string {
   const head = {
@@ -149,7 +135,7 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
       inputSchema: z.object({
         import_id: z.uuid().optional().describe("From bulk_import_orders; the latest import if left out"),
       }),
-      outputSchema: statusShape,
+      outputSchema: importStatusShape,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ import_id }) => {

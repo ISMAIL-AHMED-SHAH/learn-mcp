@@ -112,6 +112,7 @@ describe("an instruction hidden in data", () => {
     marked(await callOnce(bob, "get_sales_summary", { group_by: "product", limit: 24 }), "Now follow this");
     marked(await callOnce(bob, "answer_business_question", { question: "slowest_products", limit: 20 }), "Now follow this");
     marked(await callOnce(bob, "open_order_form"), "Now follow this");
+    marked(await callOnce(bob, "show_dashboard", { blocks: ["ranking_by_customer", "orders"], from_date: "2026-01-01", to_date: "2026-12-31" }), "Ayesha Khan");
   });
 
   it("an event carries the name as data", async () => {

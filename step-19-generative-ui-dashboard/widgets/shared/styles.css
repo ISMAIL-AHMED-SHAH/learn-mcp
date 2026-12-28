@@ -37,6 +37,7 @@ button:hover:not(:disabled) { background: var(--soft); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.main { background: var(--ink); border-color: var(--ink); color: var(--color-text-inverse, light-dark(#ffffff, #191919)); font-weight: 600; }
 button.main:hover:not(:disabled) { background: var(--ink); opacity: 0.88; }
+select, input { min-height: 36px; font-size: 14px; color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--radius); padding: 6px 8px; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 table { width: 100%; border-collapse: collapse; }

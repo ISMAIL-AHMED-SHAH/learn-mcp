@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import type { OrderForm as OrderFormData, OrderRow, SavedOrder } from "../../src/shapes";
-import { money, textOf, type ScreenProps } from "../shared/screen";
+import { Field } from "../library/Field";
+import { money } from "../library/format";
+import { textOf, type ScreenProps } from "../shared/screen";
+import "../library/library.css";
 import "./order-form.css";
 
 const MAX_LINES = 20; // the same limits the server checks again on the server
@@ -89,22 +92,19 @@ export function OrderForm({ app, data, meta }: ScreenProps<OrderFormData>) {
       {data.not_found.length > 0 && <p className="problem">Not found, so not filled in: {data.not_found.join(", ")}</p>}
       <fieldset disabled={saving}>
         <div className="row">
-          <label className="grow">
-            Customer
+          <Field label="Customer" grow>
             <select required value={customer} onChange={(e) => setCustomer(e.target.value)}>
               <option value="">Choose a customer</option>
               {data.customers.map((c) => <option key={c.email} value={c.email}>{c.name} ({c.email})</option>)}
             </select>
-          </label>
-          <label>
-            Date (today if empty)
+          </Field>
+          <Field label="Date (today if empty)">
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </label>
+          </Field>
         </div>
         {lines.map((line, i) => (
           <div className="row line" key={line.key} role="group" aria-label={`Item ${i + 1}`}>
-            <label className="grow">
-              Product
+            <Field label="Product" grow>
               <select required value={line.product} onChange={(e) => change(line.key, { product: e.target.value })}>
                 <option value="">Choose a product</option>
                 {data.products.map((p) => (
@@ -113,14 +113,13 @@ export function OrderForm({ app, data, meta }: ScreenProps<OrderFormData>) {
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="quantity">
-              Quantity
+            </Field>
+            <Field label="Quantity" className="quantity">
               <input
                 type="number" required min={1} max={MAX_QUANTITY} step={1} inputMode="numeric"
                 value={line.quantity} onChange={(e) => change(line.key, { quantity: e.target.value })}
               />
-            </label>
+            </Field>
             <button type="button" aria-label={`Remove item ${i + 1}`} disabled={lines.length === 1}
               onClick={() => setLines((old) => old.filter((l) => l.key !== line.key))}>Remove</button>
           </div>

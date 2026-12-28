@@ -63,7 +63,7 @@ describe("one user", () => {
     const { client } = await connect(alice);
     const { tools } = await client.listTools();
     const screens = new Set(tools.map((t) => (t._meta as { ui?: { resourceUri?: string } } | undefined)?.ui?.resourceUri).filter((uri) => uri !== undefined));
-    expect(screens.size).toBe(4);
+    expect(screens.size).toBe(5);
     for (const uri of screens) {
       const [page] = (await client.readResource({ uri })).contents;
       expect("text" in page && page.text, uri).toContain("<html");
@@ -85,7 +85,7 @@ describe("one user", () => {
 describe("two users", () => {
   it("of two companies: each sees only their own customers", async () => {
     const [a, b] = [await connect(alice), await connect(carol)];
-    const seen = async (c: typeof a) => JSON.stringify((await c.call("answer_business_question", { question: "revenue_by_city" })).structuredContent);
+    const seen = async (c: typeof a) => JSON.stringify((await c.call("get_sales_summary", { group_by: "city" })).structuredContent);
     const [forAlice, forCarol] = [await seen(a), await seen(b)];
     expect(forAlice).toContain(TAG["test-a"]);
     expect(forAlice).not.toContain(TAG["test-b"]);

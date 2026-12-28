@@ -110,7 +110,7 @@ export async function listOrders(
   };
 }
 
-export const SUMMARY_GROUPS = ["month", "product", "customer"] as const;
+export const SUMMARY_GROUPS = ["month", "product", "customer", "city", "category"] as const;
 export type SummaryGroup = (typeof SUMMARY_GROUPS)[number];
 
 const PERIOD = `o.org_id = $1
@@ -139,11 +139,27 @@ ${LINES_JOIN}
 join public.customers cu on cu.org_id = $1 and cu.id = o.customer_id
 where ${PERIOD}
 group by cu.id, cu.name order by revenue desc, cu.name limit $4`,
+  city: `select cu.city as label, ${MEASURES}
+${LINES_JOIN}
+join public.customers cu on cu.org_id = $1 and cu.id = o.customer_id
+where ${PERIOD}
+group by cu.city order by revenue desc, cu.city limit $4`,
+  category: `select c.name as label, ${MEASURES}
+${LINES_JOIN}
+join public.products p on p.org_id = $1 and p.id = oi.product_id
+join public.categories c on c.org_id = $1 and c.id = p.category_id
+where ${PERIOD}
+group by c.id, c.name order by revenue desc, c.name limit $4`,
 };
 
 const TOTALS_SQL = `select ${MEASURES}
 ${LINES_JOIN}
 where ${PERIOD}`;
+
+export async function salesTotals(query: Query, orgId: string, period: Pick<OrderFilters, "from_date" | "to_date">) {
+  const [totals] = await query(TOTALS_SQL, [orgId, period.from_date ?? null, period.to_date ?? null]);
+  return { orders: Number(totals.orders ?? 0), units: Number(totals.units ?? 0), revenue: Number(totals.revenue ?? 0) };
+}
 
 export async function salesSummary(
   query: Query,
@@ -153,14 +169,10 @@ export async function salesSummary(
   limit: number,
 ) {
   const params = [orgId, period.from_date ?? null, period.to_date ?? null];
-  const [totals] = await query(TOTALS_SQL, params);
+  const totals = await salesTotals(query, orgId, period);
   const rows = await query(SUMMARY_SQL[groupBy], [...params, limit + 1]);
   return {
-    totals: {
-      orders: Number(totals.orders ?? 0),
-      units: Number(totals.units ?? 0),
-      revenue: Number(totals.revenue ?? 0),
-    },
+    totals,
     rows: rows.slice(0, limit) as { label: string; orders: number; units: number; revenue: number }[],
     truncated: rows.length > limit,
   };

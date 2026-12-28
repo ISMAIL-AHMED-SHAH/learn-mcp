@@ -3,6 +3,7 @@
 // these values, so a stale copy would make a client's check of the skill fail.
 import { z } from "zod";
 import { confirmationToken } from "./confirm";
+import type { Query } from "./db";
 import type { TenantContext } from "./tenant";
 import { plainText } from "./text";
 
@@ -56,7 +57,12 @@ on conflict (org_id) do update set
 returning ${COLUMNS}`;
 
 export async function readPlaybook(ctx: TenantContext): Promise<Playbook> {
-  const [row] = await ctx.inCompany((query) => query(READ_SQL, [ctx.orgId]));
+  return ctx.inCompany((query) => playbookOf(query, ctx.orgId));
+}
+
+// For a caller that is already in a transaction (src/dashboard.ts).
+export async function playbookOf(query: Query, orgId: string): Promise<Playbook> {
+  const [row] = await query(READ_SQL, [orgId]);
   return row ? playbookShape.parse(row) : EMPTY_PLAYBOOK;
 }
 

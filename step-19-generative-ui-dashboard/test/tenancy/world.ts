@@ -104,8 +104,8 @@ export async function freshData(world: World): Promise<void> {
 
 // The cities a company sees through a tool. Every one must carry that company's own tag.
 export async function citiesSeenBy(claims: Claims): Promise<string[]> {
-  const r = await callTool(claims, "answer_business_question", { question: "revenue_by_city", limit: 20 });
-  return (r.structuredContent!.rows as { city: string }[]).map((row) => row.city);
+  const r = await callTool(claims, "get_sales_summary", { group_by: "city", limit: 20 });
+  return (r.structuredContent!.rows as { label: string }[]).map((row) => row.label);
 }
 
 export async function teardownTenancyData(world: World): Promise<void> {

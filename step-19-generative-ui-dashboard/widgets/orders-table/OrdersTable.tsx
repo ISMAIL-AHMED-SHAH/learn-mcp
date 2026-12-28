@@ -1,7 +1,18 @@
 import { useState } from "react";
-import type { OrdersPage } from "../../src/shapes";
-import { money, textOf, whole, type ScreenProps } from "../shared/screen";
+import type { OrderRow, OrdersPage } from "../../src/shapes";
+import { DataTable, type Column } from "../library/DataTable";
+import { money, whole } from "../library/format";
+import { textOf, type ScreenProps } from "../shared/screen";
+import "../library/library.css";
 import "./orders-table.css";
+
+// React writes every value as text, so a name that contains HTML stays a name.
+const columns = (currency: string): Column<OrderRow>[] => [
+  { title: "Order", className: "when", cell: (o) => <>#{o.order_id}<div className="soft">{o.order_date}</div></> },
+  { title: "Customer", cell: (o) => <>{o.customer}<div className="soft email">{o.customer_email}</div></> },
+  { title: "Items", className: "items", cell: (o) => o.items.map((i) => `${i.quantity} × ${i.product}`).join(", ") },
+  { title: "Total", number: true, cell: (o) => money(o.total, currency) },
+];
 
 export function OrdersTable({ app, data, input }: ScreenProps<OrdersPage>) {
   // Pages already seen are kept, so Previous needs no call to the server.
@@ -45,33 +56,7 @@ export function OrdersTable({ app, data, input }: ScreenProps<OrdersPage>) {
           {whole(before + 1)} to {whole(before + page.orders.length)} of {whole(page.matching_orders)}
         </p>
       </div>
-      <table className="orders" aria-busy={busy}>
-        <thead>
-          <tr>
-            <th scope="col">Order</th>
-            <th scope="col">Customer</th>
-            <th scope="col">Items</th>
-            <th scope="col" className="number">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {page.orders.map((o) => (
-            // React writes every value as text, so a name that contains HTML stays a name.
-            <tr key={o.order_id}>
-              <td className="when">
-                #{o.order_id}
-                <div className="soft">{o.order_date}</div>
-              </td>
-              <td>
-                {o.customer}
-                <div className="soft email">{o.customer_email}</div>
-              </td>
-              <td className="items">{o.items.map((i) => `${i.quantity} × ${i.product}`).join(", ")}</td>
-              <td className="number">{money(o.total, page.currency)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable className="orders" busy={busy} columns={columns(page.currency)} rows={page.orders} keyOf={(o) => o.order_id} />
       {problem && <p role="alert" className="problem">{problem}</p>}
       {(at > 0 || page.next_cursor) && (
         <nav aria-label="Pages of orders">

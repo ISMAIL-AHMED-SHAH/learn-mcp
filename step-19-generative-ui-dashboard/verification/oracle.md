@@ -1,8 +1,8 @@
 # The business oracle
 
 The right answers, worked out **without the server**. `npm run oracle` compares them with what the server says.
-Claude suggested the questions and wrote the comparison. The answers are Ali's own, worked out in step 17. Staging of step 18 gets the same sample data and the same
-seven orders, so they must hold here too.
+Claude suggested the questions and wrote the comparison. The answers are Ali's own. Answers 1 to 12 are from step 17: this server gets the same sample data and the same
+seven orders, so they must hold here too. Questions 13 to 16 are new. They ask the dashboard.
 
 **User a** is the admin of company A: the seed data and the seven orders of `samples/oracle-company-a.csv`.
 **User b** is the admin of company B: the seed data only. So the same question has another answer in each company.
@@ -34,19 +34,24 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 | 10 | How many Staplers have we sold, over all orders? | a | number | 141 | Excel, file A: filter Stapler, sum of quantity |
 | 11 | How many orders did company A get in October 2025? (asked by company B) | b | number | 0 | Excel, file B: no date in 2025 |
 | 12 | What was our revenue in 2026? (asked by company B) | b | money | 6,034,950.00 | Excel, file B: sum of 2026 |
+| 13 | What was our average order value in October 2026? | a | money | | |
+| 14 | What was our revenue in October 2025, the month before November 2025? | a | money | | |
+| 15 | Which 3 cities brought the most revenue in October 2026, biggest first? | a | list, in order | | |
+| 16 | What was our revenue in November 2026? (asked by company B) | b | money | | |
 
 What each one is for: a money total (1, 6, 9), a ranking (3, 4), a date edge (5: orders on the first and the last day,
 and one day outside on each side; 6: the first and the last day of November), an empty result (7), an average (8), and
 two companies that must not mix (11, 12). Company A has orders in October 2025 and company B has none, so any other
-answer than B's own number in 11 is a leak.
+answer than B's own number in 11 is a leak. The new ones test the dashboard: a KPI (13), the period it compares with (14), a ranking that is new in this step (15), and
+company B's own dashboard (16).
 
 ## How to work out an answer
 
-**In a spreadsheet.** In Neon's SQL editor, on the branch `step-18-staging`, list the order lines of one company, save them as CSV and open the file in
+**In a spreadsheet.** In Neon's SQL editor, on the branch `step-19`, list the order lines of one company, save them as CSV and open the file in
 Excel. The query only lists rows. It works out nothing, so the sums are yours: the value of a line is quantity times unit price.
 
 ```sql
-select o.id as order_id, o.order_date, c.name as customer, p.name as product, k.name as category, i.quantity, i.unit_price
+select o.id as order_id, o.order_date, c.name as customer, c.city, p.name as product, k.name as category, i.quantity, i.unit_price
 from orders o
 join customers c on c.org_id = o.org_id and c.id = o.customer_id
 join order_items i on i.org_id = o.org_id and i.order_id = o.id
@@ -56,11 +61,11 @@ where o.org_id = '<companyId>'
 order by o.order_date, o.id;
 ```
 
-Without Neon's website, `node scripts/order-lines.mjs <companyId> order-lines-a.csv --staging` saves the same rows as a CSV file.
+Without Neon's website, `node scripts/order-lines.mjs <companyId> order-lines-a.csv --production` saves the same rows as a CSV file.
 
 An order can have more than one line. So for "how many orders", count each `order_id` once.
 
-**Or with your own SQL**, there or with `node scripts/query.mjs <companyId> "select ..." --staging`. Put the company in every query and every join, as
+**Or with your own SQL**, there or with `node scripts/query.mjs <companyId> "select ..." --production`. Put the company in every query and every join, as
 above: the owner's connection sees all companies. Do not copy a query from `src/questions.ts` or `src/sales.ts`, and do not ask the
 server or Claude for an answer.
 

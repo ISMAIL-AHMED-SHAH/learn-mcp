@@ -27,8 +27,14 @@ async function everyRead(actor: Claims): Promise<Record<string, unknown>> {
     ["get_sales_summary", { group_by: "month", limit: 24 }],
     ["get_sales_summary", { group_by: "product", limit: 24 }],
     ["get_sales_summary", { group_by: "customer", limit: 24 }],
+    ["get_sales_summary", { group_by: "city", limit: 24 }],
+    ["get_sales_summary", { group_by: "category", limit: 24 }],
+    // Every block of the dashboard. The company has no import and no report of its own here: test/dashboard.spec.ts has those.
+    ["show_dashboard", { blocks: ["kpis", "trend", "ranking_by_product", "ranking_by_customer"], from_date: "2026-01-01", to_date: "2026-12-31" }],
+    ["show_dashboard", { blocks: ["orders", "ranking_by_city", "ranking_by_category", "draft"], from_date: "2026-07-01", to_date: "2026-09-30" }],
+    ["show_dashboard", { blocks: ["import", "report"] }],
     ...[
-      "revenue_by_category", "revenue_by_city", "average_order_value", "repeat_customers", "slowest_products", "price_changes",
+      "average_order_value", "repeat_customers", "slowest_products", "price_changes",
     ].map((question): [string, Record<string, unknown>] => ["answer_business_question", { question, limit: 20 }]),
   ];
   const results: Record<string, unknown> = {};

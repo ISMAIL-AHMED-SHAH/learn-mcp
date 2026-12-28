@@ -7,7 +7,7 @@ import { build } from "vite";
 const dist = path.resolve("widgets/dist");
 fs.rmSync(dist, { recursive: true, force: true });
 
-for (const name of ["orders-table", "sales-chart", "order-form", "task-status"]) {
+for (const name of ["dashboard", "orders-table", "sales-chart", "order-form", "task-status"]) {
   await build({
     configFile: "vite.widgets.config.ts",
     logLevel: "warn",

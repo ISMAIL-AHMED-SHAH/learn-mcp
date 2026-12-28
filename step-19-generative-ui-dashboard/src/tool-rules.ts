@@ -21,6 +21,7 @@ export const TOOL_RULES: Record<string, Rule> = {
   answer_business_question: { scope: "sales:read", typedByPeople: true },
   list_orders: { scope: "sales:read", typedByPeople: true },
   get_sales_summary: { scope: "sales:read", typedByPeople: true },
+  show_dashboard: { scope: "sales:read", typedByPeople: true },
   open_order_form: { scope: "sales:read", typedByPeople: true },
   list_my_companies: { scope: "sales:read", typedByPeople: true },
   get_company_settings: { scope: "sales:read" },

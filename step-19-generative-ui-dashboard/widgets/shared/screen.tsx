@@ -55,13 +55,3 @@ export function Screen<T>({ name, children }: { name: string; children: (props: 
 export function mount(node: ReactNode) {
   createRoot(document.getElementById("root")!).render(<StrictMode>{node}</StrictMode>);
 }
-
-export function money(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`; // a code this browser does not know
-  }
-}
-
-export const whole = (n: number) => new Intl.NumberFormat().format(n);

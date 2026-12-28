@@ -1,5 +1,6 @@
 // Skills over MCP: know-how served beside the tools it uses.
 //   monthly-sales-review  one procedure for every company: the files in src/skills/
+//   sales-dashboard       which blocks answer which question: the same for every company
 //   company-playbook      built on each request from the signed-in company's row in Neon
 //
 // The SDK's extension answers skills/list, skills/get and resources/read, and checks every entry.
@@ -9,13 +10,16 @@ import { SkillsExtension, skillEntry } from "@modelcontextprotocol/server/ext/sk
 import { hasPlaybook, readPlaybook, type Playbook } from "./playbook";
 import reviewSkill from "./skills/monthly-sales-review/SKILL.md?raw";
 import reviewFormat from "./skills/monthly-sales-review/references/report-format.md?raw";
+import dashboardSkill from "./skills/sales-dashboard/SKILL.md?raw";
 import type { TenantContext } from "./tenant";
 
 type SkillFolder = Record<string, string>; // path inside the skill -> text
 
 const REVIEW = "monthly-sales-review";
+const DASHBOARD = "sales-dashboard";
 const PLAYBOOK = "company-playbook";
 const REVIEW_FILES: SkillFolder = { "SKILL.md": reviewSkill, "references/report-format.md": reviewFormat };
+const DASHBOARD_FILES: SkillFolder = { "SKILL.md": dashboardSkill };
 
 // The frontmatter is fixed on purpose. A client puts a skill's name and description in front of
 // the model BEFORE anyone approves the skill, so company text must never reach them.
@@ -50,6 +54,7 @@ export function registerSkills(server: McpServer, who: TenantContext): void {
   // everyone and names no company: the content depends only on who is signed in.
   async function folder(name: string): Promise<SkillFolder | undefined> {
     if (name === REVIEW) return REVIEW_FILES;
+    if (name === DASHBOARD) return DASHBOARD_FILES;
     if (name !== PLAYBOOK) return undefined;
     const playbook = await readPlaybook(who);
     return hasPlaybook(playbook) ? { "SKILL.md": renderPlaybook(playbook) } : undefined;
@@ -64,11 +69,11 @@ export function registerSkills(server: McpServer, who: TenantContext): void {
     cacheHint: { ttlMs: 0, cacheScope: "private" },
     source: {
       async list() {
-        const entries = await Promise.all([entry(REVIEW), entry(PLAYBOOK)]);
+        const entries = await Promise.all([entry(REVIEW), entry(DASHBOARD), entry(PLAYBOOK)]);
         return { skills: entries.filter((e) => e !== undefined) };
       },
       async get(uri) {
-        const name = [REVIEW, PLAYBOOK].find((n) => uri === manifestUri(n));
+        const name = [REVIEW, DASHBOARD, PLAYBOOK].find((n) => uri === manifestUri(n));
         return name ? entry(name) : undefined;
       },
       async read(uri) {
