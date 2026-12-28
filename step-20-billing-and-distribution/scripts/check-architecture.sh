@@ -18,7 +18,7 @@ stop() { echo "CHECK BROKEN: $*" >&2; exit 2; }
 
 # A missing folder must not look like a clean one.
 for folder in src widgets scripts test; do [ -d "$folder" ] || stop "the folder $folder is missing"; done
-for file in src/db.ts src/tenant.ts src/router.ts src/gate.ts src/auth.ts src/confirm.ts; do [ -f "$file" ] || stop "$file is missing: was it renamed? Then change the rules in ARCHITECTURE.md first"; done
+for file in src/db.ts src/tenant.ts src/router.ts src/gate.ts src/auth.ts src/confirm.ts src/stripe.ts src/stripe-webhook.ts; do [ -f "$file" ] || stop "$file is missing: was it renamed? Then change the rules in ARCHITECTURE.md first"; done
 
 # rule <number and name> <pattern> <where> <files that may do it, as a pattern> [seen]
 # "seen" means: the pattern must be found in an allowed file. If the code changes so that the pattern no longer
@@ -78,8 +78,14 @@ rule "10 only src/gate.ts takes the place of registerTool" \
 
 rule "11 no screen writes raw HTML" \
   "dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment" "widgets" "$NOBODY"
+rule "12a only src/stripe.ts imports Stripe or names its address" \
+  "(from|import|require)[[:space:](]*[\"']stripe[\"'/]|api\.stripe\.com" "src widgets" 'src/stripe\.ts' seen
+rule "12b only src/stripe.ts reads Stripe's secrets" \
+  "STRIPE_(SECRET_KEY|WEBHOOK_SECRET)" "src" 'src/stripe\.ts' seen
+rule "13 only src/stripe-webhook.ts changes a plan" \
+  "(insert into|update|delete from|merge into)[[:space:]]+(public\.)?company_plans" "src" 'src/stripe-webhook\.ts' seen
 
-[ "$rules" -eq 14 ] || stop "expected 14 checks, ran $rules"
+[ "$rules" -eq 17 ] || stop "expected 17 checks, ran $rules"
 if [ "$failed" -ne 0 ]; then
   echo
   echo "The architecture check failed. ARCHITECTURE.md says why each rule exists. Change the code, or change the rule in a commit of its own."

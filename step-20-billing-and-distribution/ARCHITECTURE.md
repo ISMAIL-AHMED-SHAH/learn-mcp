@@ -4,7 +4,7 @@ Coding agents write most of this code, so nobody reads every line. These rules k
 the ones a search can check, and CI runs it on every push: `npm run check:architecture`.
 
 **Status: decided.** Claude proposed the rules from what the code did, and Ali read all ten and accepted them without a change on 2026-12-25.
-Rule 11 was added in step 19: Ali accepted it with `plan.md` on 2026-12-28.
+Rule 11 was added in step 19, and rules 12 and 13 in step 20: Ali accepted each with the step's `plan.md` on 2026-12-28.
 Each of the first ten was then compared with the code again by hand, beside the check: none is broken.
 
 ## The rules
@@ -22,6 +22,8 @@ Each of the first ten was then compared with the code again by hand, beside the 
 | 9 | The server imports nothing from tests, scripts, evals or the screens' source | None of it may reach the live server | `src/screens.ts` may import the built screens |
 | 10 | Only the gate takes the place of `registerTool` | Every tool then passes the scope check, the limit, the cleaning and the log | `src/gate.ts` |
 | 11 | No screen writes raw HTML | React turns a name into text. A product called `<img onerror=…>` must stay a name | Nobody in `widgets/` |
+| 12 | Only one file talks to Stripe and reads its two secrets | A live key, a wrong signature and a wrong address are then refused in one place | `src/stripe.ts` |
+| 13 | Only the webhook changes a plan | A tool, a page or a model must not be able to say "this company has paid" | `src/stripe-webhook.ts` |
 
 Two more rules that a search cannot check, so people and tests do:
 
