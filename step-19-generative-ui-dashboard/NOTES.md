@@ -3,7 +3,7 @@ Live server: https://learn-mcp-step-19.smile-mcp.workers.dev/mcp
 # Step 19 notes: Generative UI Sales Dashboard
 
 Route: On my own
-Hours: not noted
+Hours: about 6 (an estimate: one day, on and off beside office work)
 <!-- Defence video: -->
 
 ## What I built and how to run it
