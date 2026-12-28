@@ -6,6 +6,7 @@
 import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import dashboardHtml from "../widgets/dist/dashboard.html?raw";
+import myPlanHtml from "../widgets/dist/my-plan.html?raw";
 import orderFormHtml from "../widgets/dist/order-form.html?raw";
 import ordersTableHtml from "../widgets/dist/orders-table.html?raw";
 import salesChartHtml from "../widgets/dist/sales-chart.html?raw";
@@ -16,6 +17,7 @@ export const SCREENS = {
   ordersTable: "ui://stockroom/orders-table.html",
   salesChart: "ui://stockroom/sales-chart.html",
   orderForm: "ui://stockroom/order-form.html",
+  myPlan: "ui://stockroom/my-plan.html",
   taskStatus: "ui://stockroom/task-status.html",
 } as const;
 
@@ -24,6 +26,7 @@ const PAGES = [
   { uri: SCREENS.ordersTable, name: "Orders table", description: "A page of orders, with paging", html: ordersTableHtml },
   { uri: SCREENS.salesChart, name: "Sales chart", description: "Sales totals as a bar chart", html: salesChartHtml },
   { uri: SCREENS.orderForm, name: "Order form", description: "A form that records a new order", html: orderFormHtml },
+  { uri: SCREENS.myPlan, name: "My plan", description: "The company's plan and the units used this month", html: myPlanHtml },
   { uri: SCREENS.taskStatus, name: "Task status", description: "How far a report is, then the report", html: taskStatusHtml },
 ];
 

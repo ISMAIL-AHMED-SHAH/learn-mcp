@@ -1,10 +1,10 @@
 // Made-up data for the preview, one entry per state worth looking at.
-import type { Block, Dashboard, OrderForm, OrdersPage, ReportStatus, SalesSummary, SavedOrder } from "../../src/shapes";
+import type { Block, Dashboard, MyPlan, OrderForm, OrdersPage, ReportStatus, SalesSummary, SavedOrder } from "../../src/shapes";
 
 type Result = { content: { type: "text"; text: string }[]; structuredContent?: Record<string, unknown>; isError?: boolean };
-type Sample = { page: "dashboard" | "orders-table" | "sales-chart" | "order-form" | "task-status"; input: Record<string, unknown>; result: Result };
+type Sample = { page: "dashboard" | "orders-table" | "sales-chart" | "order-form" | "task-status" | "my-plan"; input: Record<string, unknown>; result: Result };
 
-const ok = (data: Dashboard | OrdersPage | SalesSummary | OrderForm | SavedOrder | ReportStatus): Result => ({
+const ok = (data: Dashboard | OrdersPage | SalesSummary | OrderForm | SavedOrder | ReportStatus | MyPlan): Result => ({
   content: [{ type: "text", text: "sample" }],
   structuredContent: { ...data },
 });
@@ -99,6 +99,13 @@ const importing = {
   rows_total: 200, rows_done: 145, rows_failed: 3, rows_not_processed: 52, failure_kinds: [], failures: [], rows_left: [],
 };
 
+const myPlan: MyPlan = {
+  plan: "pro", plan_title: "Pro", units_used: 1240, units_limit: 3000, units_left: 1760, resets_on: "2027-01-01", ends_on: null, payment_problem: false,
+  costs: { tool_call: 1, import_rows_per_unit: 10, report_per_year: 25 },
+  plans: [{ title: "Pro", usd_per_month: 29, units: 3000 }, { title: "Team", usd_per_month: 99, units: 15000 }],
+  manage_url: "https://example.com/billing",
+};
+
 export const SAMPLES: Record<string, Sample> = {
   "Dashboard, a quarter": { page: "dashboard", input: { blocks: ["kpis", "trend", "ranking_by_product"], period: "last_quarter" }, result: ok(dashboard(quarter, kpis, trend, byProduct)) },
   "Dashboard, this month": { page: "dashboard", input: { blocks: ["kpis"], period: "this_month" }, result: ok(dashboard(month, {
@@ -120,6 +127,9 @@ export const SAMPLES: Record<string, Sample> = {
   "Order form": { page: "order-form", input: {}, result: ok(form) },
   "Order form, filled in": { page: "order-form", input: {}, result: ok(filled) },
   "Order form, refused": { page: "order-form", input: {}, result: ok(filled) },
+  "Plan, admin": { page: "my-plan", input: {}, result: ok(myPlan) },
+  "Plan, limit reached": { page: "my-plan", input: {}, result: ok({ ...myPlan, plan: "free", plan_title: "Free", units_used: 100, units_limit: 100, units_left: 0 }) },
+  "Plan, member, cancelled": { page: "my-plan", input: {}, result: ok({ ...myPlan, manage_url: null, ends_on: "2027-01-14", payment_problem: true }) },
   "Report, running": { page: "task-status", input: {}, result: ok(running) },
   "Report, asking": { page: "task-status", input: {}, result: ok({ ...running, ...long, state: "confirming", current_step: "waiting for the answer about its size", orders_read: 0 }) },
   "Report, ready": { page: "task-status", input: {}, result: ok(ready) },

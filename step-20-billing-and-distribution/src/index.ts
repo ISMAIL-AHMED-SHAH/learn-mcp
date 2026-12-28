@@ -4,6 +4,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
 import { createAuth } from "./auth";
+import { serveBilling } from "./billing-page";
 import { verifyState } from "./confirm";
 import { registerCompanyTools } from "./company-tools";
 import { registerDashboard } from "./dashboard-tool";
@@ -21,6 +22,7 @@ import type { EmbedEnv } from "./embed";
 import { isAdmin, listCompanies, listMembers, lookupRole } from "./identity";
 import { acceptInvitation, type AuthAdapter } from "./members";
 import { acceptInvitationPage, consentPage, homePage, loginPage, selectCompanyPage } from "./pages";
+import { registerPlanTools } from "./plan-tools";
 import { registerPlaybookTools } from "./playbook-tools";
 import { QUESTION_NAMES, QUESTIONS } from "./questions";
 import { forbidden } from "./results";
@@ -29,6 +31,7 @@ import { registerScreens } from "./screens";
 import { registerSearchTools } from "./search-tools";
 import { registerSalesTools } from "./sales-tools";
 import { registerSkills } from "./skills";
+import { receivePayment } from "./stripe-webhook";
 import { registerTasks } from "./tasks";
 import { asData } from "./text";
 import { ALL_SCOPES } from "./tool-rules";
@@ -148,10 +151,13 @@ function createServer(who: TenantContext): McpServer {
   // Step 15: events that apps can subscribe to, and a plain tool for apps that cannot.
   registerEvents(server, who, env.EVENTS);
   registerEventTools(server, who);
+  // Step 20: the plan, and the way to Stripe's payment page.
+  registerPlanTools(server, who, env);
 
   return server;
 }
 // The runtime finds the Durable Object and Workflow classes among the Worker's exports.
+export { CompanyUsage } from "./company-usage";
 export { UserState } from "./user-state";
 export { SalesReport } from "./report-workflow";
 
@@ -310,6 +316,11 @@ export default {
     }
 
     if (pathname.startsWith("/api/auth/")) return createAuth(e, e.AUTH_DB).handler(request);
+
+    // Stripe has no token. Its signature is checked in src/stripe.ts, before anything else is looked at.
+    if (request.method === "POST" && pathname === "/stripe/webhook") return receivePayment(request, e);
+    const billing = pathname.startsWith("/billing") ? await serveBilling(request, e, pathname) : null;
+    if (billing) return billing;
 
     if (request.method === "GET") {
       if (pathname === "/") return homePage();

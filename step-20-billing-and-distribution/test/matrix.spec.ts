@@ -6,8 +6,8 @@ import { asCompany, openDb, ownerUrl } from "./helpers.db";
 import { A, B, runToolMatrix } from "./matrix";
 
 const TABLES = ["customers", "categories", "products", "orders", "order_items"];
-// Company tables from steps 7, 10, 12, 13, 15 and 16. They have their own tests in test/tenancy/.
-const COMPANY_TABLES = ["tenants", "company_settings", "company_playbooks", "imports", "import_rows", "reports", "events", "audit_log"];
+// Company tables from steps 7, 10, 12, 13, 15, 16 and 20. They have their own tests in test/tenancy/.
+const COMPANY_TABLES = ["tenants", "company_settings", "company_playbooks", "imports", "import_rows", "reports", "events", "audit_log", "company_plans", "billing_refs", "stripe_events"];
 const settings = env as unknown as { DEV_DATABASE_URL: string };
 const connectorUrl = settings.DEV_DATABASE_URL;
 

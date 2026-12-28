@@ -61,6 +61,7 @@ export default defineConfig(({ mode }) => {
       // Adding or removing a class here makes a rollback to an older version impossible.
       exports: {
         UserState: exports.durableObject({ storage: "sqlite" }),
+        CompanyUsage: exports.durableObject({ storage: "sqlite" }),
         // The report Workflow (src/report-workflow.ts). The name keeps environments from sharing its runs.
         SalesReport: exports.workflow({ name: names.reportWorkflow }),
       },
@@ -106,6 +107,11 @@ export default defineConfig(({ mode }) => {
         BETTER_AUTH_SECRET: bindings.secret(),
         // Signs the confirmations (src/confirm.ts). Its own key, so that it can be changed without signing anyone out.
         CONFIRM_SECRET: bindings.secret(),
+        // Stripe, in test mode only: src/stripe.ts refuses a live key. The second one checks who sent a webhook.
+        STRIPE_SECRET_KEY: bindings.secret(),
+        STRIPE_WEBHOOK_SECRET: bindings.secret(),
+        // "off" for a server in ChatGPT's directory, which allows no plans to buy (DISTRIBUTION.md).
+        UPGRADE_LINKS: bindings.text("on"),
         // Sign-in data only. Its migrations are in migrations/ (cf takes the folder as --dir).
         AUTH_DB: bindings.d1({ name: names.signInDatabase, id: ids.signInDatabase }),
         // One Hyperdrive config per tenant database. The tenant router (src/router.ts) picks one.
@@ -116,6 +122,8 @@ export default defineConfig(({ mode }) => {
         SETTINGS_CACHE: bindings.kv({ id: ids.settingsCache }),
         // One object per user of a company: the draft order and the rate limit (src/user-state.ts).
         // The class is in this same Worker, so the binding names this Worker.
+        // The units each company used this month (src/company-usage.ts).
+        COMPANY_USAGE: bindings.durableObject({ worker: names.worker, exportName: "CompanyUsage" }),
         USER_STATE: bindings.durableObject({ worker: names.worker, exportName: "UserState" }),
         // Where bulk_import_orders sends its rows.
         ORDER_IMPORTS: bindings.queue({ name: names.importQueue }),

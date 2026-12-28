@@ -18,10 +18,15 @@ export const failure = (text: string, outcome: Outcome = "error"): ToolFailure =
 
 export const forbidden = (message: string) => failure(`403 Forbidden: ${message}`, "forbidden");
 
+// Not enough units left in the month (src/usage.ts). It is thrown inside a database transaction, so that nothing of
+// the refused work is saved.
+export class OverPlan extends ToolError {}
+
 // A problem the model can fix becomes a tool error with advice. Anything else is already
 // stripped of database details by forTenant, so it is rethrown.
 export function recoverable(error: unknown) {
   if (error instanceof Forbidden) return forbidden(error.message);
+  if (error instanceof OverPlan) return failure(error.message, "limited");
   if (!(error instanceof ToolError)) throw error;
   return failure(error.message);
 }

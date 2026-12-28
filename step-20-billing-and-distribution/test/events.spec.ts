@@ -102,7 +102,7 @@ describe("what is announced", () => {
     expect(event.name).toBe("order.created");
     expect(event.data).toEqual({ order_id: saved.order_id, order_date: "2026-12-05", total: saved.total, currency: "USD", customer_name: saved.customer });
     expect(JSON.stringify(event)).not.toContain("@");
-    expect(sent).toEqual([{ type: "publish", tenant: { orgId: "test-a", userId: "u-alice", requestId: expect.any(String) } }]);
+    expect(sent).toEqual([{ type: "publish", tenant: { orgId: "test-a", userId: "u-alice", requestId: expect.any(String), plan: "team" } }]);
   });
 
   it("a submitted draft too, and only once when the submit is repeated", async () => {

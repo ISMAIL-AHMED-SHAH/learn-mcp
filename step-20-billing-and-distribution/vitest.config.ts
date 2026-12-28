@@ -25,6 +25,9 @@ export default defineConfig({
           OWNER_DATABASE_URL: setting("OWNER_DATABASE_URL"),
           DB_OVER_WEBSOCKET: setting("DB_OVER_WEBSOCKET"),
           EMBEDDINGS: "test",
+          // Made up. test/billing/ talks to a pretend Stripe, and nothing leaves this computer.
+          STRIPE_SECRET_KEY: "sk_test_pretend",
+          STRIPE_WEBHOOK_SECRET: "whsec_pretend",
         },
       },
     }),

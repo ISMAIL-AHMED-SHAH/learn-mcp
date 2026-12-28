@@ -3,24 +3,27 @@
 //   0. the input     does it fit the schema? If not, the app gets an error, and the call is logged
 //   1. the scope     does the app's token allow this tool? If not: HTTP 403, and the app may ask the user
 //   2. the limit     reads and searches per minute (writes are counted by limited(), first thing in the tool)
-//   3. the tool      which checks the role itself, against the database
-//   4. the text      hidden characters taken out, and a note that names are data
-//   5. the audit log
+//   3. the plan      is there a unit left in the company's monthly limit? (src/usage.ts)
+//   4. the tool      which checks the role itself, against the database
+//   5. the text      hidden characters taken out, and a note that names are data
+//   6. the audit log
 //
 // A tool without a line in src/tool-rules.ts is refused when the server starts, so a new one cannot be forgotten.
 import { isInputRequiredResult, ProtocolError, ProtocolErrorCode, requireScopes } from "@modelcontextprotocol/server";
 import type { CallToolResult, McpServer, ServerContext } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { audit } from "./audit";
+import { isSecondHalf } from "./confirm";
 import { overLimit } from "./rate-limit";
 import { ended, outcomeOf, type Outcome } from "./results";
 import type { TenantContext } from "./tenant";
 import { clean, DATA_NOTE } from "./text";
 import { errorType, inSpan } from "./trace";
 import { TOOL_RULES, type Scope } from "./tool-rules";
+import { takeCall } from "./usage";
 import type { CallKind } from "./user-state";
 
-type Config = { inputSchema: z.ZodType; outputSchema?: z.ZodObject; annotations?: { readOnlyHint?: boolean } };
+type Config = { title?: string; inputSchema: z.ZodType; outputSchema?: z.ZodObject; annotations?: { title?: string; readOnlyHint?: boolean } };
 type Handler = (input: unknown, ctx: ServerContext) => Promise<CallToolResult>;
 type Register = (name: string, config: Config & { scopeChallenge?: unknown }, handler: Handler) => unknown;
 
@@ -59,6 +62,9 @@ export function addGate(server: McpServer, who: TenantContext): void {
       name,
       {
         ...config,
+        // Both directories ask for a title on every tool, so it is set here and cannot be forgotten.
+        title: rule.title,
+        annotations: { ...config.annotations, title: rule.title },
         inputSchema: watched(who, name, config.inputSchema),
         ...(rule.typedByPeople && config.outputSchema
           ? { outputSchema: config.outputSchema.extend({ data_note: z.string().optional() }) }
@@ -74,9 +80,14 @@ export function addGate(server: McpServer, who: TenantContext): void {
         const startedAt = Date.now();
         let outcome: Outcome = "error"; // also when the tool throws
         let error: string | undefined;
+        let counted = false;
         try {
           const kind: CallKind | null = config.annotations?.readOnlyHint !== true ? null : rule.search ? "searches" : "reads";
-          const result: CallToolResult = (kind && (await overLimit(who, kind))) || (await handler(input, ctx));
+          // The answer to "are you sure?" belongs to a call that was counted when it asked.
+          const free = rule.free || (await isSecondHalf(name, input, ctx));
+          const refused = (kind && (await overLimit(who, kind))) || (free ? null : await takeCall(who));
+          counted = !free && !refused;
+          const result: CallToolResult = refused || (await handler(input, ctx));
           outcome = outcomeOf(result);
           if (outcome === "error") error = "tool_error"; // the tool explained the problem to the model
           if (isInputRequiredResult(result)) return result;
@@ -94,6 +105,8 @@ export function addGate(server: McpServer, who: TenantContext): void {
           error = errorType(thrown);
           throw thrown;
         } finally {
+          // Refused by a limit inside the tool: nothing was done, so the unit goes back.
+          if (counted && outcome === "limited") await who.usage.giveBack(1);
           add({ outcome, "error.type": error });
           await audit(who, name, outcome, startedAt, error);
         }

@@ -33,7 +33,7 @@ async function show() {
   const bridge = new AppBridge(
     null,
     { name: "preview", version: "1.0.0" },
-    { serverTools: {}, updateModelContext: { text: {} } },
+    { serverTools: {}, openLinks: {}, updateModelContext: { text: {} } },
     { hostContext: { theme: mode } },
   );
   bridge.addEventListener("sizechange", ({ height }) => { if (height) frame.style.height = `${height + 2}px`; });
@@ -45,6 +45,10 @@ async function show() {
     log.textContent += `tools/call ${JSON.stringify(params)}\n`;
     await new Promise((done) => setTimeout(done, 300));
     return answer(sample.value, params);
+  };
+  bridge.onopenlink = async (params) => {
+    log.textContent += `ui/open-link ${JSON.stringify(params)}\n`;
+    return {};
   };
   bridge.onupdatemodelcontext = async (params) => {
     log.textContent += `ui/update-model-context ${JSON.stringify(params)}\n`;

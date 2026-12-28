@@ -22,9 +22,9 @@ const currentDb = (orgId: string, route: Parameters<typeof runnerFor>[2]) =>
 
 describe("the router", () => {
   it("sends a normal company to the shared database and an enterprise company to its own", async () => {
-    expect(await resolveRoute(env, A)).toEqual({ tier: "shared", binding: "HYPERDRIVE" });
-    expect(await resolveRoute(env, E)).toEqual({ tier: "enterprise", binding: "HYPERDRIVE_ENTERPRISE" });
-    expect(await resolveRoute(env, "company-nobody-set-up")).toEqual({ tier: "shared", binding: "HYPERDRIVE" });
+    expect(await resolveRoute(env, A)).toEqual({ tier: "shared", binding: "HYPERDRIVE", plan: "team" });
+    expect(await resolveRoute(env, E)).toEqual({ tier: "enterprise", binding: "HYPERDRIVE_ENTERPRISE", plan: "team" });
+    expect(await resolveRoute(env, "company-nobody-set-up")).toEqual({ tier: "shared", binding: "HYPERDRIVE", plan: "free" });
   });
 
   it("queries really land in different databases", async () => {

@@ -36,6 +36,10 @@ const checks = {
     const metadata = await (await ask(where.slice(url.length))).json();
     must(metadata.resource === `${url}/mcp`, `tokens would be made for ${metadata.resource}`);
   },
+  "a payment message without Stripe's signature: 400": async () => {
+    const { status } = await ask("/stripe/webhook", { method: "POST", body: "{}" });
+    must(status === 400, `status ${status}`);
+  },
   "a made-up token: 401": async () => {
     const { status } = await list({ authorization: "Bearer not.a.token" });
     must(status === 401, `status ${status}`);

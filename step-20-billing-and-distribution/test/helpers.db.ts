@@ -35,3 +35,8 @@ export async function asCompany(query: Query, orgId: string, text: string, param
     throw error;
   }
 }
+
+// What a payment would do. In the server itself only src/stripe-webhook.ts writes this table.
+export const setPlan = (query: Query, org: string, plan: "free" | "pro" | "team", ends_at: string | null = null) =>
+  asCompany(query, org, `insert into public.company_plans (org_id, plan, status, ends_at) values ($1, $2, 'active', $3)
+    on conflict (org_id) do update set plan = $2, status = 'active', ends_at = $3`, [org, plan, ends_at]);

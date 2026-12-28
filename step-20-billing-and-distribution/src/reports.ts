@@ -33,6 +33,16 @@ export async function hasOrdersIn(query: Query, orgId: string, period: Period): 
   return rows.length > 0;
 }
 
+// The insert below returns this one instead of making a second.
+export async function hasUnfinishedReport(query: Query, orgId: string, userId: string, period: Period): Promise<boolean> {
+  const rows = await query(
+    `select 1 from public.reports where org_id = $1 and created_by = $2 and first_day = $3 and last_day = $4
+       and state in ('running', 'confirming', 'waiting')`,
+    [orgId, userId, period.first_day, period.last_day],
+  );
+  return rows.length > 0;
+}
+
 // The unique index allows one unfinished report per person and period. Two calls at the same moment: the
 // second waits for the first, inserts nothing, and is given the first one's ID.
 export async function insertReport(

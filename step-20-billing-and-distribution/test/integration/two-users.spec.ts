@@ -63,7 +63,7 @@ describe("one user", () => {
     const { client } = await connect(alice);
     const { tools } = await client.listTools();
     const screens = new Set(tools.map((t) => (t._meta as { ui?: { resourceUri?: string } } | undefined)?.ui?.resourceUri).filter((uri) => uri !== undefined));
-    expect(screens.size).toBe(5);
+    expect(screens.size).toBe(6);
     for (const uri of screens) {
       const [page] = (await client.readResource({ uri })).contents;
       expect("text" in page && page.text, uri).toContain("<html");

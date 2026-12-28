@@ -8,7 +8,7 @@ import { confirm, confirmationToken } from "./confirm";
 import { ToolError } from "./db";
 import { isAdmin } from "./identity";
 import { limited } from "./rate-limit";
-import { lookAtReport, periodName, reportAnswer, startReport, type ReportJobs } from "./report-jobs";
+import { askBeforeReport, lookAtReport, periodName, reportAnswer, startReport, type ReportJobs } from "./report-jobs";
 import { APPROVAL_EVENT, type ApprovalPayload } from "./report-workflow";
 import { yearOf } from "./reports";
 import { forbidden, recoverable } from "./results";
@@ -25,10 +25,11 @@ export function registerReportTools(server: McpServer, jobs: ReportJobs): void {
     "start_sales_report",
     {
       description:
-        "Start building the full sales report of one year: totals by month, product and customer, saved for the company and published after an admin approves it. Use it for a yearly REPORT when generate_sales_report is not available or did not work in this app. For a quick number or a chart use get_sales_summary. " +
+        "Start building the full sales report of one year: totals by month, product and customer, saved for the company and published after an admin approves it. Use it for a yearly REPORT when generate_sales_report is not available or did not work in this app. For a quick number or a chart use get_sales_summary. It costs 25 units of the company's monthly plan limit, and on a small plan the user is asked to confirm. " +
         "This only STARTS the work and answers at once with a report_id. Call get_report_status for the result, and do not say that the report is ready before that. If the user's report for that year is still unfinished, that one is returned and nothing new is started.",
       inputSchema: z.strictObject({
         year: z.number().int().min(2000).max(2100).describe("The calendar year, for example 2025"),
+        confirmation_token: confirmationToken,
       }),
       outputSchema: z.object({
         report_id: z.string(),
@@ -37,8 +38,12 @@ export function registerReportTools(server: McpServer, jobs: ReportJobs): void {
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    limited(who, async ({ year }) => {
+    limited(who, async (input, ctx) => {
+      const { year } = input;
       try {
+        const happens = await askBeforeReport(jobs, yearOf(year));
+        const stop = happens && (await confirm(who, ctx, { tool: "start_sales_report", input, type: "build", happens }));
+        if (stop) return stop;
         const { row, isNew } = await startReport(jobs, yearOf(year));
         const text = isNew
           ? `Report ${row.id} for ${year} started. It is being built in the background and is not ready yet. Call get_report_status with this report_id in a few seconds.`

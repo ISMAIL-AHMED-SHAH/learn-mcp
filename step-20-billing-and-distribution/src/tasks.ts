@@ -7,6 +7,7 @@
 //
 // The SDK has no server side for Tasks yet, so the three methods are written here. They keep nothing in
 // memory: a task ID is the ID of a row in Neon and of its Workflow run, so any copy of the Worker can answer.
+import { confirm, confirmationToken } from "./confirm";
 import { MissingRequiredClientCapabilityError, ProtocolError, ProtocolErrorCode } from "@modelcontextprotocol/server";
 import type { CallToolResult, McpServer, ServerContext } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -15,7 +16,8 @@ import { ToolError } from "./db";
 import { gateMethod } from "./gate";
 import { isAdmin } from "./identity";
 import { limited } from "./rate-limit";
-import { lookAtReport, periodName, progressText, reportAnswer, startReport, type ReportJobs } from "./report-jobs";
+import { unitsForReport } from "./plans";
+import { askBeforeReport, lookAtReport, periodName, progressText, reportAnswer, startReport, type ReportJobs } from "./report-jobs";
 import { ANSWER_EVENT, type AnswerPayload } from "./report-workflow";
 import { cancelReport, type ReportRow } from "./reports";
 import { recoverable } from "./results";
@@ -69,12 +71,11 @@ const sizeQuestion = (row: ReportRow) => ({
   params: {
     mode: "form" as const,
     message:
-      `This report covers more than a year: ${row.first_day} to ${row.last_day}, ${row.orders_total} orders. ` +
-      "Tick the box to build it. If you do not, the report is cancelled.",
+      `This report covers more than a year: ${row.first_day} to ${row.last_day}, ${row.orders_total} orders. It uses ${unitsForReport(row)} units of your company's monthly plan limit. ` +
+      "Tick the box to build it. If you do not, the report is cancelled and the units come back.",
     requestedSchema: {
       type: "object" as const,
       properties: { build: { type: "boolean" as const, title: "Yes, build this report" } },
-      required: ["build"],
     },
   },
 });
@@ -149,7 +150,10 @@ export function registerTasks(server: McpServer, jobs: ReportJobs): void {
     const reason = row.created_by === who.userId ? "Its owner cancelled it." : "An admin of the company cancelled it.";
     // First the row, then the run: from here on the run can save nothing, even if stopping it fails.
     // A task that is already over is left as it is.
+    // Its owner never said yes to the cost, so the units come back. After that the work has been done.
+    const unanswered = row.state === "confirming";
     if (await who.inCompany((query) => cancelReport(query, who.orgId, row.id, reason))) {
+      if (unanswered) await who.usage.giveBackJob(row.id, "all");
       try {
         await (await workflow.get(row.id)).terminate();
       } catch {
@@ -167,12 +171,13 @@ export function registerTasks(server: McpServer, jobs: ReportJobs): void {
       description:
         "Build the full sales report of a period: totals by month, product and customer, saved for the company and published after an admin approves it. Use it when the user asks for a sales REPORT, for a year or for any other period of up to " +
         `${MAX_YEARS} years. For a quick number or a chart use get_sales_summary. ` +
-        "It runs in the background as a task. The app follows it and delivers the report when it is ready, so do not start it again and do not say that it is ready before that. For a period of more than a year the app asks the user to confirm first. " +
+        "It runs in the background as a task. The app follows it and delivers the report when it is ready, so do not start it again and do not say that it is ready before that. It costs 25 units of the company's monthly plan limit for each year. For a period of more than a year the app asks the user to confirm first. " +
         "In an app without tasks it only returns a report_id: then call get_report_status.",
       inputSchema: z
         .strictObject({
           from_date: day.describe("First day, as YYYY-MM-DD. For the year 2026: 2026-01-01"),
           to_date: day.describe("Last day, included, as YYYY-MM-DD. For the year 2026: 2026-12-31"),
+          confirmation_token: confirmationToken,
         })
         .refine((v) => v.from_date <= v.to_date, "to_date is before from_date")
         .refine((v) => v.to_date < addYears(v.from_date, MAX_YEARS), `A report covers at most ${MAX_YEARS} years`),
@@ -180,7 +185,8 @@ export function registerTasks(server: McpServer, jobs: ReportJobs): void {
       // A screen: Claude does not run a tool with a screen as a task. The screen is on get_report_status.
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    limited(who, async ({ from_date, to_date }, ctx): Promise<CallToolResult> => {
+    limited(who, async (input, ctx): Promise<CallToolResult> => {
+      const { from_date, to_date } = input;
       try {
         const tasks = supportsTasks(ctx);
         // The only way to see why an app got a plain answer instead of a task: what it said on this call.
@@ -191,7 +197,12 @@ export function registerTasks(server: McpServer, jobs: ReportJobs): void {
         if (to_date >= addYears(from_date, 1) && !(tasks && supportsForms(ctx))) {
           throw new ToolError("A report of more than a year needs the user's confirmation, and this app cannot show that question. Nothing was started. Ask for at most one year at a time.");
         }
-        const { row, isNew } = await startReport(jobs, { first_day: from_date, last_day: to_date });
+        const period = { first_day: from_date, last_day: to_date };
+        // One question, not two: a report of more than a year asks in its task (sizeQuestion), with the units in it.
+        const happens = to_date < addYears(from_date, 1) ? await askBeforeReport(jobs, period) : null;
+        const stop = happens && (await confirm(who, ctx, { tool: "generate_sales_report", input, type: "build", happens }));
+        if (stop) return stop as CallToolResult;
+        const { row, isNew } = await startReport(jobs, period);
         // Never a task for an app that did not say, on THIS request, that it understands one.
         // The SDK has no type for this answer yet, but it sends it on unchanged.
         if (tasks) return { resultType: "task", ...taskOf(row) } as unknown as CallToolResult;

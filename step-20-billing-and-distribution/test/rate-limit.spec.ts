@@ -12,6 +12,7 @@ const email = "ayesha.khan@example.com";
 const items = [{ product: "Stapler", quantity: 1 }];
 // Valid input for every tool that writes. A new write tool must be added here.
 const WRITES: Record<string, Record<string, unknown>> = {
+  upgrade_plan: { plan: "pro" },
   create_order: { customer_email: email, items },
   save_order_form: { form_pass: "x", customer_email: email, items },
   update_company_settings: { currency: "EUR" },

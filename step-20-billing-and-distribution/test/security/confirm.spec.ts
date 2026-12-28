@@ -242,15 +242,19 @@ describe("every tool that cannot be undone", () => {
     expect(await orders()).toBe(250);
   });
 
+  // A report is private and can be cancelled until it is approved. It asks only when it takes a big part of the
+  // company's monthly units: test/billing/limits.spec.ts.
+  const COSTLY = ["generate_sales_report", "start_sales_report"];
+
   it("no other tool that writes is left without a question, unless it can be undone", async () => {
     const { result } = (await callModern(alice, "tools/list", {})).body;
     const writers = (result.tools as { name: string; annotations: { readOnlyHint: boolean }; inputSchema: { properties: object } }[]).filter((t) => !t.annotations.readOnlyHint);
     const asking = writers.filter((t) => "confirmation_token" in t.inputSchema.properties).map((t) => t.name);
-    expect(asking.sort()).toEqual([...Object.keys(DANGEROUS), "approve_report"].sort());
-    // Settings and the draft can simply be changed back. A report is private and can be cancelled until it is
-    // approved. The form's Save button is itself the person's yes.
+    expect(asking.sort()).toEqual([...Object.keys(DANGEROUS), "approve_report", ...COSTLY].sort());
+    // Settings and the draft can simply be changed back. upgrade_plan only leads to a page, and paying there is the
+    // person's yes. The form's Save button is itself the person's yes.
     expect(writers.map((t) => t.name).filter((n) => !asking.includes(n)).sort()).toEqual(
-      ["add_to_draft", "generate_sales_report", "save_order_form", "start_sales_report", "update_company_settings"]);
+      ["add_to_draft", "save_order_form", "update_company_settings", "upgrade_plan"]);
   });
 
   it("a member is told no before any question", async () => {

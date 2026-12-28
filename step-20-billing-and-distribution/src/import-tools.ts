@@ -8,12 +8,14 @@ import { ToolError } from "./db";
 import { isAdmin } from "./identity";
 import { sendGroups, toMessages, type ImportMessage } from "./import-messages";
 import { failRows, importStatus, startImport, type ImportStatus } from "./imports";
+import { PLANS, unitsBack, unitsForImport } from "./plans";
 import { limited } from "./rate-limit";
 import { forbidden, recoverable } from "./results";
 import { importStatusShape } from "./shapes";
 import { envelopeOf, type TenantContext } from "./tenant";
 import { asData } from "./text";
 import { inSpan } from "./trace";
+import { takeJob } from "./usage";
 
 function statusText(s: ImportStatus): string {
   const head = {
@@ -50,7 +52,7 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
         "Missing prices are no reason to ask first: call this tool, and its confirmation tells the user how many rows get today's price. " +
         "Each row becomes one order with one product. Customers and products must already exist, and dates are YYYY-MM-DD. " +
         `At most ${MAX_IMPORT_ROWS} rows and ${MAX_CSV_CHARS} characters. Send the user's rows exactly as they are: do not correct, leave out or invent any, because bad rows are reported and never stop the good ones. ` +
-        "The user is asked to confirm, because imported orders cannot be cancelled here. This only STARTS the import and answers at once with an import_id. The orders are saved in the background: call get_import_status for the result, and do not say that it is done before that. Sending the same file again does not import it twice.",
+        "It costs 1 unit of the company's monthly plan limit for every 10 rows. The user is asked to confirm, because imported orders cannot be cancelled here. This only STARTS the import and answers at once with an import_id. The orders are saved in the background: call get_import_status for the result, and do not say that it is done before that. Sending the same file again does not import it twice.",
       inputSchema: z.strictObject({
         csv: z.string().min(1).max(MAX_CSV_CHARS).describe("The CSV text, with its header line"),
         confirmation_token: confirmationToken,
@@ -70,9 +72,10 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
         const { columns, rows } = parseCsv(input.csv);
         const priceAt = columns.indexOf("unit_price");
         const noPrice = rows.filter(({ cells }) => priceAt < 0 || !cells[priceAt]).length;
+        const units = unitsForImport(rows.length);
         const stop = await confirm(who, ctx, {
           tool: "bulk_import_orders", input, type: "import",
-          happens: `Import ${rows.length} row(s) from the CSV as new orders. Each good row becomes one order, and imported orders cannot be cancelled here.` +
+          happens: `Import ${rows.length} row(s) from the CSV as new orders. Each good row becomes one order, and imported orders cannot be cancelled here. It uses ${units} of your company's ${PLANS[who.plan].units} units a month.` +
             (noPrice > 0 ? ` ${noPrice} row(s) have no price, so they get today's catalog price.` : ""),
         });
         if (stop) return stop;
@@ -80,9 +83,17 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
         // The parsed rows, not the text, so another line ending does not make it a new file.
         const fileHash = await sha256(JSON.stringify([columns, rows]));
         // First the database, then the queue. The other way round, a message could arrive before its import exists.
-        const { existing } = await who.inCompany((query) =>
-          startImport(query, who.orgId, { importId, userId: who.userId, fileHash, rows: rows.map((r) => r.row) }),
-        );
+        let taken = false;
+        const { existing } = await who.inCompany(async (query) => {
+          const started = await startImport(query, who.orgId, { importId, userId: who.userId, fileHash, rows: rows.map((r) => r.row) });
+          // Only a new import costs units. Without enough of them this throws, and the import is not saved either.
+          if (!started.existing) await takeJob(who, importId, units);
+          taken = !started.existing;
+          return started;
+        }).catch(async (error) => {
+          if (taken) await who.usage.giveBackJob(importId, "not saved"); // the last moment of the transaction failed
+          throw error;
+        });
         if (existing) {
           if (existing.created_by !== who.userId) {
             throw new ToolError("Another admin of your company already imported exactly this file. Nothing new was started, so no order is added twice.");
@@ -95,6 +106,7 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
         const unsent = await send(toMessages(envelopeOf(who), importId, columns, rows));
         if (unsent.length > 0) {
           // Without this the import would wait for messages that do not exist.
+          await who.usage.giveBackJob(importId, "not queued", unitsBack(unsent.length));
           const reason = "The server could not put this row on the queue. Import this row again.";
           await who.inCompany((query) => failRows(query, who.orgId, importId, unsent, "not_queued", reason));
         }

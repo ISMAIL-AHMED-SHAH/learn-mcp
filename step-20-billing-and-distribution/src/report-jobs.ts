@@ -2,13 +2,15 @@
 // it, and put it into words. Both are faces of the same thing: one row in Neon and one Workflow run, with one ID.
 import { ToolError } from "./db";
 import { isAdmin } from "./identity";
+import { unitsForReport } from "./plans";
 import { APPROVAL_DAYS, type ReportParams } from "./report-workflow";
-import { endReport, findReport, hasOrdersIn, insertReport, yearOf, type Line, type Period, type ReportRow } from "./reports";
+import { endReport, findReport, hasOrdersIn, hasUnfinishedReport, insertReport, yearOf, type Line, type Period, type ReportRow } from "./reports";
 import { readSettings } from "./settings";
 import type { ReportStatus } from "./shapes";
 import { envelopeOf, type TenantContext } from "./tenant";
 import { asData } from "./text";
 import { inSpan } from "./trace";
+import { costQuestion, takeJob } from "./usage";
 
 export type ReportJobs = { who: TenantContext; workflow: Workflow<ReportParams>; settingsCache: KVNamespace };
 
@@ -39,7 +41,16 @@ export async function lookAtReport({ who, workflow }: ReportJobs, reportId?: str
   // It may have ended properly between the two reads, so read once more before saying that it died.
   const again = await who.inCompany((query) => findReport(query, who.orgId, viewer, row.id));
   if (!again || !isUnfinished(again)) return again;
+  await who.usage.giveBackJob(row.id, "all"); // our failure, so the units come back: once, however often this is asked
   return { ...again, state: "failed", ended_reason: STOPPED };
+}
+
+// What to ask the person before a report that uses a big part of the month's units. null: nothing to ask, because it
+// is small for this plan, or because this person's report is still unfinished and starting it again costs nothing.
+export async function askBeforeReport({ who }: ReportJobs, period: Period): Promise<string | null> {
+  const cost = await costQuestion(who, unitsForReport(period));
+  if (!cost || (await who.inCompany((query) => hasUnfinishedReport(query, who.orgId, who.userId, period)))) return null;
+  return `Build the ${periodName(period)} sales report. ${cost}`;
 }
 
 // First the row, then the run. The row says who owns the run, so a run without one does nothing. When this
@@ -47,17 +58,26 @@ export async function lookAtReport({ who, workflow }: ReportJobs, reportId?: str
 export async function startReport({ who, workflow }: ReportJobs, period: Period): Promise<{ row: ReportRow; isNew: boolean }> {
   const reportId = crypto.randomUUID();
   const run = { orgId: who.orgId, userId: who.userId, reportId };
+  let taken = false;
   const insert = () =>
     who.inCompany(async (query) => {
       if (!(await hasOrdersIn(query, who.orgId, period))) {
         throw new ToolError(`Your company has no orders in ${periodName(period)}. Use get_sales_summary with group_by "month" to see which months have orders.`);
       }
-      return insertReport(query, who.orgId, { id: reportId, userId: who.userId, period });
+      const inserted = await insertReport(query, who.orgId, { id: reportId, userId: who.userId, period });
+      // Only a new report costs units. Without enough of them this throws, and the row is not saved either.
+      if (inserted.isNew) await takeJob(who, reportId, unitsForReport(period));
+      taken = inserted.isNew;
+      return inserted;
+    }).catch(async (error) => {
+      if (taken) await who.usage.giveBackJob(reportId, "all"); // the last moment of the transaction failed
+      throw error;
     });
   let started = await insert();
   if (!started.isNew && (await hasStopped(workflow, started.row))) {
     const dead = { ...run, reportId: started.row.id };
     await who.inCompany((query) => endReport(query, dead, "failed", STOPPED));
+    await who.usage.giveBackJob(dead.reportId, "all");
     started = await insert();
   }
   if (!started.isNew) return started;
@@ -66,6 +86,7 @@ export async function startReport({ who, workflow }: ReportJobs, period: Period)
   } catch {
     console.error(JSON.stringify({ org: who.orgId, event: "report_not_started", requestId: who.requestId }));
     await who.inCompany((query) => endReport(query, run, "failed", "The background job could not be started."));
+    await who.usage.giveBackJob(reportId, "all");
     throw new ToolError("The report could not be started. Nothing is running. Try again in a minute.");
   }
   return started;

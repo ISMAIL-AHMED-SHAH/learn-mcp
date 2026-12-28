@@ -29,7 +29,7 @@ export const confirmationToken = z
 
 // What is sealed. "seen" is a hash of the tool's input and of what the person was shown, so another input,
 // or data that changed meanwhile, does not match.
-type Sealed = { tool: string; seen: string; once: string; way: "form" | "token" | "screen" };
+type Sealed = { tool: string; seen: string; once: string; way: "form" | "token" | "screen" | "page" };
 
 // The codec binds only what this function returns: company, user and app, all from the verified token. The
 // tool and its input are not known here, so they are inside the sealed text and compared below.
@@ -146,6 +146,32 @@ export async function confirm(who: TenantContext, ctx: ServerContext, q: Questio
     return no("This confirmation was already used. Check whether the first call worked before you ask the user again.");
   }
   return null;
+}
+
+// Does this call carry the answer to a question that this same tool asked? Then it is the second half of one action,
+// and src/gate.ts does not count it again. It proves nothing else: confirm() still checks the answer itself.
+export async function isSecondHalf(tool: string, input: unknown, ctx: ServerContext): Promise<boolean> {
+  if (supportsForms(ctx)) return Boolean(ctx.mcpReq.inputResponses) && ctx.mcpReq.requestState<Sealed>()?.tool === tool;
+  const token = (input as { confirmation_token?: unknown } | null)?.confirmation_token;
+  if (typeof token !== "string") return false;
+  const sealed = await codec(CONFIRM_SECONDS).verify(token, ctx).catch(() => null);
+  return sealed?.tool === tool && sealed.way === "token";
+}
+
+// ---- A page to open ----------------------------------------------------------------------------
+// The question is a link (URL mode). What happens on that page never passes through the app or the model.
+const PAGE = "page";
+export async function askToOpen(ctx: ServerContext, tool: string, message: string, url: string): Promise<InputRequiredResult> {
+  const requestState = await codec(CONFIRM_SECONDS).mint({ tool, seen: "", once: crypto.randomUUID(), way: "page" }, ctx);
+  return ended(inputRequired({ requestState, inputRequests: { [PAGE]: inputRequired.elicitUrl({ message, url }) } }), "asked");
+}
+// null: this call carries no answer. "Opened" says only that the person agreed to open the page.
+export function pageAnswer(ctx: ServerContext, tool: string): "opened" | "declined" | null {
+  const { inputResponses } = ctx.mcpReq;
+  if (!inputResponses || !Object.hasOwn(inputResponses, PAGE)) return null;
+  const sealed = ctx.mcpReq.requestState<Sealed>();
+  if (!sealed || sealed.tool !== tool || sealed.way !== "page") return null;
+  return (inputResponses[PAGE] as { action?: unknown }).action === "accept" ? "opened" : "declined";
 }
 
 // ---- The order form ----------------------------------------------------------------------------

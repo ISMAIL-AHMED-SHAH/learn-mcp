@@ -10,3 +10,6 @@ export function supportsForms(ctx: ServerContext): boolean {
   // An empty object means forms. An app that only opens links says { url: {} }.
   return elicitation !== undefined && (elicitation.form !== undefined || elicitation.url === undefined);
 }
+
+// Can it show a link and ask the person to open it?
+export const supportsLinks = (ctx: ServerContext) => capabilitiesOf(ctx)?.elicitation?.url !== undefined;

@@ -11,7 +11,7 @@ import { closeCompanyData } from "../../src/company-life";
 import { removeCompany, seedCompany } from "../../src/seed";
 import { DEDICATED_DATABASE } from "../../src/tenant-databases";
 import { callTool, setupAuthDb, type Claims } from "../helpers";
-import { asCompany, openDb, ownerUrl } from "../helpers.db";
+import { asCompany, openDb, ownerUrl, setPlan } from "../helpers.db";
 
 export const A = "test-a";
 export const B = "test-b";
@@ -100,6 +100,7 @@ export async function freshData(world: World): Promise<void> {
   await tagged(world.shared, A);
   await tagged(world.shared, B);
   await tagged(world.dedicated, E);
+  for (const org of [A, B, E]) await setPlan(world.shared.query, org, "team"); // the plans are always in the shared database
 }
 
 // The cities a company sees through a tool. Every one must carry that company's own tag.

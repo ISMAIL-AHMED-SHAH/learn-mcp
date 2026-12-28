@@ -28,6 +28,7 @@ const LINKS: Record<string, string> = {
   list_orders: "ui://stockroom/orders-table.html",
   get_sales_summary: "ui://stockroom/sales-chart.html",
   open_order_form: "ui://stockroom/order-form.html",
+  get_my_plan: "ui://stockroom/my-plan.html",
   get_report_status: "ui://stockroom/task-status.html",
 };
 const read = async (who: typeof alice, uri: string) => (await call(who, "resources/read", { uri })).body.result.contents[0];

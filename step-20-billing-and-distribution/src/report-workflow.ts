@@ -12,14 +12,14 @@
 //   compute totals       only arithmetic
 //   save the report      writes to this run's own row, and only while it is still "running"
 //   publish              the same, and only while it is still "waiting"
-//   end: ...             the same, and only while the run has not ended
+//   end: ...             the same, and only while the run has not ended. Units go back once for each report
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { z } from "zod";
 import type { Query } from "./db";
 import { isAdmin } from "./identity";
 import { addUp, continueRun, endReport, openRun, publishReport, readPage, saveReport, type BadEnd, type Page, type RunKey } from "./reports";
-import { companyOfEnvelope, parseEnvelope, recheckEnvelope, type TenantEnvelope } from "./tenant";
+import { companyOfEnvelope, companyUsageOf, parseEnvelope, recheckEnvelope, workOfEnvelope, type TenantEnvelope } from "./tenant";
 import { inBackgroundSpan } from "./trace";
 
 // The company and user are in the tenant envelope, filled in by the server from the verified token.
@@ -68,12 +68,17 @@ export class SalesReport extends WorkflowEntrypoint<Env, ReportParams> {
     const forStarter = async <T>(work: (query: Query) => Promise<T>): Promise<T | Refusal> => {
       const starter = await recheckEnvelope(this.env.AUTH_DB, envelope);
       if (!starter.ok) return { refused: STARTER_GONE };
-      return (await companyOfEnvelope(this.env, envelope))(work);
+      // The plan is read now too: a subscription can end while the report is built or waits for its approval.
+      const { inCompany, planLost } = await workOfEnvelope(this.env, envelope);
+      if (planLost) return { refused: planLost };
+      return inCompany(work);
     };
     // Writing down how a run ended needs no right: it only stops the run.
     const end = async (state: BadEnd, reason: string): Promise<ReportOutcome> => {
       await inStep(`end: ${state}`, async () => {
         await (await companyOfEnvelope(this.env, envelope))((query) => endReport(query, run, state, reason));
+        // Our failure, or a question that was not answered with yes: the units come back, once.
+        if (state === "failed" || state === "cancelled") await companyUsageOf(this.env, run).giveBackJob(run.reportId, "all");
         log(state);
       });
       return { state };

@@ -6,7 +6,7 @@
 import type { Query } from "./db";
 
 const ORG_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const CHILD_FIRST = ["audit_log", "events", "reports", "policy_passages", "policy_documents", "order_items", "orders", "import_rows", "imports", "products", "categories", "customers", "company_settings", "company_playbooks"] as const;
+const CHILD_FIRST = ["stripe_events", "billing_refs", "company_plans", "audit_log", "events", "reports", "policy_passages", "policy_documents", "order_items", "orders", "import_rows", "imports", "products", "categories", "customers", "company_settings", "company_playbooks"] as const;
 
 export async function closeCompanyData(query: Query, orgId: string): Promise<Record<string, number>> {
   if (!ORG_ID.test(orgId)) throw new Error("A company id is 1 to 64 letters, digits, - or _");

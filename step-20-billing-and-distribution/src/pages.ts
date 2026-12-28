@@ -12,7 +12,8 @@ const STYLE =
 
 // Shared by all pages. The signed OAuth query (with its signature) rides along in the URL.
 const PRELUDE = [
-  "var q = location.search.slice(1);",
+  "var next = new URLSearchParams(location.search).get('next') === 'billing' ? '/billing' : '/';",
+  "var q = next === '/' ? location.search.slice(1) : '';",
   "function $(id) { return document.getElementById(id); }",
   "function say(m) { $('msg').textContent = m; }",
   "async function post(path, body) {",
@@ -24,7 +25,7 @@ const PRELUDE = [
   "function go(d) { if (d && typeof d.url === 'string') { location.href = d.url; return true; } return false; }",
 ].join("\n");
 
-function render(title: string, body: string, script: string): Response {
+export function render(title: string, body: string, script: string): Response {
   const nonce = btoa(crypto.randomUUID());
   const html =
     '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
@@ -75,7 +76,7 @@ export function loginPage(): Response {
     "  if (signup) body.name = $('name').value || $('email').value;",
     "  var r = await post(signup ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email', body);",
     "  if (!r.ok) { say(r.data.message || 'Could not sign in.'); return; }",
-    "  if (!go(r.data)) location.href = '/';",
+    "  if (!go(r.data)) location.href = next;",
     "};",
   ].join("\n");
   return render("Sign in", body, script);

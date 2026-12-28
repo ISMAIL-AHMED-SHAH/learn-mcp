@@ -13,10 +13,11 @@ import { announce } from "./event-delivery";
 import { isAdmin } from "./identity";
 import { importBody } from "./import-messages";
 import { failRows, refuseImport, saveRows } from "./imports";
-import { companyOfEnvelope, parseEnvelope, recheckEnvelope } from "./tenant";
+import { unitsBack } from "./plans";
+import { companyOfEnvelope, companyUsageOf, parseEnvelope, recheckEnvelope, workOfEnvelope } from "./tenant";
 import { errorType, inBackgroundSpan } from "./trace";
 
-type ConsumerEnv = DbEnv & { AUTH_DB: D1Database; EVENTS: Queue };
+type ConsumerEnv = DbEnv & { AUTH_DB: D1Database; EVENTS: Queue; COMPANY_USAGE: DurableObjectNamespace };
 
 const MAX_WAIT_SECONDS = 3600;
 export const retryDelay = (attempts: number) => Math.min(MAX_WAIT_SECONDS, 10 * 2 ** (attempts - 1));
@@ -31,7 +32,7 @@ type Incoming = NonNullable<ReturnType<typeof read>>;
 async function importRows(message: Incoming, env: ConsumerEnv): Promise<Record<string, unknown>> {
   const { envelope } = message;
   const from = { importId: message.import_id, userId: envelope.userId };
-  const inCompany = await companyOfEnvelope(env, envelope);
+  const { inCompany, planLost } = await workOfEnvelope(env, envelope);
   // The rights are read NOW, for every message. The person may have been removed or demoted since the
   // import started, or since the last message.
   const member = await recheckEnvelope(env.AUTH_DB, envelope);
@@ -40,6 +41,11 @@ async function importRows(message: Incoming, env: ConsumerEnv): Promise<Record<s
       ? "The person who started this import is no longer an admin of the company."
       : "The person who started this import is no longer a member of the company.";
     await inCompany((query) => refuseImport(query, envelope.orgId, from, reason));
+    return { outcome: "refused" };
+  }
+  // So is the plan. A company that cancelled does not get the rest of a big import.
+  if (planLost) {
+    await inCompany((query) => refuseImport(query, envelope.orgId, from, planLost));
     return { outcome: "refused" };
   }
   const checked = message.rows.map((row) => checkRow(message.columns, row));
@@ -58,6 +64,8 @@ async function giveUp(message: Incoming, env: ConsumerEnv): Promise<Record<strin
   const failed = await inCompany((query) =>
     failRows(query, orgId, message.import_id, message.rows.map((r) => r.row), "gave_up", reason),
   );
+  // The server failed here, not the user. A repeated message gives nothing back a second time.
+  if (failed > 0) await companyUsageOf(env, { orgId }).giveBackJob(message.import_id, `rows from ${message.rows[0].row}`, unitsBack(message.rows.length));
   return { outcome: "gave_up", failed };
 }
 

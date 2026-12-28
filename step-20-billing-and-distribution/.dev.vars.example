@@ -24,3 +24,8 @@ DB_OVER_WEBSOCKET=true
 # ANTHROPIC_API_KEY=your-key
 
 # scripts/login.mjs writes one more git-ignored file, .dev.vars.tokens: the test users' tokens, for about an hour.
+
+# From step 20. Stripe, TEST mode only: the server refuses a live key. Leave them like this for a local run without payment.
+STRIPE_SECRET_KEY=not-set
+STRIPE_WEBHOOK_SECRET=not-set
+# The real test key goes into one more git-ignored file, .dev.vars.stripe (SETUP.md, section 2).

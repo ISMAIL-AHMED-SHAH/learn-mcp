@@ -1,6 +1,7 @@
 // The results that both sides read: the server validates against these schemas, and the
 // widgets import only the TypeScript types, so the two can never disagree.
 import { z } from "zod";
+import { PLAN_NAMES } from "./plans";
 
 export const orderShape = z.object({
   order_id: z.number(),
@@ -148,6 +149,21 @@ export const dashboardShape = z.object({
   blocks: z.array(blockShape),
 });
 
+export const myPlanShape = z.object({
+  plan: z.enum(PLAN_NAMES),
+  plan_title: z.string(),
+  units_used: z.number(),
+  units_limit: z.number(),
+  units_left: z.number(),
+  resets_on: z.string().describe("The day counting starts again, UTC"),
+  ends_on: z.string().nullable().describe("Set when the plan was cancelled: its last day"),
+  payment_problem: z.boolean().describe("true when the last payment failed and Stripe is trying again"),
+  costs: z.object({ tool_call: z.number(), import_rows_per_unit: z.number(), report_per_year: z.number() }),
+  plans: z.array(z.object({ title: z.string(), usd_per_month: z.number(), units: z.number() })).describe("The plans that can be bought"),
+  manage_url: z.string().nullable().describe("Where an owner or admin can change the plan. null for everyone else"),
+});
+
+export type MyPlan = z.infer<typeof myPlanShape>;
 export type OrderRow = z.infer<typeof orderShape>;
 export type OrdersPage = z.infer<typeof ordersPageShape>;
 export type SalesSummary = z.infer<typeof salesSummaryShape>;
