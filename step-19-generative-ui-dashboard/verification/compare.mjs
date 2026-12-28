@@ -27,7 +27,8 @@ async function main() {
   const rows = [];
   for (const c of cases) {
     const result = await users[c.user].callTool({ name: c.tool, arguments: c.arguments });
-    const actual = result.isError ? undefined : valueAt(result.structuredContent, c.value);
+    const found = result.isError ? undefined : valueAt(result.structuredContent, c.value);
+    const actual = c.first && Array.isArray(found) ? found.slice(0, c.first) : found; // the question asks for the first few only
     const matched = same(c.match, answers.get(c.id), actual);
     rows.push({ ...c, answer: answers.get(c.id), actual, matched });
     console.log(`${matched ? "match   " : "MISMATCH"}  ${String(c.id).padStart(2)}  ${c.question}`);

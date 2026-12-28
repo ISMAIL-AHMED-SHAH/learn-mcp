@@ -36,8 +36,11 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 | 12 | What was our revenue in 2026? (asked by company B) | b | money | 6,034,950.00 | Excel, file B: sum of 2026 |
 | 13 | What was our average order value in October 2026? | a | money | 25839.5 | Excel, file A: sum divided by orders |
 | 14 | What was our revenue in October 2025, the month before November 2025? | a | money | 23650.33 | Excel, file A: sum of the filter data by month |
-| 15 | Which 3 cities brought the most revenue in October 2026, biggest first? | a | list, in order | Islamabad — PKR 163,495, Hyderabad — PKR 116,420, Rawalpindi — PKR 39,600 (tied with Faisalabad at 39,600) | PivoteTable in city rows by sum of revenue |
+| 15 | Which 2 cities brought the most revenue in October 2026, biggest first? | a | list, in order | Islamabad, Hyderabad | Excel, file A: PivotTable, city, sum of revenue (163,495 and 116,420) |
 | 16 | What was our revenue in November 2026? (asked by company B) | b | money | 543190 | sum of November 2026 |
+
+**Question 15 was changed after the first run** (2026-12-28, 15 of 16). It asked for 3 cities, but the dashboard sends 5, so it could never match. Ali's own table also showed that Rawalpindi and
+Faisalabad are equal in third place (39,600 each), so "the top 3" has no single right answer. Now it asks for the first 2. Ali's figures are the same as before.
 
 What each one is for: a money total (1, 6, 9), a ranking (3, 4), a date edge (5: orders on the first and the last day,
 and one day outside on each side; 6: the first and the last day of November), an empty result (7), an average (8), and
