@@ -23,7 +23,7 @@ import { TOOL_RULES, type Scope } from "./tool-rules";
 import { takeCall } from "./usage";
 import type { CallKind } from "./user-state";
 
-type Config = { title?: string; inputSchema: z.ZodType; outputSchema?: z.ZodObject; annotations?: { title?: string; readOnlyHint?: boolean } };
+type Config = { title?: string; inputSchema: z.ZodType; outputSchema?: z.ZodObject; annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean } };
 type Handler = (input: unknown, ctx: ServerContext) => Promise<CallToolResult>;
 type Register = (name: string, config: Config & { scopeChallenge?: unknown }, handler: Handler) => unknown;
 
@@ -64,7 +64,8 @@ export function addGate(server: McpServer, who: TenantContext): void {
         ...config,
         // Both directories ask for a title on every tool, so it is set here and cannot be forgotten.
         title: rule.title,
-        annotations: { ...config.annotations, title: rule.title },
+        // ChatGPT's also asks for every mark to be written out: a tool that only reads destroys nothing.
+        annotations: { ...(config.annotations?.readOnlyHint ? { destructiveHint: false } : {}), ...config.annotations, title: rule.title },
         inputSchema: watched(who, name, config.inputSchema),
         ...(rule.typedByPeople && config.outputSchema
           ? { outputSchema: config.outputSchema.extend({ data_note: z.string().optional() }) }

@@ -35,7 +35,9 @@ export function registerPlanTools(server: McpServer, who: TenantContext, env: St
     "get_my_plan",
     {
       description:
-        "Show the company's plan, how many units it used this month, how many are left and when counting starts again. Use it when the user asks about their plan, usage or limit, and after an upgrade to see whether it has arrived. It also shows a small screen in apps that support screens. It costs no units and works when the limit is reached.",
+        "Show the company's plan, how many units it used this month, how many are left and when counting starts again. Use it when the user asks about their plan, usage or limit" +
+        (upgradeLinks() ? ", and after an upgrade to see whether it has arrived" : "") +
+        ". It also shows a small screen in apps that support screens. It costs no units and works when the limit is reached.",
       inputSchema: z.object({}),
       outputSchema: myPlanShape,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },

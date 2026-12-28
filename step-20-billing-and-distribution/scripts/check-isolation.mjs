@@ -46,6 +46,13 @@ const checks = {
   "a company in the input changes nothing": async () => {
     must((await orders("b", { ...ONLY_A, org_id: "company-a", company: "A" })) === 0, "the extra input was used");
   },
+  "a call of A costs A one unit, and B none": async () => {
+    const units = async (user) => (await call(user, "get_my_plan")).units_used;
+    const [a, b] = [await units("a"), await units("b")];
+    await orders("a", {});
+    must((await units("a")) === a + 1, "A's count did not go up by one. Did somebody else use company A just now?");
+    must((await units("b")) === b, "B's count moved");
+  },
   "a token for reading cannot write": async () => {
     let refused = false;
     try {

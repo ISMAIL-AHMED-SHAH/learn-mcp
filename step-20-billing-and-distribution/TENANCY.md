@@ -317,3 +317,12 @@ No new data and no new way to a company. New is how the separation is tested and
   the company's for an admin.
 * **The buttons on the screen** call the same tool through the app, with the user's own token. The screen holds no data of its own: it is the same file for every company.
 * **Proved by** `test/dashboard.spec.ts` and the matrix in `test/tenancy/`, which now has every block: company A's data is changed, and company B's dashboard must stay the same.
+
+## Step 20: plans and payment
+* **The limit belongs to the company.** `CompanyUsage` is named `org:<companyId>`. Its people share one count, and another company's number never moves.
+* **Three tables** (`company_plans`, `billing_refs`, `stripe_events`) have the same forced row-level security as all others. They live in the shared database for every company, also for one with its own database.
+* **The one lookup without a company.** A message from Stripe has no signed-in user. The function `company_of_stripe_id` answers with the company of one exact Stripe ID. It runs with the caller's rights,
+  and nobody can list the IDs. After that the company is set as always.
+* **The message is not believed.** If it names company B but its ID was written down for company A, only A changes.
+* **Work that waits checks the plan again**, like the membership: each part of an import, each step of a report, and the publishing.
+* **Proved by** `test/billing/` and `test/matrix.spec.ts`, which has the three new tables.

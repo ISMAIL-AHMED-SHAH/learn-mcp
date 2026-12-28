@@ -131,6 +131,16 @@ describe("one call, one unit", () => {
   });
 });
 
+it("a part of a job gives its units back once, and a job never more than it took", async () => {
+  await usage(A).take(20, 100, { job: "job" });
+  expect(await usage(A).giveBackJob("job", "part 1", 5)).toBe(5);
+  expect(await usage(A).giveBackJob("job", "part 1", 5)).toBe(0);
+  expect(await usage(A).giveBackJob("job", "part 2", 50)).toBe(15);
+  expect(await usage(A).giveBackJob("job", "all")).toBe(0);
+  expect(await usage(A).giveBackJob("another job", "all")).toBe(0);
+  expect(await used(A)).toBe(0);
+});
+
 describe("what a big job costs", () => {
   it.each([[1, 1], [10, 1], [11, 2], [500, 50], [1000, 100]])("%i rows are %i units", (rows, units) => expect(unitsForImport(rows)).toBe(units));
   it.each([

@@ -2,6 +2,20 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
+## 1.20.0 (2026-12-28)
+
+**New:**
+- Every company has a plan with a monthly limit in units: Free 100, Pro 3,000, Team 15,000. A tool call costs 1 unit, an import 1 for every 10 rows, a sales report 25 for each year.
+- `get_my_plan`: the plan, the units used and when counting starts again, with a small screen. It is free.
+- `upgrade_plan`: opens Stripe's payment page, for owners and admins. Test mode only.
+- The page `/billing`, for apps that cannot open a link.
+
+**Changed:**
+- At the limit, every tool except these two answers "Monthly limit reached" and does nothing.
+- `start_sales_report` and `generate_sales_report` ask first when the report takes 20% or more of the monthly limit.
+- Every tool has a title.
+- This server has its own sign-in and data. An account of step 19 does not exist here.
+
 ## 1.19.0 (2026-12-28)
 
 **New:**

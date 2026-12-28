@@ -11,6 +11,71 @@ import path from "node:path";
 
 const BACKUP = ".plant-bug-backup";
 const BUGS = [
+  // ---- Step 20: plans, units and payment ----
+  {
+    id: "pay-member-upgrades",
+    what: "a normal member can start a payment for the company",
+    file: "src/plan-tools.ts",
+    find: "if (!isAdmin(who.role)) return forbidden(",
+    replace: "if (Boolean(0)) return forbidden(",
+    tests: ["test/billing/payment.spec.ts"],
+  },
+  {
+    id: "pay-page-trusts-company",
+    what: "the page /billing believes the company that the browser sends",
+    file: "src/billing-page.ts",
+    find: "if (role === null || !isAdmin(role)) return",
+    replace: "if (Boolean(0)) return",
+    tests: ["test/billing/payment.spec.ts"],
+  },
+  {
+    id: "pay-event-twice",
+    what: "the same message from Stripe works twice",
+    file: "src/stripe-webhook.ts",
+    find: ".length === 0) return \"repeated\";",
+    replace: ".length < 0) return \"repeated\";",
+    tests: ["test/billing/payment.spec.ts"],
+  },
+  {
+    id: "pay-live-event",
+    what: "a message from live mode is accepted",
+    file: "src/stripe.ts",
+    find: "if (event.livemode) return null;",
+    replace: "",
+    tests: ["test/billing/payment.spec.ts"],
+  },
+  {
+    id: "pay-event-saved-too-early",
+    what: "an event counts as handled although Stripe could not be asked",
+    file: "src/stripe-webhook.ts",
+    find: "const paid = await paidNow(env, customer);",
+    replace: "const paid = await paidNow(env, customer).catch(() => ({ plan: \"free\", status: \"none\", ends_at: null }));",
+    tests: ["test/billing/payment.spec.ts"],
+  },
+  {
+    id: "units-call-not-counted",
+    what: "a made-up confirmation token makes a call free",
+    file: "src/confirm.ts",
+    find: "return sealed?.tool === tool && sealed.way === \"token\";",
+    replace: "return Boolean(1) || sealed?.tool === tool;",
+    tests: ["test/billing/limits.spec.ts"],
+  },
+  {
+    id: "units-plan-not-checked-later",
+    what: "an import goes on after the plan ended",
+    file: "src/import-consumer.ts",
+    find: "if (planLost) {",
+    replace: "if (planLost && Boolean(0)) {",
+    tests: ["test/billing/limits.spec.ts"],
+  },
+  {
+    id: "units-back-twice",
+    what: "a repeated message gives units back again",
+    file: "src/company-usage.ts",
+    find: "|| saved.parts.includes(part)) return 0;",
+    replace: "|| part === \"\") return 0;",
+    tests: ["test/billing/limits.spec.ts"],
+  },
   // ---- Step 17: what the logs and traces must say, and must not ----
   {
     id: "log-error-message",

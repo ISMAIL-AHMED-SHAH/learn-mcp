@@ -12,6 +12,8 @@
 | Event subscriptions and open deliveries | `UserState`, beside the draft | They belong to one person, and must be exact when two messages arrive together |
 | Event messages on their way | A queue, `learn-mcp-step-20-events` | They hold only IDs, and are brought back if sending fails |
 | Company settings cache | Workers KV | May be up to a minute old without harm |
+| The units a company used this month | `CompanyUsage` Durable Object, one per company | Twenty calls can arrive together, and the last units must not be spent twice |
+| Plans, Stripe IDs, handled Stripe events | Neon, the shared database | Business records. A message from Stripe arrives before the server knows the company |
 | The Worker's memory | Nothing | The next call may reach another copy |
 
 `/mcp` is still stateless (`createMcpHandler`). The old `McpAgent` class made one Durable Object per MCP

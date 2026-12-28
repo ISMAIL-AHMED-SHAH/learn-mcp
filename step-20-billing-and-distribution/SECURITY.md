@@ -110,6 +110,19 @@ Someone is removed or demoted while a token, a confirmation or background work i
 - **Fix:** the hourly check runs as `service-outbox-sweeper`, a member of no company. All it can do is ask for saved events to be published.
 - **Test:** `security/audit-and-secrets.spec.ts` "work without a person".
 
+### R12. Someone gets a plan without paying, or changes another company's plan
+- **Fix:** only `src/stripe-webhook.ts` changes a plan (rule 13), and only after Stripe's signature was checked. The company comes from the Stripe ID that this server wrote down itself,
+  never from the message. What was paid is asked from Stripe at that moment, so an old, repeated or late message changes nothing. No tool, page or "payment done" address can change a plan.
+- **Test:** `billing/payment.spec.ts`.
+
+### R13. Someone works past the limit
+- **Fix:** one Durable Object per company counts, one call at a time. The plan is read from Neon on every call, and again before each part of an import or a report.
+- **Test:** `billing/limits.spec.ts` "20 calls at the same moment", "stops in the queue when the plan ended".
+
+### R14. Real money moves by mistake
+- **Fix:** the server and the setup script refuse a key that is not a test key, and the webhook refuses a live event. Card details are typed on Stripe's page only.
+- **Test:** `billing/payment.spec.ts` "refuses the key", "from live mode".
+
 ## 5. How a confirmation works
 
 | Tool | The person types |
@@ -177,6 +190,8 @@ None of them is in the code, and none is shown in chat. Every command below is r
 | Database password (`stockroom_app`) | Hyperdrive only | `node scripts/set-app-password.mjs --production`, then **at once** update the Hyperdrive config with the new `hyperdrive.json`, and delete that file | Calls fail for the moment in between |
 | Neon owner password | `.dev.vars.production`, never in the Worker | Reset it in the Neon console, then change the file | Only the scripts need the new one |
 | Workers AI token | `.dev.vars.workers-ai`, for the scripts only | Roll it in the Cloudflare dashboard | The live server is not affected: it uses a binding |
+| `STRIPE_SECRET_KEY` | Worker, and `.dev.vars.stripe` for the setup script | Roll it in Stripe (Developers, API keys), then `npx cf workers secrets update STRIPE_SECRET_KEY` | No plan can be bought in between. Limits go on |
+| `STRIPE_WEBHOOK_SECRET` | The same | Roll it in Stripe (Developers, Webhooks), then the same command with its name | Stripe sends the refused messages again later |
 | Webhook secrets | The subscriber's `UserState` | The app subscribes again with a new one | Kept as they are, because the server must sign with them |
 
 If one leaked: change it first, then look at `list_audit_log` and the Worker's logs for the time since.
@@ -193,8 +208,13 @@ If one leaked: change it first, then look at `list_audit_log` and the Worker's l
 - The Neon owner can change the audit log. Only the server cannot.
 - No outside expert has tested this server.
 
+- **Free companies cost nothing to make.** Everybody who signs up gets a company with 100 units. Somebody with many accounts gets many times 100.
+- A person can start the payment page 20 times a minute. Each time asks Stripe a few questions.
+
 ## 9. Do the tests notice?
 
 `node scripts/plant-bug.mjs` breaks one guard at a time and expects the tests to fail.
 All 76 are caught, 11 of them new in this step. Ten guards of this step were seen by the tests at once. The company filter of the audit log was not, because row-level
 security hid the mistake, so that test now also runs without row-level security.
+
+Step 20 plants 8 more, about payment and units (`node scripts/plant-bug.mjs --list`). All 8 are caught. The older ones were not run again.
