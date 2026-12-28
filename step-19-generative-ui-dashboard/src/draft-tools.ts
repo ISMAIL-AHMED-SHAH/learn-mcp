@@ -95,7 +95,7 @@ export function registerDraftTools(server: McpServer, who: TenantContext, settin
     "view_draft",
     {
       description:
-        "Show the user's draft order with today's prices, the total, and anything still missing. Use it before submit_draft, so the user can check the order, and whenever they ask what is in the draft. It changes nothing.",
+        "Show the user's draft order with today's prices, the total, and anything still missing. Use it before submit_draft, so the user can check the order, and when they ask only what is in the draft. If they ask for the draft together with something else, such as their import, use show_dashboard once instead. It changes nothing.",
       inputSchema: z.object({}),
       outputSchema: draftShape,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },

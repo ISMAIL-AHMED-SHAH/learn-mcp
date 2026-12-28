@@ -2,7 +2,7 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
-## 1.19.0 (not live yet)
+## 1.19.0 (2026-12-28)
 
 **New:**
 - `show_dashboard`: one screen that answers a whole question, made of 1 to 4 blocks. Buttons show the period before and after.

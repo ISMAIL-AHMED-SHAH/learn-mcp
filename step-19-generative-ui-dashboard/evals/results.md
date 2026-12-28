@@ -1,6 +1,7 @@
 # The 20 prompts, by hand
 
-**Not run yet.** The prompts and what we expect are from `prompts.json`. There is no API key, so a person types them.
+The prompts and what we expect are from `prompts.json`. There is no API key, so a person types them.
+**Claude:** first pass on 2026-12-28, by Ali. The table is not filled in yet. **ChatGPT:** not run yet.
 
 Rules for the pass:
 
@@ -35,4 +36,6 @@ Rules for the pass:
 
 ## What we changed after the first pass
 
-Nothing yet.
+**Prompt 5 failed in Claude, twice** (2026-12-28, 12:21 and 12:22 UTC). The audit log shows `view_draft` and `get_import_status`, so there were two text answers and no screen. The descriptions of
+those two tools said "whenever they ask" about the draft or the import, which was stronger than the general words in `show_dashboard`. Now both say to use `show_dashboard` when the user asks for more
+than one of them, and `show_dashboard` names this question as an example. To do: deploy, and run prompt 5 again in Claude.

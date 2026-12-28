@@ -28,7 +28,7 @@ const inputSchema = z
 
 const DESCRIPTION =
   "Show ONE screen that answers a broad question about the business, made of 1 to 4 blocks that you choose. Use it when the user asks how a period went ('how did we do last quarter?'), wants an overview, asks about the target, " +
-  "or wants several things together. For one question about one thing use the single tool instead: get_sales_summary for one chart, list_orders to find orders, open_order_form to enter an order, get_report_status for a full report.\n" +
+  "or wants several things together ('show me my pending import and my draft order'). For one question about one thing use the single tool instead: get_sales_summary for one chart, list_orders to find orders, open_order_form to enter an order, get_report_status for a full report.\n" +
   "Blocks: kpis (revenue, orders, units and average order, against the period before and the target); trend (sales by month); ranking_by_product, ranking_by_customer, ranking_by_city, ranking_by_category (the top 5); " +
   "orders (the 10 latest); draft (the user's own draft order); import (the user's latest import); report (the latest yearly report).\n" +
   "Good choices: how did we do = kpis, trend, ranking_by_product. On track for the target = kpis. Overview = kpis, trend, ranking_by_product, ranking_by_customer. Where do sales come from = ranking_by_city, ranking_by_category. Pending work = import, draft.\n" +
