@@ -1,0 +1,13 @@
+.orders .when { white-space: nowrap; }
+.orders .email { overflow-wrap: anywhere; }
+nav { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+/* Narrow chat (a phone): each order becomes a small block instead of a squeezed row. */
+@media (max-width: 520px) {
+  .orders thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .orders tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .orders td { padding: 0; border: 0; }
+  .orders .when, .orders .items { grid-column: 1 / -1; }
+  .orders .when div { display: inline; margin-left: 8px; }
+  .orders .number { grid-row: 2; grid-column: 2; }
+}

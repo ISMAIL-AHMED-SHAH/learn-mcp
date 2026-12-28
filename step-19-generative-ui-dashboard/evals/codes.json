@@ -1,0 +1,28 @@
+{
+  "questions": [
+    {
+      "company": "a",
+      "question": "CLR-A7",
+      "expect": {
+        "document": "discounts.md",
+        "line": 5
+      }
+    },
+    {
+      "company": "b",
+      "question": "CLR-B3",
+      "expect": {
+        "document": "discounts.md",
+        "line": 5
+      }
+    },
+    {
+      "company": "a",
+      "question": "RMA-A",
+      "expect": {
+        "document": "returns.md",
+        "line": 5
+      }
+    }
+  ]
+}
