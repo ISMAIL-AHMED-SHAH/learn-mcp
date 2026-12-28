@@ -72,6 +72,12 @@ Cloudflare refuses a rollback when a Durable Object class was added or removed i
 
 Afterwards: say in `CHANGELOG.md` that it was taken back and why. The next merge to `main` releases again, so fix or revert the change in git first.
 
+## Releases so far
+
+| Release | Commit | Version | 10 percent | 100 percent | What was seen in between |
+| --- | --- | --- | --- | --- | --- |
+| 1.18.0 | `0925ef468842` | `73e5fe9f` | 2026-12-27 16:11 Karachi, smoke test 4 of 4 | 18:14, smoke test 4 of 4 | 5 tool calls, all `ok`, no `database_` line. One of the five reached the new version (183 ms). So few calls only show that nothing is plainly broken. Later, after the whole test plan (2026-12-28, 04:58): still no `database_` line in 24 hours |
+
 ## Practice rollback
 
 On staging first, then once on production. For each: `status`, `rollback`, smoke test with the ID, a question in Claude, then the newer version again
@@ -79,8 +85,10 @@ On staging first, then once on production. For each: `status`, `rollback`, smoke
 
 | Environment | Date | From version | To version | Time it took | A call during it | Newer version back |
 | --- | --- | --- | --- | --- | --- | --- |
-| staging | not done yet | | | | | |
-| production | not done yet | | | | | |
+| staging | 2026-12-27 | `4dfd3acc` | `c9515f00` | not timed | none in an app. Smoke test 4 of 4 | yes, smoke test 4 of 4 |
+| production | 2026-12-27 | `73e5fe9f` | `b230fbe1` | 2 min 44 s from going back to being on the new one again, with the checks | "How many orders did we get in October 2026?" gave 20, as in the oracle. Smoke test 4 of 4 | yes, smoke test 4 of 4 |
+
+Both older versions run the same server code as the newer ones, because 1.18.0 is the first release. So this shows that the way back works, and not yet that an older code gets along with newer data.
 
 ## Does it help to run near the database?
 

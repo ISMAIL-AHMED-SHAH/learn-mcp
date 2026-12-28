@@ -1,12 +1,10 @@
 Live server: https://learn-mcp-step-18.smile-mcp.workers.dev/mcp
 
-> Draft by Claude, to be finished after the release.
-
 # Step 18 notes: Production Deploy and Cross-Client Testing
 
 Route: On my own
-Hours:
-Defence video:
+Hours: about 9 (my estimate)
+<!-- Defence video: -->
 
 ## What I built and how to run it
 
@@ -37,12 +35,27 @@ The server of step 17, now with a staging and a production version that share no
   companies and only reads.
 - **Staging has no hourly check for lost events.** The free plan allows 5 clocks in an account.
 
+## How the release went
+
+- **Release 1.18.0** is live since 2026-12-27, 18:14. First 10 percent of the traffic, then a look at the logs, then all of it. I approved both steps. The times are in `RELEASE.md`.
+- **Practice rollback** on staging and on production. Production was on the older version for less than three minutes, answered a question correctly from there, and went back.
+- **The test plan** passes in claude.ai and ChatGPT, all lines. In Claude Desktop I only ran the four screens. As Manager B I saw only B's 250 orders.
+- **What went wrong:** the first production check failed because the sign-in tables were not made yet. The pipeline's first run stopped because I had put a wrong password in GitHub. Later I could not
+  sign in to production, because the test passwords were lost. There is now `scripts/reset-password.mjs` for that.
+
+## The screenshots
+
+- `claude.png`: the sales chart in Claude, from the production server.
+- `chatgpt.png`: the yearly report in ChatGPT, from the production server.
+
 ## Practice
 
 Practice:
 
 ## Reflection
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+1. **What I learned:** A release is more than one deploy. First I test the new version on staging. Then only 10 percent of the calls use it. If all is good, everyone gets it. If something is wrong, one command brings the old version back. I tried this on production and it worked. I also learned why my server was slow: it was far from its database. Now it runs near it, and the same question takes 45 ms, not 1,510 ms.
+
+2. **What was hard, and how I got past it:** With staging and production I have two of everything: databases, passwords and secrets. Sign-in failed three times, each time for a different reason. I missed one step, I put a wrong password in GitHub, and I lost a password. I stopped at each error, read it, and fixed that one thing before I went on.
+
+3. **What I want to learn next:** I want to get an alert when something breaks in production, so I do not have to look at the logs myself. I also want to build the sales dashboard in the next step.
