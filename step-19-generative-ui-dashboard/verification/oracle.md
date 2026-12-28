@@ -34,10 +34,10 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 | 10 | How many Staplers have we sold, over all orders? | a | number | 141 | Excel, file A: filter Stapler, sum of quantity |
 | 11 | How many orders did company A get in October 2025? (asked by company B) | b | number | 0 | Excel, file B: no date in 2025 |
 | 12 | What was our revenue in 2026? (asked by company B) | b | money | 6,034,950.00 | Excel, file B: sum of 2026 |
-| 13 | What was our average order value in October 2026? | a | money | | |
-| 14 | What was our revenue in October 2025, the month before November 2025? | a | money | | |
-| 15 | Which 3 cities brought the most revenue in October 2026, biggest first? | a | list, in order | | |
-| 16 | What was our revenue in November 2026? (asked by company B) | b | money | | |
+| 13 | What was our average order value in October 2026? | a | money | 25839.5 | Excel, file A: sum divided by orders |
+| 14 | What was our revenue in October 2025, the month before November 2025? | a | money | 23650.33 | Excel, file A: sum of the filter data by month |
+| 15 | Which 3 cities brought the most revenue in October 2026, biggest first? | a | list, in order | Islamabad — PKR 163,495, Hyderabad — PKR 116,420, Rawalpindi — PKR 39,600 (tied with Faisalabad at 39,600) | PivoteTable in city rows by sum of revenue |
+| 16 | What was our revenue in November 2026? (asked by company B) | b | money | 543190 | sum of November 2026 |
 
 What each one is for: a money total (1, 6, 9), a ranking (3, 4), a date edge (5: orders on the first and the last day,
 and one day outside on each side; 6: the first and the last day of November), an empty result (7), an average (8), and
