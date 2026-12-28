@@ -79,7 +79,7 @@ export function registerSalesTools(server: McpServer, who: TenantContext, settin
     {
       title: "Sales chart",
       description:
-        "Show sales totals (revenue, orders, units) as ONE bar chart, grouped by month, product, customer, city or product category, optionally within a date range. Use it for one question about one thing: 'which product sells best', 'who are our biggest customers', 'revenue by city', 'sales month by month'. Months are newest first; the others are highest revenue first. For how a period went overall, a comparison with the target or the period before, or several things at once, use show_dashboard. To see the orders themselves use list_orders.",
+        "Show sales totals (revenue, orders, units) as ONE bar chart, grouped by month, product, customer, city or product category, optionally within a date range. Use it for one question about one thing: 'which product sells best', 'who are our biggest customers', 'revenue by city', 'sales month by month'. Months are newest first; the others are highest revenue first. For how a period went overall, a comparison with the target or the period before, or several things at once ('by city and by category'), use show_dashboard once instead of calling this twice. To see the orders themselves use list_orders.",
       inputSchema: z.object({
         group_by: z.enum(SUMMARY_GROUPS).describe("What each bar totals: month for a trend, the others for a ranking"),
         from_date: dateInput.optional(),

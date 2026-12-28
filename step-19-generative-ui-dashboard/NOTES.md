@@ -1,7 +1,5 @@
 Live server: https://learn-mcp-step-19.smile-mcp.workers.dev/mcp
 
-> **Draft, 2026-12-28.** Not deployed yet, so the address above does not answer. Lines with "to do" wait for the live test.
-
 # Step 19 notes: Generative UI Sales Dashboard
 
 Route: On my own
@@ -33,13 +31,26 @@ A manager asks one broad question and gets one screen with the right parts on it
 
 ## Where a generated screen helps, and where a fixed one is better
 
-To do: check this against the 20 prompts.
+I ran 20 prompts by hand in Claude and in ChatGPT (`evals/results.md`). First pass: Claude 17 of 20, ChatGPT 19 of 20.
 
 | Generated | Fixed |
 | --- | --- |
 | Broad questions that are different every time: "how did we do last quarter?" | The order form. It is used many times a day and should look the same each time |
 | Several things together, such as a pending import and a draft order | One chart or one list. A single tool is quicker and leaves less to choose |
 | The same question from people who need other parts of the answer | The yearly report. People compare it with last year's, so its parts must not change |
+
+**What the prompts showed:**
+
+- **It worked well** for "how did we do last quarter?", "are we on track?" and "I have a meeting in five minutes". One question gave one screen, and each question got other blocks.
+- **The failures were wrong choices, not wrong numbers.** Claude answered "my pending import and my draft order" with two separate tools. ChatGPT made two charts for "by city and by category". The
+  descriptions of the small tools were stronger than the one of the dashboard, so I changed those.
+- **In a long chat, Claude can answer from what it already has**, without a new screen. The answer was right, but a manager who expects a screen does not get one. A fixed screen would always open.
+- **ChatGPT draws the same figures again** under our screen. The model decides that, and we cannot stop it.
+
+## The checks on the live server
+
+- `npm run oracle`: 16 of 16 match. The first run had 15, because question 15 asked for 3 cities where the third place is a tie. We changed the question (`verification/oracle.md`).
+- `npm run check:isolation`: all 7 checks pass.
 
 ## What is weaker than it should be
 
@@ -50,7 +61,7 @@ To do: check this against the 20 prompts.
 ## The screenshots
 
 - `claude.png`: two screenshots from Claude, side by side. Left: "How did we do last quarter?" with key figures, months and products. Right: "Show me my pending import and my draft order."
-- `chatgpt.png`: to do
+- `chatgpt.png`: two screenshots from ChatGPT, side by side. Left: "Are we on track to hit our target this month?" with key figures, the target and an estimate. Right: "Show me my pending import and my draft order."
 
 ## Practice
 
@@ -58,4 +69,8 @@ Practice:
 
 ## Reflection
 
-To do: written after the live test.
+1. **What I learned:** The model does not have to draw the screen. It only chooses blocks from a list, and my server fills in the numbers. So the screen can be different for each question, but the numbers are always from the database. I also learned that a tool's description decides which tool the model picks. When two descriptions fit the same question, the stronger words win.
+
+2. **What was hard, and how I got past it:** The question about my import and my draft order opened no dashboard, two times. The audit log showed that Claude had called two small tools. We changed the descriptions and deployed. After that I tested again, but the answer still came from the old version. The version number in the smoke test showed it. I deployed again, and then it worked in new chats. Now I check the version number after each deploy.
+
+3. **What I will learn next on my own:** How to test descriptions by a script and not by hand, because 20 prompts in two apps take a long time.
