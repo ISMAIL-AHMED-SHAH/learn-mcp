@@ -3,7 +3,7 @@ Live server: https://learn-mcp-step-19.smile-mcp.workers.dev/mcp
 # Step 19 notes: Generative UI Sales Dashboard
 
 Route: On my own
-Hours: to do
+Hours: not noted
 <!-- Defence video: -->
 
 ## What I built and how to run it
@@ -43,7 +43,7 @@ I ran 20 prompts by hand in Claude and in ChatGPT (`evals/results.md`). First pa
 
 - **It worked well** for "how did we do last quarter?", "are we on track?" and "I have a meeting in five minutes". One question gave one screen, and each question got other blocks.
 - **The failures were wrong choices, not wrong numbers.** Claude answered "my pending import and my draft order" with two separate tools. ChatGPT made two charts for "by city and by category". The
-  descriptions of the small tools were stronger than the one of the dashboard, so I changed those.
+  descriptions of the small tools were stronger than the one of the dashboard, so I changed those. After that Claude was right in new chats. ChatGPT still made its own charts for "by city and by category".
 - **In a long chat, Claude can answer from what it already has**, without a new screen. The answer was right, but a manager who expects a screen does not get one. A fixed screen would always open.
 - **ChatGPT draws the same figures again** under our screen. The model decides that, and we cannot stop it.
 

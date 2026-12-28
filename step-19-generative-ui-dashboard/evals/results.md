@@ -45,7 +45,8 @@ it proves nothing about the change. The change went live as version `760715d8`. 
 prompt 10 the city chart.
 
 **Prompt 4 failed in ChatGPT.** It called `get_sales_summary` for the city and again for the category. The figures were right. The description of that tool said "several things at once" without an example.
-Now it names this case. To do: deploy, and run prompt 4 again in ChatGPT.
+Now it names this case (live version `8b9d710d`). **The second try failed too:** again the city chart, and ChatGPT drew the categories itself. We left it so. It may still have used the old
+description, which ChatGPT keeps for a while, or it may simply prefer the small tool. We did not check which.
 
 **What ChatGPT also did:** under almost every screen it drew the same figures again, as its own cards, tables and charts. `show_dashboard` asks for one or two sentences instead. We did not try to force it:
 the figures were the same, and the prompt that said "nothing else" (11) got only our chart.
