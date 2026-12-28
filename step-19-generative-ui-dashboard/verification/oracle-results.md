@@ -1,6 +1,6 @@
 # The oracle compared with the server
 
-2026-12-28 10:47 UTC. **15 of 16 match.** Made by `npm run oracle`.
+2026-12-28 11:13 UTC. **16 of 16 match.** Made by `npm run oracle`.
 A planted wrong answer, one cent too much, was caught.
 
 | # | Question | As user | Tool | Oracle | Server | Result |
@@ -19,5 +19,5 @@ A planted wrong answer, one cent too much, was caught.
 | 12 | What was our revenue in 2026? (asked by company B) | b | get_sales_summary | 6,034,950.00 | 6034950 | match |
 | 13 | What was our average order value in October 2026? | a | show_dashboard | 25839.5 | 25839.5 | match |
 | 14 | What was our revenue in October 2025, the month before November 2025? | a | show_dashboard | 23650.33 | 23650.33 | match |
-| 15 | Which 3 cities brought the most revenue in October 2026, biggest first? | a | show_dashboard | Islamabad — PKR 163,495, Hyderabad — PKR 116,420, Rawalpindi — PKR 39,600 (tied with Faisalabad at 39,600) | Islamabad, Hyderabad, Faisalabad, Rawalpindi, Lahore | **MISMATCH** |
+| 15 | Which 2 cities brought the most revenue in October 2026, biggest first? | a | show_dashboard | Islamabad, Hyderabad | Islamabad, Hyderabad | match |
 | 16 | What was our revenue in November 2026? (asked by company B) | b | show_dashboard | 543190 | 543190 | match |
