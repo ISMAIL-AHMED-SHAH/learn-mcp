@@ -3,8 +3,8 @@ Live server: https://learn-mcp-step-18.smile-mcp.workers.dev/mcp
 # Step 18 notes: Production Deploy and Cross-Client Testing
 
 Route: On my own
-Hours:
-Defence video:
+Hours: about 9 (my estimate)
+<!-- Defence video: -->
 
 ## What I built and how to run it
 
@@ -54,8 +54,8 @@ Practice:
 
 ## Reflection
 
-1. **What I learned:** A release is more than a deploy. The same build goes to staging first, is checked there, and then only 10 percent of the users get it. If something is wrong, one command brings the old version back. I tried that on production, and it took less than three minutes with all the checks. I also learned why my server was slow: it ran far from its database. Near it, the same question takes 45 ms instead of about 1,510 ms.
+1. **What I learned:** A release is more than one deploy. First I test the new version on staging. Then only 10 percent of the calls use it. If all is good, everyone gets it. If something is wrong, one command brings the old version back. I tried this on production and it worked. I also learned why my server was slow: it was far from its database. Now it runs near it, and the same question takes 45 ms, not 1,510 ms.
 
-2. **What was hard, and how I got past it:** Two environments mean two of everything: databases, passwords, secrets, sign-in tables. I missed one step for production and mixed up passwords, so signing in failed three times for three different reasons. What helped was to stop at the first error, read it, and fix only that. The checks also stopped a release with a wrong password before it could reach production.
+2. **What was hard, and how I got past it:** With staging and production I have two of everything: databases, passwords and secrets. Sign-in failed three times, each time for a different reason. I missed one step, I put a wrong password in GitHub, and I lost a password. I stopped at each error, read it, and fixed that one thing before I went on.
 
-3. **What I want to learn next:** How to notice a problem in production without looking at the logs myself, for example with an alert. And how to build one dashboard that shows what the user asks for, which is the next step.
+3. **What I want to learn next:** I want to get an alert when something breaks in production, so I do not have to look at the logs myself. I also want to build the sales dashboard in the next step.
