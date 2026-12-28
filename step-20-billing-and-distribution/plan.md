@@ -1,6 +1,6 @@
 # Billing plan: step 20
 
-**Status: proposed by Claude on 2026-12-28. Waiting for Ali's yes.** Nothing is built yet.
+**Status: proposed by Claude and approved by Ali on 2026-12-28.** Nothing was built before that.
 
 ## 1. The idea
 

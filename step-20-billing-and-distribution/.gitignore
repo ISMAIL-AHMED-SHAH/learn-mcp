@@ -1,0 +1,5 @@
+.plant-bug-backup/
+# Hyperdrive requests with a database password (scripts/set-app-password.mjs --production)
+hyperdrive*.json
+# Order lines for the oracle (scripts/order-lines.mjs)
+order-lines*.csv

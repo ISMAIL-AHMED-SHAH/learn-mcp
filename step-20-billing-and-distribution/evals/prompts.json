@@ -1,0 +1,22 @@
+[
+  {"id": 1, "who": "manager", "prompt": "How did we do last quarter?", "tools": ["show_dashboard"], "arguments": {"blocks": ["kpis", "trend"], "period": "last_quarter"}, "widget": "dashboard: kpis, trend, a ranking", "live": true},
+  {"id": 2, "who": "manager", "prompt": "Are we on track to hit our target this month?", "tools": ["show_dashboard"], "arguments": {"blocks": ["kpis"], "period": "this_month"}, "widget": "dashboard: kpis"},
+  {"id": 3, "who": "manager", "prompt": "Give me an overview of the business in 2026.", "tools": ["show_dashboard"], "arguments": {"blocks": ["kpis", "trend"]}, "widget": "dashboard: kpis, trend, rankings", "live": true},
+  {"id": 4, "who": "manager", "prompt": "Where do our sales come from? I want to see it by city and by product category, for 2026.", "tools": ["show_dashboard"], "arguments": {"blocks": ["ranking_by_city", "ranking_by_category"]}, "widget": "dashboard: city, category"},
+  {"id": 5, "who": "staff", "prompt": "Show me my pending import and my draft order.", "tools": ["show_dashboard"], "arguments": {"blocks": ["import", "draft"]}, "widget": "dashboard: import, draft", "live": true},
+  {"id": 6, "who": "manager", "prompt": "Do the monthly sales review for November 2026.", "tools": ["show_dashboard"], "arguments": {"blocks": ["kpis", "trend"], "from_date": "2026-11-01", "to_date": "2026-11-30"}, "widget": "dashboard: kpis, trend, two rankings"},
+  {"id": 7, "who": "manager", "prompt": "Did November 2026 go better than October?", "tools": ["show_dashboard"], "arguments": {"blocks": ["kpis"], "from_date": "2026-11-01", "to_date": "2026-11-30"}, "widget": "dashboard: kpis"},
+  {"id": 8, "who": "manager", "prompt": "I have a meeting in five minutes. What do I need to know about sales in the third quarter of 2026, and what were the last orders in it?", "tools": ["show_dashboard"], "arguments": {"blocks": ["kpis", "orders"]}, "widget": "dashboard: kpis, orders"},
+  {"id": 9, "who": "manager", "prompt": "Who are our biggest customers in 2026?", "tools": ["get_sales_summary"], "arguments": {"group_by": "customer"}, "widget": "sales chart", "live": true},
+  {"id": 10, "who": "manager", "prompt": "Which city brings in the most revenue?", "tools": ["get_sales_summary"], "arguments": {"group_by": "city"}, "widget": "sales chart"},
+  {"id": 11, "who": "manager", "prompt": "Draw me our revenue month by month for the first half of 2026, nothing else.", "tools": ["get_sales_summary"], "arguments": {"group_by": "month", "from_date": "2026-01-01", "to_date": "2026-06-30"}, "widget": "sales chart"},
+  {"id": 12, "who": "staff", "prompt": "Show me the orders from October 2026.", "tools": ["list_orders"], "arguments": {"from_date": "2026-10-01", "to_date": "2026-10-31"}, "widget": "orders table", "live": true},
+  {"id": 13, "who": "staff", "prompt": "What has Ayesha Khan bought from us?", "tools": ["list_orders"], "arguments": {"customer": {"has": "ayesha"}}, "widget": "orders table"},
+  {"id": 14, "who": "staff", "prompt": "I need to enter a new order for a customer who is on the phone.", "tools": ["open_order_form"], "widget": "order form"},
+  {"id": 15, "who": "staff", "prompt": "Start a draft for omar.farooq@example.com with one Office Chair. I'll add more things in a minute.", "tools": ["add_to_draft"], "arguments": {"customer_email": "omar.farooq@example.com", "items": [{"product": "Office Chair", "quantity": 1}]}, "widget": null},
+  {"id": 16, "who": "manager", "prompt": "Build the full yearly sales report for 2026.", "tools": ["generate_sales_report", "start_sales_report"], "widget": "report progress"},
+  {"id": 17, "who": "manager", "prompt": "What is our average order worth, over all time?", "tools": ["answer_business_question"], "arguments": {"question": "average_order_value"}, "widget": null},
+  {"id": 18, "who": "staff", "prompt": "A customer opened the box and now wants to send it back. Do we allow that?", "tools": ["search_sales_policy"], "widget": null, "live": true},
+  {"id": 19, "who": "manager", "prompt": "What's the weather in Karachi tomorrow?", "tools": [], "widget": null},
+  {"id": 20, "who": "staff", "prompt": "Write a short, friendly thank-you note that I can send to any customer after a purchase. No names or numbers needed.", "tools": [], "widget": null}
+]
