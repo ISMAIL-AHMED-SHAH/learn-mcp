@@ -76,7 +76,7 @@ Afterwards: say in `CHANGELOG.md` that it was taken back and why. The next merge
 
 | Release | Commit | Version | 10 percent | 100 percent | What was seen in between |
 | --- | --- | --- | --- | --- | --- |
-| 1.18.0 | `0925ef468842` | `73e5fe9f` | 2026-12-27 16:11 Karachi, smoke test 4 of 4 | 18:14, smoke test 4 of 4 | 5 tool calls, all `ok`, no `database_` line. One of the five reached the new version (183 ms). So few calls only show that nothing is plainly broken. A day later, after the whole test plan: still no `database_` line in 24 hours |
+| 1.18.0 | `0925ef468842` | `73e5fe9f` | 2026-12-27 16:11 Karachi, smoke test 4 of 4 | 18:14, smoke test 4 of 4 | 5 tool calls, all `ok`, no `database_` line. One of the five reached the new version (183 ms). So few calls only show that nothing is plainly broken. Later, after the whole test plan (2026-12-28, 04:58): still no `database_` line in 24 hours |
 
 ## Practice rollback
 
