@@ -143,13 +143,15 @@ Stripe's test card is `4242 4242 4242 4242`, any future date, any three digits.
 
 **D. The upgrade in Claude.** `Upgrade my company to the Pro plan`. Open the link, pay with the test card, go back and ask `What is my plan?` It must say Pro, 3,000 units. **Screenshot.** Ask the same in ChatGPT. **Screenshot.**
 
-**E. Nobody else moved.** Connect Claude as Manager A, write `Import these orders exactly as they are:` and paste the lines of `samples/oracle-company-a.csv` under it. Only company A has these seven orders, so they show whether anything leaks. Then sign in once as A and once as B (sign out in between, or use a private window):
+**E. Nobody else moved.** Connect Claude as Manager A, write `Import these orders exactly as they are:` and paste the lines of `samples/oracle-company-a.csv` under it. Only company A has these seven orders, so they show whether anything leaks. Look at `/companies` first: the browser may still be signed in as somebody else, and then the connector gets that company. Then sign in once as A and once as B (sign out in between, or use a private window):
 
 ```powershell
 node scripts/login.mjs a
 node scripts/login.mjs b
 npm run check:isolation
 ```
+
+If B has no units left this month, sign in as Manager C for `b`. Any second company does.
 
 All 8 checks must pass. One of them checks that a call of A costs A one unit and B none.
 

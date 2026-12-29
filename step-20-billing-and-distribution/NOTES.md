@@ -49,6 +49,7 @@ Every company has a plan with a monthly limit. The server counts on every tool c
 | Company C upgrades from the chat in Claude | A link to Stripe, then Pro. The 87 used units stayed |
 | `get_my_plan` in both apps | Pro, 87 of 3,000 in both |
 | Company B meanwhile | Free, 0 of 100. It never moved |
+| Company B later builds four reports itself, on version 1.20.1 | Exactly 100 of 100. After that an approval and an import were refused, and `get_my_plan` still worked |
 | `npm run check:isolation` | Not run yet |
 
 **What the test found:** ChatGPT asked "do you authorize 25 units?" with only 13 left, and after my yes the server refused. Now the server refuses at once and asks nobody (version 1.20.1).
@@ -56,7 +57,7 @@ Every company has a plan with a monthly limit. The server counts on every tool c
 ## The screenshots
 
 - `chatgpt.png`: two screenshots, side by side. Left: a report is refused, because the monthly limit is reached. Right: "what is my plan?" after the upgrade.
-- `claude.png`: not made yet.
+- `claude.png`: two screenshots, side by side. Left: an import is refused on the Free plan, and the screen shows 100 of 100 units. Right: the upgrade from the chat and the Pro plan after it. The left one is company B, the right one company C.
 
 ## Practice
 
