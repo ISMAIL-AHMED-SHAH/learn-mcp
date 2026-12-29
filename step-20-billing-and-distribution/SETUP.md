@@ -143,7 +143,7 @@ Stripe's test card is `4242 4242 4242 4242`, any future date, any three digits.
 
 **D. The upgrade in Claude.** `Upgrade my company to the Pro plan`. Open the link, pay with the test card, go back and ask `What is my plan?` It must say Pro, 3,000 units. **Screenshot.** Ask the same in ChatGPT. **Screenshot.**
 
-**E. Nobody else moved.** Connect Claude as Manager A, write `Import these orders exactly as they are:` and paste the lines of `samples/oracle-company-a.csv` under it. Only company A has these seven orders, so they show whether anything leaks. Look at `/companies` first: the browser may still be signed in as somebody else, and then the connector gets that company. Then sign in once as A and once as B (sign out in between, or use a private window):
+**E. Nobody else moved.** Connect Claude as Manager A, write `Import these orders exactly as they are:` and paste the lines of `samples/oracle-company-a.csv` under it. Only company A has these seven orders, so they show whether anything leaks. Look at `/companies` first: the browser may still be signed in as somebody else, and then the connector gets that company. Then sign in once as A and once as B (there is no sign-out button: for the second one, close the tab that opens, and open the address from the terminal in a private window):
 
 ```powershell
 node scripts/login.mjs a

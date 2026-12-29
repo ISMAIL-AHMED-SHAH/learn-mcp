@@ -38,6 +38,7 @@ Every company has a plan with a monthly limit. The server counts on every tool c
 - **The costs in `plan.md` are an estimate.** They were not measured with many users.
 - **Claude showed the payment link as plain text**, not as a question of its own. The server offers the question only to an app that says it can show a link. The tests cover it, but I did not see it live.
 - **When the server asks for a yes, Claude writes "Failed" beside the tool.** Nothing failed. In an app without question forms, the question travels as an error.
+- **There is no sign-out button.** To change the test user I needed a private window. Once the connector joined the wrong company because of this.
 
 ## The live test, 2026-12-29
 
@@ -50,7 +51,7 @@ Every company has a plan with a monthly limit. The server counts on every tool c
 | `get_my_plan` in both apps | Pro, 87 of 3,000 in both |
 | Company B meanwhile | Free, 0 of 100. It never moved |
 | Company B later builds four reports itself, on version 1.20.1 | Exactly 100 of 100. After that an approval and an import were refused, and `get_my_plan` still worked |
-| `npm run check:isolation` | Not run yet |
+| `npm run check:isolation` | 8 of 8. Company A had 7 orders that nobody else has. The second company was C, because B had no units left |
 
 **What the test found:** ChatGPT asked "do you authorize 25 units?" with only 13 left, and after my yes the server refused. Now the server refuses at once and asks nobody (version 1.20.1).
 
