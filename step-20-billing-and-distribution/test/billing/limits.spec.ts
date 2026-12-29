@@ -241,6 +241,19 @@ describe("a report", () => {
     expect(await count(A, "reports")).toBe(0);
   });
 
+  it("asks nobody for a yes that would be refused, and the refused call costs nothing", async () => {
+    await plan(A, "free");
+    await spend(A, 80);
+    for (const [name, args] of [["start_sales_report", { year: 2026 }], ["bulk_import_orders", { csv: csv(300) }]] as const) {
+      expect((await callOnce(alice, name, args)).content[0].text, name).toMatch(/^Monthly limit reached/);
+    }
+    expect(await used(A)).toBe(80);
+    // Exactly enough is enough.
+    await usage(A).giveBack(5);
+    expect((await callTool(alice, "start_sales_report", { year: 2026 })).isError).toBeFalsy();
+    expect(await used(A)).toBe(100);
+  });
+
   it("gives the units back when it could not be started", async () => {
     bindings.SALES_REPORTS = { create: async () => { throw new Error("away"); }, get: async () => { throw new Error("away"); } } as unknown as Workflow;
     expect((await callTool(alice, "start_sales_report", { year: 2026 })).isError).toBe(true);

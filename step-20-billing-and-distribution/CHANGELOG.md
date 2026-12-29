@@ -2,6 +2,11 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
+## 1.20.1 (2026-12-29)
+
+**Changed:**
+- A report or an import that needs more units than the company has left is refused at once. Before, the server asked for a yes first and refused after it. The live test showed this.
+
 ## 1.20.0 (2026-12-28)
 
 **New:**

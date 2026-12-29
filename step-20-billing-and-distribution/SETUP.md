@@ -133,14 +133,13 @@ Stripe's test card is `4242 4242 4242 4242`, any future date, any three digits.
 **B. The limit in Claude.** Connect Claude to `https://learn-mcp-step-20.smile-mcp.workers.dev/mcp` as Manager C.
 
 1. `What is my plan?` It must say Free, 0 of 100.
-2. Four prompts, one after the other. Each asks first, because it takes 25 units:
+2. Three reports of 25 units each. Say yes when it asks:
    - `Build the sales report for 2026`
    - `Build the sales report for January to June 2026`
    - `Build the sales report for July to December 2026`
-   - `Build the sales report for October to December 2026`
-3. `Show the last 5 orders`. By now the server must say **Monthly limit reached**, perhaps already at the fourth report. **Screenshot.**
+3. A fourth one: `Build the sales report for October to December 2026`. Fewer than 25 units are left, so the server must say **Monthly limit reached**. **Screenshot.** A small question still works, because it needs only 1 unit.
 
-**C. The limit in ChatGPT.** Connect ChatGPT as Manager C too, and ask `Show the last 5 orders`. It must say the same. **Screenshot.**
+**C. The limit in ChatGPT.** Connect ChatGPT as Manager C too, and ask for the same fourth report. It must be refused too. **Screenshot.**
 
 **D. The upgrade in Claude.** `Upgrade my company to the Pro plan`. Open the link, pay with the test card, go back and ask `What is my plan?` It must say Pro, 3,000 units. **Screenshot.** Ask the same in ChatGPT. **Screenshot.**
 

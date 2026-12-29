@@ -15,7 +15,7 @@ import { importStatusShape } from "./shapes";
 import { envelopeOf, type TenantContext } from "./tenant";
 import { asData } from "./text";
 import { inSpan } from "./trace";
-import { takeJob } from "./usage";
+import { checkEnough, takeJob } from "./usage";
 
 function statusText(s: ImportStatus): string {
   const head = {
@@ -73,6 +73,8 @@ export function registerImportTools(server: McpServer, who: TenantContext, queue
         const priceAt = columns.indexOf("unit_price");
         const noPrice = rows.filter(({ cells }) => priceAt < 0 || !cells[priceAt]).length;
         const units = unitsForImport(rows.length);
+        // Before the question. The second half of the call skips it: takeJob decides there.
+        if (!ctx.mcpReq.inputResponses && !input.confirmation_token) await checkEnough(who, units);
         const stop = await confirm(who, ctx, {
           tool: "bulk_import_orders", input, type: "import",
           happens: `Import ${rows.length} row(s) from the CSV as new orders. Each good row becomes one order, and imported orders cannot be cancelled here. It uses ${units} of your company's ${PLANS[who.plan].units} units a month.` +

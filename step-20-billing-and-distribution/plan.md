@@ -150,6 +150,6 @@ For real customers later, the plan needs another payment company or a business i
 | Step 19's secret files | Not there, and **not needed** | There, and not needed |
 | `.dev.vars.workers-ai`, only for policy search | Look for it in the step folders | It was missing in step 19 at first, then the search data was loaded |
 
-**How we reach a limit without 100 questions:** a third test company on the Free plan asks for reports of four different periods, 25 units each. The fourth or the call after it is refused. Then it upgrades with Stripe's test card. (Changed while building: the first idea was an import of 500 rows, but then the AI would have to copy 500 lines.) Companies A and B stay clean for the other checks.
+**How we reach a limit without 100 questions:** a third test company on the Free plan asks for reports of four different periods, 25 units each. The fourth is refused. Then it upgrades with Stripe's test card. (Changed while building: the first idea was an import of 500 rows, but then the AI would have to copy 500 lines.) Companies A and B stay clean for the other checks.
 
 **Not in this step:** real payments, taxes and invoices, yearly prices, a price for each user, and sending the server to a directory.

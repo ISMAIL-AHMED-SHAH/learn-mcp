@@ -1,7 +1,7 @@
 // Takes units from the company's monthly limit, and says it in words when there are not enough.
 // src/gate.ts takes 1 for every tool call. An import and a report cost more, and take the rest themselves.
 import { env } from "cloudflare:workers";
-import { PLANS, isCostly } from "./plans";
+import { PLANS } from "./plans";
 import { failure, OverPlan, type ToolFailure } from "./results";
 import type { TenantContext } from "./tenant";
 
@@ -34,10 +34,18 @@ export async function takeJob(who: TenantContext, job: string, units: number): P
   if (!taken.ok) throw new OverPlan(limitText(who, units, taken));
 }
 
-// What a person should know before they say yes. null: too small to ask about.
-export async function costQuestion(who: TenantContext, units: number): Promise<string | null> {
-  if (!isCostly(units, who.plan)) return null;
-  const { used } = await who.usage.look();
+// Before a person is asked: nobody should say yes to something that is refused a moment later. This takes nothing.
+// takeJob() still decides, because the units can be gone by the time the answer comes.
+export async function checkEnough(who: TenantContext, units: number): Promise<{ used: number }> {
+  const seen = await who.usage.look();
+  // The call itself is counted already, and its unit is part of the price.
+  if (seen.used - 1 + units > PLANS[who.plan].units) throw new OverPlan(limitText(who, units, seen));
+  return seen;
+}
+
+// What a person should know before they say yes.
+export async function costQuestion(who: TenantContext, units: number): Promise<string> {
+  const { used } = await checkEnough(who, units);
   const { title, units: limit } = PLANS[who.plan];
   return `This uses ${units} of the ${limit} units your company has each month on the ${title} plan. ${used} are used so far.`;
 }

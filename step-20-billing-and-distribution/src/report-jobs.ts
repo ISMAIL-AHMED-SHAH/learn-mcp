@@ -2,7 +2,7 @@
 // it, and put it into words. Both are faces of the same thing: one row in Neon and one Workflow run, with one ID.
 import { ToolError } from "./db";
 import { isAdmin } from "./identity";
-import { unitsForReport } from "./plans";
+import { isCostly, unitsForReport } from "./plans";
 import { APPROVAL_DAYS, type ReportParams } from "./report-workflow";
 import { endReport, findReport, hasOrdersIn, hasUnfinishedReport, insertReport, yearOf, type Line, type Period, type ReportRow } from "./reports";
 import { readSettings } from "./settings";
@@ -48,9 +48,10 @@ export async function lookAtReport({ who, workflow }: ReportJobs, reportId?: str
 // What to ask the person before a report that uses a big part of the month's units. null: nothing to ask, because it
 // is small for this plan, or because this person's report is still unfinished and starting it again costs nothing.
 export async function askBeforeReport({ who }: ReportJobs, period: Period): Promise<string | null> {
-  const cost = await costQuestion(who, unitsForReport(period));
-  if (!cost || (await who.inCompany((query) => hasUnfinishedReport(query, who.orgId, who.userId, period)))) return null;
-  return `Build the ${periodName(period)} sales report. ${cost}`;
+  const units = unitsForReport(period);
+  if (!isCostly(units, who.plan)) return null;
+  if (await who.inCompany((query) => hasUnfinishedReport(query, who.orgId, who.userId, period))) return null;
+  return `Build the ${periodName(period)} sales report. ${await costQuestion(who, units)}`;
 }
 
 // First the row, then the run. The row says who owns the run, so a run without one does nothing. When this

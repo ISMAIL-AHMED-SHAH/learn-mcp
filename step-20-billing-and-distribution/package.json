@@ -1,6 +1,6 @@
 {
   "name": "learn-mcp-step-20",
-  "version": "1.20.0",
+  "version": "1.20.1",
   "description": "Step 20: the sales server with plans, usage limits and Stripe in test mode",
   "main": "index.js",
   "scripts": {
