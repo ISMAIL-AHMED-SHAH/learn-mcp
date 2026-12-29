@@ -1,0 +1,37 @@
+# RELEASE.md: how a version reaches the customers
+
+```text
+merge to main -> tests -> one build per environment -> staging -> smoke test, two companies kept apart
+   Ali approves -> 10 percent of production -> smoke test of that version -> 100 percent -> smoke test
+   (anything fails after the 10 percent: the old version comes back by itself)
+```
+
+It runs only while the repository variable `STEP_21_RELEASES` is `on`. The very first deploy of each environment is made by hand (`SETUP.md`).
+
+## Before a merge
+
+- [ ] `package.json` has a new version, and `CHANGELOG.md` says what changes for a user
+- [ ] A database change only **adds**, and is applied by hand first: `node scripts/migrate.mjs --staging`, later `--production`
+- [ ] A changed tool was tried again in Claude and ChatGPT
+
+## Which version is live?
+
+`npm run release -- production status`, or the page `/version` of the server.
+
+## Rollback
+
+```powershell
+npm run release -- production rollback
+node scripts/smoke.mjs production --version <the ID it printed>
+```
+
+It takes back the code only: not the data, database changes or secrets. Cloudflare refuses it when a Durable Object class was added or removed in between.
+Then fix or revert the change in git, or the next merge releases it again.
+
+## Releases and practice
+
+| Release | Commit | Version | Date | What was seen |
+| --- | --- | --- | --- | --- |
+
+| Practice rollback | Date | From | To | Newer version back |
+| --- | --- | --- | --- | --- |

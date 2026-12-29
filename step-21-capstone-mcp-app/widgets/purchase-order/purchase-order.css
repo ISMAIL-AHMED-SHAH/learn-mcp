@@ -1,0 +1,4 @@
+.sum { text-align: right; margin: 8px 0; }
+.history { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.history b { display: inline-block; min-width: 5.5em; text-transform: capitalize; }
+textarea { width: 100%; margin: 8px 0; padding: 10px; font: 13px/1.5 var(--font-mono, ui-monospace, monospace); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius); resize: vertical; }

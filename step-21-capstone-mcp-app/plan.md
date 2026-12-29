@@ -1,6 +1,6 @@
 # Capstone plan: Stockroom Inventory
 
-**Status: proposed by Claude on 2026-12-29. Ali has not approved it yet.** Nothing is built before that.
+**Status: proposed by Claude and approved by Ali on 2026-12-29.** Nothing was built before that.
 
 ## 1. The product
 

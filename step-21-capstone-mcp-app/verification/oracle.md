@@ -1,0 +1,61 @@
+# The business oracle
+
+The right answers, worked out **without the server**. `npm run oracle` compares them with what the server says.
+Claude suggested the questions and wrote the comparison. The answers must be Ali's own, or the comparison proves only that the server agrees with itself.
+
+**User a** is the admin of company A (sample data `grocery`, PKR). **User b** is the admin of company B (sample data `hardware`, USD).
+Both companies have a product TAPE-48 and orders with the same numbers, so another company's answer would be noticed.
+
+Do this **right after the sample data is loaded**, before anybody records a sale or an order, because questions 2, 3, 4, 10, 12 and 13 ask about the state now.
+
+## The match rule
+
+| Kind | Rule |
+| --- | --- |
+| money | The same to the cent. `1,234.50` and `1234.5` are the same |
+| number | Exactly the same |
+| list | The same product or supplier names in the same order, with a comma between them |
+
+## The cases
+
+Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison refuses to start, and shows nothing.
+
+| # | Question | User | Kind | Answer | How I got it |
+| --- | --- | --- | --- | --- | --- |
+| 1 | How many units did we sell in November 2026, all products together? | a | number |  |  |
+| 2 | How many rolls of TAPE-48 are in stock? | a | number |  |  |
+| 3 | What is the whole stock worth, at the preferred supplier's cost? | a | money |  |  |
+| 4 | How many products are at or below their reorder point? | a | number |  |  |
+| 5 | Which 3 products did we sell most from 1 October to 31 December 2026, in units, biggest first? | a | list, in order |  |  |
+| 6 | What is the total of purchase order 7? | a | money |  |  |
+| 7 | By how much did damage change the stock, all products together? (a minus number) | a | number |  |  |
+| 8 | How many cartons of MILK-1 were delivered in October 2026? | a | number |  |  |
+| 9 | How many units did we sell in September 2026? | a | number |  |  |
+| 10 | What are all open orders worth together (waiting, approved and sent)? | a | money |  |  |
+| 11 | By how much did sales change the stock of SUGAR-50 from 5 October to 2 November 2026, both days included? (a minus number) | a | number |  |  |
+| 12 | Which 2 suppliers have the most stock value, biggest first? | a | list, in order |  |  |
+| 13 | How many rolls of TAPE-48 are in stock? (asked by company B) | b | number |  |  |
+| 14 | How many units did we sell in November 2026? (asked by company B) | b | number |  |  |
+| 15 | What is the total of purchase order 3? (asked by company B) | b | money |  |  |
+
+What they are for: sums over time (1, 14), the state now (2, 3, 4, 10, 12, 13), a ranking (5, 12), one order (6, 15), one reason (7, 8), an empty result (9),
+date edges (11: there were sales on the first and on the last day), and two companies that must not mix (2 with 13, 1 with 14).
+
+## How to work out an answer
+
+Save the raw rows of each company as CSV files. The script lists rows and adds up nothing:
+
+```powershell
+node scripts/oracle-data.mjs <companyId of A> a --staging
+node scripts/oracle-data.mjs <companyId of B> b --staging
+```
+
+Then use Excel:
+
+- `oracle-movements-a.csv` has every change of stock: day, SKU, reason, change. Sold and damaged are minus numbers.
+  - Stock of a product = the sum of `change` for its SKU. A PivotTable with `sku` in Rows and `change` in Values gives all of them.
+  - Units sold = filter `reason` = sold and the days, then sum `change` and leave out the minus.
+- `oracle-products-a.csv` has the reorder point and the preferred supplier with its cost. Stock value = stock x cost, for each product. Running low = stock at or below the reorder point.
+- `oracle-orders-a.csv` has every order line: quantity x cost = the line's total. Open orders are those that are waiting_approval, approved or sent.
+
+Do not ask the server or Claude for an answer. The CSV files are in `.gitignore`.
