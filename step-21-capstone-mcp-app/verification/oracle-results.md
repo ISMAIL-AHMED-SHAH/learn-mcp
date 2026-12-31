@@ -1,6 +1,6 @@
 # The oracle compared with the server
 
-2026-12-31 10:10 UTC. **15 of 15 match.** Made by `npm run oracle`.
+2026-12-31 21:54 UTC. **16 of 16 match.** Made by `npm run oracle`.
 A planted wrong answer, one cent too much, was caught.
 
 | # | Question | As user | Tool | Oracle | Server | Result |
@@ -20,3 +20,4 @@ A planted wrong answer, one cent too much, was caught.
 | 13 | How many rolls of TAPE-48 are in stock? (asked by company B) | b | show_stock | 24 | 24 | match |
 | 14 | How many units did we sell in November 2026? (asked by company B) | b | show_inventory_dashboard | 160 | 160 | match |
 | 15 | What is the total of purchase order 3? (asked by company B) | b | show_purchase_order | 840 | 840 | match |
+| 16 | By how much did we pay more than the usual cost for urgent purchases in December 2026? | a | show_inventory_dashboard | 5640 | 5640 | match |
