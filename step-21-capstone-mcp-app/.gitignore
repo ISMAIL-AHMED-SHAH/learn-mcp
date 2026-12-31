@@ -1,0 +1,6 @@
+# Hyperdrive requests with a database password (scripts/set-app-password.mjs)
+hyperdrive*.json
+# Raw rows for the oracle (scripts/oracle-data.mjs)
+oracle-movements-*.csv
+oracle-products-*.csv
+oracle-orders-*.csv
