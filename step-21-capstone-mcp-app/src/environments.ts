@@ -2,7 +2,7 @@
 // read this file, so a name is never typed twice. No imports on purpose: Node scripts and the Worker both load it.
 
 // THE ONE LINE TO CHANGE for another Cloudflare account: its workers.dev name (SETUP.md, part 2).
-export const WORKERS_DEV = "CHANGE-ME";
+export const WORKERS_DEV = "msmile";
 
 export const ENVIRONMENTS = ["development", "staging", "production"] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];

@@ -12,8 +12,8 @@ const NO_ID = "00000000000000000000000000000000";
 const IDS: Record<Environment, { signInDatabase: string; hyperdrive: string }> = {
   // Only names for local files. Nothing in Cloudflare has them, so development cannot be deployed by accident.
   development: { signInDatabase: "00000000-0000-4000-8000-000000000021", hyperdrive: NO_ID },
-  staging: { signInDatabase: "00000000-0000-0000-0000-000000000000", hyperdrive: NO_ID },
-  production: { signInDatabase: "00000000-0000-0000-0000-000000000000", hyperdrive: NO_ID },
+  staging: { signInDatabase: "5ad1d650-c5e0-40bb-9bac-35d470cb9f25", hyperdrive: "99f561554edf42c2af17f8b3ba69ff37" },
+  production: { signInDatabase: "f086d986-b87b-4908-b260-7def8022b5ca", hyperdrive: "67b5654de2774954b8fe26e5333f2a46" },
 };
 
 // cf dev needs an address here before it starts, but local runs never use it: they connect with

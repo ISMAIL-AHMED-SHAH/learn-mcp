@@ -22,21 +22,21 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 
 | # | Question | User | Kind | Answer | How I got it |
 | --- | --- | --- | --- | --- | --- |
-| 1 | How many units did we sell in November 2026, all products together? | a | number |  |  |
-| 2 | How many rolls of TAPE-48 are in stock? | a | number |  |  |
-| 3 | What is the whole stock worth, at the preferred supplier's cost? | a | money |  |  |
-| 4 | How many products are at or below their reorder point? | a | number |  |  |
-| 5 | Which 3 products did we sell most from 1 October to 31 December 2026, in units, biggest first? | a | list, in order |  |  |
-| 6 | What is the total of purchase order 7? | a | money |  |  |
-| 7 | By how much did damage change the stock, all products together? (a minus number) | a | number |  |  |
-| 8 | How many cartons of MILK-1 were delivered in October 2026? | a | number |  |  |
-| 9 | How many units did we sell in September 2026? | a | number |  |  |
-| 10 | What are all open orders worth together (waiting, approved and sent)? | a | money |  |  |
-| 11 | By how much did sales change the stock of SUGAR-50 from 5 October to 2 November 2026, both days included? (a minus number) | a | number |  |  |
-| 12 | Which 2 suppliers have the most stock value, biggest first? | a | list, in order |  |  |
-| 13 | How many rolls of TAPE-48 are in stock? (asked by company B) | b | number |  |  |
-| 14 | How many units did we sell in November 2026? (asked by company B) | b | number |  |  |
-| 15 | What is the total of purchase order 3? (asked by company B) | b | money |  |  |
+| 1 | How many units did we sell in November 2026, all products together? | a | number | 741 | Filtered November and sold, added the change column, ignored the minus sign |
+| 2 | How many rolls of TAPE-48 are in stock? | a | number | 19 | Added all stock changes for TAPE-48 |
+| 3 | What is the whole stock worth, at the preferred supplier's cost? | a | money | 518383 | Stock x unit cost for each product, then added all products |
+| 4 | How many products are at or below their reorder point? | a | number | 6 | Marked products with stock at or below the reorder point as 1, then added them |
+| 5 | Which 3 products did we sell most from 1 October to 31 December 2026, in units, biggest first? | a | list, in order | UHT Milk 1 L, Iodised Salt 1 kg, Cooking Oil 5 L | Added units sold per product and picked the top 3 |
+| 6 | What is the total of purchase order 7? | a | money | 363600 | Quantity x unit cost for both lines of order 7, then added them |
+| 7 | By how much did damage change the stock, all products together? (a minus number) | a | number | -9 | Filtered reason = damaged and added the change column |
+| 8 | How many cartons of MILK-1 were delivered in October 2026? | a | number | 240 | Filtered MILK-1, delivery and October |
+| 9 | How many units did we sell in September 2026? | a | number | 0 | The data has no September rows |
+| 10 | What are all open orders worth together (waiting, approved and sent)? | a | money | 561140 | Added the line totals of all open orders |
+| 11 | By how much did sales change the stock of SUGAR-50 from 5 October to 2 November 2026, both days included? (a minus number) | a | number | -20 | Added SUGAR-50 sales from 5 October to 2 November |
+| 12 | Which 2 suppliers have the most stock value, biggest first? | a | list, in order | Punjab Mills, Lucky Traders | Added stock value per supplier and picked the top 2 |
+| 13 | How many rolls of TAPE-48 are in stock? (asked by company B) | b | number | 24 | Added all stock changes for TAPE-48 in company B's file |
+| 14 | How many units did we sell in November 2026? (asked by company B) | b | number | 160 | Filtered company B's sales for November and added them |
+| 15 | What is the total of purchase order 3? (asked by company B) | b | money | 840 | Quantity x unit cost for each line of order 3, then added them |
 
 What they are for: sums over time (1, 14), the state now (2, 3, 4, 10, 12, 13), a ranking (5, 12), one order (6, 15), one reason (7, 8), an empty result (9),
 date edges (11: there were sales on the first and on the last day), and two companies that must not mix (2 with 13, 1 with 14).
