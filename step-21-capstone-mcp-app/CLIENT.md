@@ -9,7 +9,7 @@ The client agreed that this is public course work.
 | --- | --- |
 | Name, or how they want to be called | Akram Jadoon / Keamari Fast Foods |
 | Real shop, or a classmate who plays one | Real shop/restaurant |
-| What they sell, how many products, how many people | They sell Pizza and Fast Foods |
+| What they sell, how many products, how many people | They sell pizza and fast food. 12 people work there, with the cashier and the riders. Number of products: still to ask |
 | Date of the talk | 12-31-2026 |
 
 Ask first: "May I write down what you say and put it in my public course work?" Leave out phone numbers, prices and names they do not want to show.
@@ -71,7 +71,7 @@ Ask, then listen. Do not show the app yet.
 
 **What it does not do:** it sends nothing to suppliers by itself, it books whole deliveries only, it is not connected to your till, and it does no accounting.
 
-**Price:** first two weeks free, then **2,000 rupees a month**, the sum the client named. Setup with your product list is included. You need no paid AI plan to start: [Claude's free plan allows one custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), and this app is one. The free plan has a limit on messages, so we look at that in the trial.
+**Price:** first two weeks free, then **2,000 rupees a month**, the sum the client named. It covers everybody who works there. Setup with your product list is included. You need no paid AI plan to start: [Claude's free plan allows one custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), and this app is one. The free plan has a limit on messages, so we look at that in the trial.
 
 **First step:** one count of the shelves and two weeks with your real products. Then you decide.
 
