@@ -37,7 +37,7 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 | 13 | How many rolls of TAPE-48 are in stock? (asked by company B) | b | number | 24 | Added all stock changes for TAPE-48 in company B's file |
 | 14 | How many units did we sell in November 2026? (asked by company B) | b | number | 160 | Filtered company B's sales for November and added them |
 | 15 | What is the total of purchase order 3? (asked by company B) | b | money | 840 | Quantity x unit cost for each line of order 3, then added them |
-| 16 | By how much did we pay more than the usual cost for urgent purchases in December 2026? | a | money |  |  |
+| 16 | By how much did we pay more than the usual cost for urgent purchases in December 2026? | a | money | 5640 | oracle-movements-a.csv: reason = urgent_purchase, December 2026. Extra = paid_total - (change x unit_cost from oracle-products-a.csv). TEA-1: 20400 - (12 x 1480) = 2640. OIL-5: 29500 - (10 x 2650) = 3000. Total = 5640. |
 
 What they are for: sums over time (1, 14), the state now (2, 3, 4, 10, 12, 13), a ranking (5, 12), one order (6, 15), one reason (7, 8), an empty result (9),
 date edges (11: there were sales on the first and on the last day), and two companies that must not mix (2 with 13, 1 with 14),
