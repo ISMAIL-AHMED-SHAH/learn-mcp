@@ -1,15 +1,15 @@
 # CLIENT.md: the client's words
 
-**Nothing here is filled in yet.** Only Ali can do it, after a real talk. Claude must not invent an answer.
+**Section 2 is filled in from a talk with a real client. The rest is not complete yet.** Only Ali can fill it in, after a real talk. Claude must not invent an answer.
 
 ## 1. The client
 
 | | |
 | --- | --- |
-| Name, or how they want to be called | |
-| Real shop, or a classmate who plays one | |
-| What they sell, how many products, how many people | |
-| Date of the talk | |
+| Name, or how they want to be called | Akram Jadoon / Keamari Fast Foods |
+| Real shop, or a classmate who plays one | Real shop/restaurant |
+| What they sell, how many products, how many people | They sell Pizza and Fast Foods |
+| Date of the talk | 12-31-2026 |
 
 Ask first: "May I write down what you say and put it in my public course work?" Leave out phone numbers, prices and names they do not want to show.
 
@@ -30,9 +30,20 @@ Ask, then listen. Do not show the app yet.
 11. If this saved you time every week, what would it be worth to you a month?
 12. What would make you say no?
 
-| # | What they said, in their words |
-| --- | --- |
-| | |
+| # | Question | What they said, in their words |
+| --- | --- | --- |
+| 1 | How do you know today what is in stock? (Paper, Excel, memory?) | From memory. |
+| 2 | Tell me about the last time something ran out. What did it cost you? | An item ran out today, and we had to buy it urgently at a higher price. This affects our customers. |
+| 3 | Tell me about the last time you ordered too much, or the same thing twice. | It happens often. Then we order less in the next order. |
+| 4 | How do you decide that it is time to reorder? Who decides how many? | We order daily. As the owner, I decide myself. |
+| 5 | Who may order? Is there an amount above which you want to be asked first? | The purchaser also places orders. If an order is above 80k, it needs my approval. |
+| 6 | How do you send an order to a supplier: phone, WhatsApp, email? | WhatsApp. |
+| 7 | What do you do when a delivery is late, or only a part of it comes? *(Our app books whole orders only.)* | We buy on an urgent basis at the commercial price to keep the work going. This is separate from the normal order. |
+| 8 | Do you count the shelves? How often, and what happens when the number is wrong? | If the count is wrong, we count again and match it with the sales. |
+| 9 | Who in your shop would use this, on which phone or computer? Do they use Claude or ChatGPT? | The cashier will use it on a laptop, and I will also use it on my phone. |
+| 10 | In which language do your people write? *(Try one question in Urdu or Roman Urdu in the demo.)* | Roman Urdu. |
+| 11 | If this saved you time every week, what would it be worth to you a month? | 2,000 rupees. |
+| 12 | What would make you say no? | The app is not tested yet, so it is on a trial basis. We cannot fully trust it right now. If it works well, it is welcome. |
 
 ## 3. What changes because of the talk
 
