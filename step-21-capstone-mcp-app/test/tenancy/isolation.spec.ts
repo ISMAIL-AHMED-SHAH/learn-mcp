@@ -20,7 +20,7 @@ afterAll(() => teardownTenancyData(world));
 beforeEach(() => freshData(world));
 
 // Every tool that reads company data, with input that shows as much as possible.
-const DASHBOARDS = [["kpis", "running_low", "sold_by_month", "top_products"], ["value_by_supplier", "open_orders", "draft"]];
+const DASHBOARDS = [["kpis", "running_low", "sold_by_month", "top_products"], ["value_by_supplier", "open_orders", "urgent_buying", "draft"]];
 const READS: [string, Record<string, unknown>][] = [
   ["show_stock", { limit: 50 }], ["show_stock", { show: "running_low" }], ["show_stock", { supplier: "Lucky" }],
   ...DASHBOARDS.map((blocks): [string, Record<string, unknown>] => ["show_inventory_dashboard", { blocks, from_date: "2026-10-01", to_date: "2026-12-31" }]),
@@ -48,6 +48,7 @@ async function poison(org: string): Promise<void> {
   await run("update public.supplier_products set unit_cost = 66666 where org_id = $1");
   await run("insert into public.stock_movements (org_id, product_id, change, reason, note, user_id) select $1, id, 55555, 'returned_by_customer', 'POISON', 'u-erin' from public.products where org_id = $1");
   await run("insert into public.stock_movements (org_id, product_id, change, reason, note, user_id) select $1, id, -44, 'sold', 'POISON', 'u-erin' from public.products where org_id = $1");
+  await run("insert into public.stock_movements (org_id, product_id, change, reason, note, user_id, at, paid_total, normal_unit_cost) select $1, id, 7, 'urgent_purchase', 'POISON', 'u-erin', '2026-12-16T12:00+05', 98765, 1 from public.products where org_id = $1");
   await run("update public.purchase_orders set note = 'POISON', status = 'waiting_approval', approved_by = null, approved_at = null, sent_by = null, sent_at = null where org_id = $1 and status in ('approved', 'sent')");
   await run("insert into public.purchase_orders (org_id, order_no, supplier_id, status, note, created_by) select $1, 900, min(id), 'waiting_approval', 'POISON', 'u-erin' from public.suppliers where org_id = $1");
   await run("insert into public.purchase_order_lines (org_id, order_no, product_id, quantity, unit_cost) select $1, 900, min(id), 33333, 5 from public.products where org_id = $1");

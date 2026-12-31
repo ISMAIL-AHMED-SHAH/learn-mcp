@@ -7,7 +7,7 @@ const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
 const [orgId, name] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 if (!/^[A-Za-z0-9_-]{1,64}$/.test(orgId ?? "") || !["a", "b"].includes(name)) throw new Error("Usage: node scripts/oracle-data.mjs <companyId> a|b [--staging|--production]");
 const files = {
-  [`oracle-movements-${name}.csv`]: `select to_char(m.at at time zone 'Asia/Karachi', 'YYYY-MM-DD') as day, p.sku, p.name as product, m.reason, m.change, m.order_no
+  [`oracle-movements-${name}.csv`]: `select to_char(m.at at time zone 'Asia/Karachi', 'YYYY-MM-DD') as day, p.sku, p.name as product, m.reason, m.change, m.order_no, m.paid_total
     from stock_movements m join products p on p.org_id = m.org_id and p.id = m.product_id where m.org_id = '${orgId}' order by m.at, p.sku`,
   [`oracle-products-${name}.csv`]: `select p.sku, p.name as product, p.reorder_point, p.reorder_quantity, s.name as preferred_supplier, sp.unit_cost
     from products p left join supplier_products sp on sp.org_id = p.org_id and sp.product_id = p.id and sp.preferred left join suppliers s on s.org_id = sp.org_id and s.id = sp.supplier_id

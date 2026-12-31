@@ -37,9 +37,11 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 | 13 | How many rolls of TAPE-48 are in stock? (asked by company B) | b | number | 24 | Added all stock changes for TAPE-48 in company B's file |
 | 14 | How many units did we sell in November 2026? (asked by company B) | b | number | 160 | Filtered company B's sales for November and added them |
 | 15 | What is the total of purchase order 3? (asked by company B) | b | money | 840 | Quantity x unit cost for each line of order 3, then added them |
+| 16 | By how much did we pay more than the usual cost for urgent purchases in December 2026? | a | money |  |  |
 
 What they are for: sums over time (1, 14), the state now (2, 3, 4, 10, 12, 13), a ranking (5, 12), one order (6, 15), one reason (7, 8), an empty result (9),
-date edges (11: there were sales on the first and on the last day), and two companies that must not mix (2 with 13, 1 with 14).
+date edges (11: there were sales on the first and on the last day), and two companies that must not mix (2 with 13, 1 with 14),
+and the client's own question, what running out costs (16).
 
 ## How to work out an answer
 
@@ -55,6 +57,7 @@ Then use Excel:
 - `oracle-movements-a.csv` has every change of stock: day, SKU, reason, change. Sold and damaged are minus numbers.
   - Stock of a product = the sum of `change` for its SKU. A PivotTable with `sku` in Rows and `change` in Values gives all of them.
   - Units sold = filter `reason` = sold and the days, then sum `change` and leave out the minus.
+  - Urgent purchases = filter `reason` = urgent_purchase and the days. For each row: `paid_total` minus `change` x the usual cost from `oracle-products-a.csv`. Then add the rows.
 - `oracle-products-a.csv` has the reorder point and the preferred supplier with its cost. Stock value = stock x cost, for each product. Running low = stock at or below the reorder point.
 - `oracle-orders-a.csv` has every order line: quantity x cost = the line's total. Open orders are those that are waiting_approval, approved or sent.
 

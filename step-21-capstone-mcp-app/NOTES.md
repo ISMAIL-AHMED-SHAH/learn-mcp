@@ -1,5 +1,4 @@
-Live server: not deployed yet
-<!-- After the first deploy, line 1 becomes: Live server: https://learn-mcp-step-21.<name>.workers.dev/mcp -->
+Live server: https://learn-mcp-step-21.msmile.workers.dev/mcp
 
 # Step 21 notes: Stockroom Inventory
 
@@ -55,13 +54,18 @@ Everything else was left out. `plan.md`, section 4, has the reason for each one.
 - A supplier's minimum order is a warning, not a stop. Sometimes the supplier agrees on the phone.
 - One more tool, `save_reorder_form`. Only the open form can use it.
 
+## What the client changed
+
+I talked to a real restaurant (`CLIENT.md`). When something runs out, they buy it in the market at a higher price, and the plan had nothing for that. So the server now records an urgent purchase with the money paid, and the dashboard shows the extra cost. Part deliveries and a link to WhatsApp were left out: copying the text is enough for now.
+
 ## What is weaker than it should be
 
 - One delivery books a whole order. A part delivery needs a correction by hand.
 - A manager may approve their own order.
 - There is no email: an invitation is a link that somebody passes on, and a lost password needs me.
 - Products come in one by one, or by a script at setup.
-- (what the live test and the client find)
+- An urgent purchase is recorded after it happened, so the approval limit does not stop it. The dashboard and the log show it.
+- (what the live test and the demo find)
 
 ## Evaluation results
 
@@ -73,7 +77,7 @@ Everything else was left out. `plan.md`, section 4, has the reason for each one.
 
 ## The price
 
-**$49 a month for one company with up to 10 people**, by invoice. All customers together cost about $25 a month: $5 for Cloudflare Workers Paid and about $19 for a small Neon database that is awake all month. So one customer pays for it. (What the client said about the price.)
+**$49 a month for one company with up to 10 people**, by invoice. All customers together cost about $25 a month: $5 for Cloudflare Workers Paid and about $19 for a small Neon database that is awake all month. So one customer pays for it. The first client offered 2,000 rupees, about $7. I take that as the price for the first shop: the trial fits into the free plans, and four shops at that price pay for the paid plans.
 
 ## Demo script (up to three minutes)
 

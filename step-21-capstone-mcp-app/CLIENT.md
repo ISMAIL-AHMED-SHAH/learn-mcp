@@ -1,6 +1,7 @@
 # CLIENT.md: the client's words
 
-**Section 2 is filled in from a talk with a real client. The rest is not complete yet.** Only Ali can fill it in, after a real talk. Claude must not invent an answer.
+**Sections 1 and 2 and the sentences in section 5 are the client's own, from a talk with Ali on 31 December 2026.** Claude wrote sections 3 and 4 and the checks in section 5 from them. Section 6 waits for the demo.
+The client agreed that this is public course work.
 
 ## 1. The client
 
@@ -49,19 +50,34 @@ Ask, then listen. Do not show the app yet.
 
 | They need | The plan had | Decision |
 | --- | --- | --- |
-| | | |
+| When something runs out, they buy it in the market at a higher price (2, 7) | Only deliveries from suppliers | **Built in 1.1.0.** `record_stock_movement` takes an urgent purchase with the money paid, and the dashboard shows how much more it cost than the usual supplier |
+| The stock is in the owner's memory (1) | Stock table, count correction | Kept. The first job of the trial is one count of the shelves |
+| The owner decides on orders every day (4) | A weekly review | Kept. "Kya cheez khatam hone wali hai?" works on any day. No new part |
+| The purchaser orders, the owner approves above 80,000 rupees (5) | An approval limit for each company | Kept. The limit is set to 80,000 for this company, and the purchaser is a member, not a manager |
+| Orders go out on WhatsApp (6) | The app writes the text, a person sends it | Kept. They copy the text into WhatsApp. The app still sends nothing by itself |
+| Sometimes only a part of a delivery comes (7) | Whole deliveries only | Not built. Receive the order and correct the count. If it happens every week in the trial, it is the next thing to build |
+| They count again when a number is wrong (8) | Count correction, and every change with a name and a time | Kept |
+| A cashier on a laptop, the owner and his brothers on phones (9) | Screens that fit a narrow chat | Kept. Tried on their own devices in the trial |
+| Roman Urdu (10) | English prompts | Three of the 25 test prompts are now in Roman Urdu |
+| No trust yet (12) | Two free weeks | Kept. During the trial they go on ordering as they do today, and compare |
 
 ## 4. The proposal
 
-**Problem:** (from the talk)
+**For:** Keamari Fast Foods
 
-**What you get:** your stock, suppliers and orders in Claude or ChatGPT. Ask "what is running low", press one button to reorder, and approve big orders in the chat. Every change has a name and a time.
+**Problem:** The stock is in the owner's memory. When something runs out, it is bought in a hurry at a higher price, and customers notice it. Too much is ordered often too.
 
-**What it does not do:** it sends nothing to suppliers by itself, it books whole deliveries only, and it does no accounting.
+**What you get:** your stock, suppliers and orders in Claude or ChatGPT, in Roman Urdu. Ask "Kya cheez khatam hone wali hai?", prepare the order, and copy the text into WhatsApp. An order above 80,000 rupees waits for the owner. Every change has a name and a time, and you see what urgent buying costs you.
 
-**Price:** first idea $49 a month for one company with up to 10 people, by invoice. Setup with your product list is included.
+**What it does not do:** it sends nothing to suppliers by itself, it books whole deliveries only, it is not connected to your till, and it does no accounting.
 
-**First step:** two weeks with your real products, free. Then you decide.
+**Price:** first two weeks free, then **2,000 rupees a month**, the sum the client named. Setup with your product list is included. You need no paid AI plan to start: [Claude's free plan allows one custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), and this app is one. The free plan has a limit on messages, so we look at that in the trial.
+
+**First step:** one count of the shelves and two weeks with your real products. Then you decide.
+
+### What the price means for us
+
+2,000 rupees are about $7 (276 rupees for a dollar, [end of December 2026](https://www.brecorder.com/news/40455561)). The paid plans cost about $24 a month for all customers together (`plan.md`, section 8), so **four customers at this price** cover them. The trial and one small shop can stay on the free plans, at $0. For later customers the first idea stays $49 a month, but nobody has agreed to it yet.
 
 ## 5. Five acceptance tests, in the client's words
 
@@ -69,13 +85,11 @@ Ask, then listen. Do not show the app yet.
 
 | # | In the client's words | How we check it | Result | Date |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
-
-Tests with a number in them also become cases in `verification/oracle.md` and `verification/cases.json`.
+| 1 | "Jab ye waqai mera time bachaye." (When it really saves my time) | Time the daily question "what must we buy?" for three days as today, then for three days with the app. The app must be faster | Not tested yet | |
+| 2 | "Jab mujhe lage ke is se mera kaam behtar hoga." (When I feel that my work gets better) | Count how often something ran out. Fewer times in week 2 than in week 1, and the owner says yes | Not tested yet | |
+| 3 | "Jab mujhe is ke use karne se revenue mein improvement nazar aaye." (When I see better revenue) | Two weeks are too short to prove revenue. We check what we can: the extra cost of urgent buying is lower in week 2 than in week 1 (dashboard, urgent buying). The sum itself is checked by case 16 in `verification/oracle.md` | Not tested yet | |
+| 4 | "Jab ye mera extra kharcha na karwaye." (When it causes me no extra costs) | One fixed price. The owner and the cashier work through the trial without paying for Claude or ChatGPT | Not tested yet | |
+| 5 | "Jab ye mere restaurant ke computer, laptop aur mere aur mere bhaiyon ke phone par proper kaam kare." (When it works properly on our computer, laptop and phones) | On each device: ask what is running low, record a sale, open an order. All three must work | Not tested yet | |
 
 ## 6. The demo
 

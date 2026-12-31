@@ -64,6 +64,17 @@ function Draw({ block: b, data: { currency, period } }: { block: BlockData; data
           {b.rows.length ? <OrderRows rows={b.rows} currency={currency} /> : <p className="note">No order is open.</p>}
         </Block>
       );
+    case "urgent_buying":
+      if (!b.purchases) return <Block title="Urgent buying" note={days}><p className="note">Nothing was bought in the market.</p></Block>;
+      return (
+        <Block title="Urgent buying" note={days}>
+          <KpiRow items={[
+            { title: b.paid_more < 0 ? "Paid less than usual" : "Paid more than usual", value: money(Math.abs(b.paid_more), currency), note: `${money(b.paid_more_before, currency)} in the days before` },
+            { title: "Paid in the market", value: money(b.paid, currency), note: `${whole(b.purchases)} purchase${b.purchases === 1 ? "" : "s"}${b.not_compared ? `, ${whole(b.not_compared)} without a usual cost` : ""}` },
+          ]} />
+          <Ranking rows={b.rows} show={(n) => money(n, currency)} />
+        </Block>
+      );
     case "draft":
       return <Draft draft={b.draft} />;
     default:

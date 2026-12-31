@@ -4,3 +4,4 @@
 .behind summary { padding: 4px 0; font-weight: 400; font-size: 13px; color: var(--ink-soft); }
 .line-end { text-align: right; margin: 8px 0; }
 .block > p { margin-bottom: 6px; }
+.kpis + * { margin-top: 12px; }

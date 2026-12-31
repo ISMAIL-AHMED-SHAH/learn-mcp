@@ -13,5 +13,6 @@
   {"id": 12, "question": "Which 2 suppliers have the most stock value, biggest first?", "user": "a", "tool": "show_inventory_dashboard", "arguments": {"blocks": ["value_by_supplier"]}, "value": "blocks.0.rows.*.label", "match": "list", "first": 2},
   {"id": 13, "question": "How many rolls of TAPE-48 are in stock? (asked by company B)", "user": "b", "tool": "show_stock", "arguments": {"search": "TAPE-48"}, "value": "products.0.in_stock", "match": "number"},
   {"id": 14, "question": "How many units did we sell in November 2026? (asked by company B)", "user": "b", "tool": "show_inventory_dashboard", "arguments": {"blocks": ["kpis"], "from_date": "2026-11-01", "to_date": "2026-11-30"}, "value": "blocks.0.units_sold", "match": "number"},
-  {"id": 15, "question": "What is the total of purchase order 3? (asked by company B)", "user": "b", "tool": "show_purchase_order", "arguments": {"order_no": 3}, "value": "total", "match": "money"}
+  {"id": 15, "question": "What is the total of purchase order 3? (asked by company B)", "user": "b", "tool": "show_purchase_order", "arguments": {"order_no": 3}, "value": "total", "match": "money"},
+  {"id": 16, "question": "By how much did we pay more than the usual cost for urgent purchases in December 2026?", "user": "a", "tool": "show_inventory_dashboard", "arguments": {"blocks": ["urgent_buying"], "from_date": "2026-12-01", "to_date": "2026-12-31"}, "value": "blocks.0.paid_more", "match": "money"}
 ]

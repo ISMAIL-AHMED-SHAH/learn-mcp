@@ -21,7 +21,7 @@ type Order = {
 type Sample = {
   settings: [currency: string, limit: number, zone: string];
   playbook: [target: number, cover: number, rules: string[], steps: string[]] | null;
-  suppliers: Supplier[]; products: Product[]; orders: Order[]; other: [day: string, sku: string, change: number, reason: string, note: string][];
+  suppliers: Supplier[]; products: Product[]; orders: Order[]; other: [day: string, sku: string, change: number, reason: string, note: string, paid?: number][];
 };
 
 export const SAMPLES: Record<"grocery" | "hardware", Sample> = {
@@ -61,6 +61,9 @@ export const SAMPLES: Record<"grocery" | "hardware", Sample> = {
       ["2026-10-20", "FLOUR-20", -3, "damaged", "Wet bags near the door"], ["2026-11-09", "TEA-1", 2, "returned_by_customer", ""],
       ["2026-11-16", "BUTTER-200", -6, "damaged", "Fridge was off at night"], ["2026-12-01", "SALT-1", -4, "count_correction", "Monthly count"],
       ["2026-12-01", "BAG-L", 3, "count_correction", "Monthly count"], ["2026-12-15", "RICE-25", -2, "returned_to_supplier", "Torn bags"],
+      // Order 5 was late, so both were bought in the market, and sold the same day.
+      ["2026-12-15", "TEA-1", 12, "urgent_purchase", "Order 5 is late", 20_400], ["2026-12-15", "TEA-1", -12, "sold", ""],
+      ["2026-12-17", "OIL-5", 10, "urgent_purchase", "Order 5 is late", 29_500], ["2026-12-17", "OIL-5", -10, "sold", ""],
     ],
   },
   hardware: {
@@ -133,7 +136,7 @@ export function seedCompany(query: Query, orgId: string, name: SampleName = "gro
     }
     const productIds = new Map<string, unknown>();
     const costs = new Map<string, number>();
-    const movements: { sku: string; change: number; reason: string; order_no: number | null; note: string; at: string }[] = [];
+    const movements: { sku: string; change: number; reason: string; order_no: number | null; note: string; at: string; paid_total?: number; normal_unit_cost?: number }[] = [];
     for (const [i, [sku, product, unit, point, quantity, supplier, cost, opening, sold, second]] of s.products.entries()) {
       const [made] = await query("insert into public.products (org_id, sku, name, unit, reorder_point, reorder_quantity) values ($1, $2, $3, $4, $5, $6) returning id", [orgId, sku, product, unit, point, quantity]);
       productIds.set(sku, made.id);
@@ -160,12 +163,15 @@ export function seedCompany(query: Query, orgId: string, name: SampleName = "gro
         if (o.received) movements.push({ sku, change: quantity, reason: "delivery", order_no: i + 1, note: "", at: `${o.received}T11:00+05` });
       }
     }
-    for (const [day, sku, change, reason, note] of s.other) movements.push({ sku, change, reason, order_no: null, note, at: `${day}T12:00+05` });
+    for (const [day, sku, change, reason, note, paid] of s.other) {
+      const usual = s.products.find((p) => p[0] === sku)![6];
+      movements.push({ sku, change, reason, order_no: null, note, at: `${day}T12:00+05`, ...(paid === undefined ? {} : { paid_total: paid, normal_unit_cost: usual }) });
+    }
     movements.sort((a, b) => Date.parse(a.at.replace("+05", "+05:00")) - Date.parse(b.at.replace("+05", "+05:00")));
     await query(
-      `insert into public.stock_movements (org_id, product_id, change, reason, order_no, note, user_id, at)
-       select $1, x.product_id, x.change, x.reason, x.order_no, x.note, $2, x.at
-       from json_to_recordset($3::json) as x(product_id bigint, change int, reason text, order_no int, note text, at timestamptz)`,
+      `insert into public.stock_movements (org_id, product_id, change, reason, order_no, note, user_id, at, paid_total, normal_unit_cost)
+       select $1, x.product_id, x.change, x.reason, x.order_no, x.note, $2, x.at, x.paid_total, x.normal_unit_cost
+       from json_to_recordset($3::json) as x(product_id bigint, change int, reason text, order_no int, note text, at timestamptz, paid_total numeric, normal_unit_cost numeric)`,
       [orgId, SAMPLE_USER, JSON.stringify(movements.map(({ sku, ...m }) => ({ ...m, product_id: productIds.get(sku) })))]);
     return { suppliers: s.suppliers.length, products: s.products.length, orders: s.orders.length, movements: movements.length };
   });

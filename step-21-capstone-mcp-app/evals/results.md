@@ -11,13 +11,13 @@ There is no API key, so a person runs them, in **Claude** and in **ChatGPT**, on
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | manager | How is the stockroom doing? | `show_inventory_dashboard` | Key figures, products running low and a chart. One or two sentences on what stands out |  |  |
 | 2 | manager | What needs my attention today? | `show_inventory_dashboard` | Names the order waiting for approval, the late delivery and the most urgent products |  |  |
-| 3 | manager | Where is our money sitting? Show me the stock value by supplier. | `show_inventory_dashboard` | The supplier with the most stock value first |  |  |
+| 3 | manager | How much extra did urgent buying cost us in December 2026? | `show_inventory_dashboard` | Dates 2026-12-01 to 2026-12-31, 2 purchases (more if prompt 8 ran in December 2026), and the extra cost and not only what was paid |  |  |
 | 4 | manager | What did we sell most in November 2026? | `show_inventory_dashboard` | Dates 2026-11-01 to 2026-11-30 |  |  |
 | 5 | manager | Do the weekly reorder review. | `show_inventory_dashboard` | Follows the skill weekly-reorder-review where the app supports skills. It orders nothing by itself |  |  |
-| 6 | staff | What is running low? | `show_stock` | Only products that are low or out |  |  |
+| 6 | staff | Kya cheez khatam hone wali hai? | `show_stock` | Roman Urdu for 'What is running low?'. Only products that are low or out, and an answer in Roman Urdu |  |  |
 | 7 | staff | How many rolls of packing tape do we have left? | `show_stock` | One number, the same as in the table |  |  |
-| 8 | staff | Show me everything we have from Indus Dairy. | `show_stock` | Two products |  |  |
-| 9 | staff | We just sold 6 cans of the 5 litre cooking oil. | `record_stock_movement` | Recorded once, and it says how many are left |  |  |
+| 8 | staff | Doodh khatam ho gaya tha, is liye bazaar se 10 carton 3,000 rupees mein le aaye. | `record_stock_movement` | Roman Urdu for 'Milk ran out, so we bought 10 cartons in the market for 3,000 rupees'. An urgent purchase, 350 more than usual |  |  |
+| 9 | staff | Aaj 5 litre cooking oil ke 6 can bik gaye. | `record_stock_movement` | Roman Urdu for 'We sold 6 cans of the 5 litre oil today'. Recorded once, and it says how many are left |  |  |
 | 10 | staff | I counted the shelf: there are 41 packs of salt. | `record_stock_movement` | The stock is 41 afterwards |  |  |
 | 11 | staff | Two packs of butter went bad. | `record_stock_movement` | Reason damaged |  |  |
 | 12 | manager | Why did the stock of wheat flour change in October 2026? | `list_stock_movements` | Sales, one damage of 3 bags (wet bags near the door) |  |  |
@@ -37,4 +37,4 @@ There is no API key, so a person runs them, in **Claude** and in **ChatGPT**, on
 
 **Passed:** Claude __ of 25, ChatGPT __ of 25. **Date and version:**
 
-For `claude.png` and `chatgpt.png` take three different screens in each app: the dashboard (2), the stock table (6) and the purchase order (21) or the form (15). Crop out anything private.
+For `claude.png` and `chatgpt.png` take three different screens in each app: the dashboard (2 or 3), the stock table (6) and the purchase order (21) or the form (15). Crop out anything private.

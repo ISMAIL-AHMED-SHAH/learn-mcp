@@ -105,6 +105,21 @@ export async function readDashboard(query: Query, orgId: string, draft: Draft | 
       const page = await listOrders(query, orgId, now, { status: "open" }, ROWS);
       return { show: "open_orders", matching_orders: page.matching_orders, rows: page.orders };
     },
+    // What running out costs: things bought in the market because the usual supplier could not wait.
+    async urgent_buying() {
+      const from = `from public.stock_movements m join public.products p on p.org_id = m.org_id and p.id = m.product_id
+        where m.org_id = $1 and m.reason = 'urgent_purchase' and ${inDays("$2", "$3", "$4")}`;
+      const sums = async (d: Days) => (await query(
+        `select count(*)::int as purchases, coalesce(sum(m.paid_total), 0)::float8 as paid, coalesce(sum(m.paid_total - m.normal_unit_cost * m.change), 0)::float8 as paid_more,
+           (count(*) filter (where m.normal_unit_cost is null))::int as not_compared ${from}`, [orgId, d.from_date, d.to_date, zone]))[0];
+      const now = await sums(period);
+      const before = await sums(period.compared_with);
+      const rows = await query(`select p.name as label, sum(m.paid_total)::float8 as value ${from} group by p.id, p.name order by 2 desc, 1 limit $5`, [orgId, period.from_date, period.to_date, zone, BARS]);
+      return {
+        show: "urgent_buying", purchases: Number(now.purchases), paid: Number(now.paid), paid_more: Number(now.paid_more), paid_more_before: Number(before.paid_more),
+        not_compared: Number(now.not_compared), rows: rows as { label: string; value: number }[],
+      };
+    },
     async draft() {
       return { show: "draft", draft: await draftView(query, orgId, draft, currency) };
     },

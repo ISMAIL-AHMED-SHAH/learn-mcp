@@ -20,6 +20,8 @@ The aim of this plan is a **small** app. The grade is for good judgment, and an 
 
 The interview (section 9) can change this table. Then we change the plan, not only the text.
 
+**After the interview, 31 December 2026** (`CLIENT.md`, section 3): one need was missing. When something runs out, the client buys it in the market at a higher price. Version 1.1.0 records such an urgent purchase and shows its extra cost.
+
 ## 3. The core rows
 
 | Core row | How |

@@ -37,6 +37,28 @@ describe("recording a change", () => {
     expect(await stockOf(world, "SUGAR-50")).toBe(start - 2 - 1 + 3 - 1);
   });
 
+  it("an urgent purchase adds stock and keeps what it cost more, also after the usual cost changes", async () => {
+    const start = await stockOf(world, "MILK-1");
+    const buying = async () => (await callTool(alice, "show_inventory_dashboard", { blocks: ["urgent_buying"], period: "this_month" })).structuredContent!.blocks[0];
+    const before = await buying();
+    const r = await record(bob, "MILK-1", "urgent_purchase", { quantity: 10, paid_total: 3000.1 });
+    expect(r.structuredContent).toMatchObject({ change: 10, in_stock: start + 10, paid_more: 350.1 }); // 3,000.10 - 10 x 265
+    await asCompany(world.shared.query, A, "update public.supplier_products set unit_cost = 1 where org_id = $1", [A]);
+    const after = await buying();
+    expect(after.purchases).toBe(before.purchases + 1);
+    expect(after.paid).toBeCloseTo(before.paid + 3000.1, 2);
+    expect(after.paid_more).toBeCloseTo(before.paid_more + 350.1, 2);
+    const [last] = (await callTool(alice, "list_stock_movements", { reason: "urgent_purchase", limit: 1 })).structuredContent!.movements;
+    expect(last).toMatchObject({ sku: "MILK-1", paid_total: 3000.1, by: "Bob" });
+  });
+
+  it("an urgent purchase of a product without a usual supplier is counted, but not compared", async () => {
+    await asCompany(world.shared.query, A, "delete from public.supplier_products where org_id = $1 and product_id = (select id from public.products where org_id = $1 and sku = 'SALT-1')", [A]);
+    expect((await record(bob, "SALT-1", "urgent_purchase", { quantity: 5, paid_total: 500 })).structuredContent!.paid_more).toBeNull();
+    const [b] = (await callTool(alice, "show_inventory_dashboard", { blocks: ["urgent_buying"], period: "this_month" })).structuredContent!.blocks;
+    expect(b.not_compared).toBe(1);
+  });
+
   it("a count sets the stock to what is there, and says so when nothing changes", async () => {
     const r = await record(bob, "Sugar 50 kg [A]", "count_correction", { counted: 5 });
     expect(r.structuredContent).toMatchObject({ sku: "SUGAR-50", in_stock: 5, status: "low" });
@@ -57,7 +79,7 @@ describe("recording a change", () => {
   });
 
   it("asks for the right number, and never guesses a product", async () => {
-    for (const args of [{ reason: "sold" }, { reason: "sold", quantity: -2 }, { reason: "sold", quantity: 1.5 }, { reason: "count_correction", quantity: 2 }, { reason: "delivery", quantity: 2 }, { reason: "sold", quantity: 2, counted: 2 }]) {
+    for (const args of [{ reason: "sold" }, { reason: "sold", quantity: -2 }, { reason: "sold", quantity: 1.5 }, { reason: "count_correction", quantity: 2 }, { reason: "delivery", quantity: 2 }, { reason: "sold", quantity: 2, counted: 2 }, { reason: "urgent_purchase", quantity: 2 }, { reason: "sold", quantity: 2, paid_total: 5 }]) {
       const { body } = await call(alice, "tools/call", { name: "record_stock_movement", arguments: { product: "OIL-5", ...args } });
       expect(Boolean(body.error) || body.result.isError, JSON.stringify(args)).toBe(true);
     }

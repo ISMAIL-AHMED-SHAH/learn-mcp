@@ -57,6 +57,7 @@ const money: Dashboard = {
       { order_no: 7, supplier: "Punjab Mills", status: "waiting_approval", total: 363_600, products: 2, created_on: "2026-12-26", expected_date: null, late: false },
       { order_no: 5, supplier: "Lucky Traders", status: "sent", total: 171_600, products: 2, created_on: "2026-12-10", expected_date: "2026-12-14", late: true },
     ] },
+    { show: "urgent_buying", purchases: 2, paid: 49_900, paid_more: 5_640, paid_more_before: 0, not_compared: 0, rows: [{ label: "Cooking Oil 5 L", value: 29_500 }, { label: "Black Tea 1 kg", value: 20_400 }] },
     { show: "draft", draft: { has_draft: true, currency: "PKR", supplier: "Indus Dairy", expected_date: null, note: "", items: [{ sku: "MILK-1", product: "UHT Milk 1 L", quantity: 10, unit_cost: 265 }], total: 2650, needs_approval: false, problems: [], warnings: ["Indus Dairy asks for at least 5000 PKR per order, and this is 2650."], expires_at: "2026-12-30T10:00:00Z" } },
   ],
 };

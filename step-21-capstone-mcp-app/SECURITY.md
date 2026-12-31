@@ -48,7 +48,7 @@ Each company's stock, costs, suppliers and orders. The right to spend the compan
 An app without forms gets two calls instead: a summary with a sealed token, then the same call with the token. The reorder form's Save button is itself the person's yes. It needs a pass that only the
 open form has.
 
-**Not confirmed:** adding to a draft, a stock movement (a wrong one is put right with the opposite one, and both stay visible), supplier and product data (managers only), and
+**Not confirmed:** adding to a draft, a stock movement, an urgent purchase too: it already happened, so the approval limit cannot stop it, but the dashboard and the log show it (a wrong one is put right with the opposite one, and both stay visible), supplier and product data (managers only), and
 `mark_order_sent`, which sends nothing.
 
 ## 4. Scopes

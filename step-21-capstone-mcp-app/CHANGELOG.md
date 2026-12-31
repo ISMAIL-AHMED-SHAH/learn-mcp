@@ -2,7 +2,14 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
-## 1.0.0 (not released yet)
+## 1.1.0 (not released yet)
+
+After the first talk with a client, a restaurant:
+
+- Something bought in the market because it ran out can be recorded, with the money paid. The answer says how much more it cost than from the usual supplier.
+- A new block on the dashboard, urgent buying: what was paid, how much more than usual, and for which products.
+
+## 1.0.0 (31 December 2026, deployed by hand)
 
 The first version of Stockroom Inventory:
 

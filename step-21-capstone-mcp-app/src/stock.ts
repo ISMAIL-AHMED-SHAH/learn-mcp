@@ -68,11 +68,11 @@ export async function findProduct(query: Query, orgId: string, asked: string): P
 
 // Person's words -> which way the stock goes. The server chooses the sign, so a model cannot add what was sold.
 export const CHANGES = {
-  sold: -1, damaged: -1, returned_by_customer: 1, returned_to_supplier: -1,
+  sold: -1, damaged: -1, returned_by_customer: 1, returned_to_supplier: -1, urgent_purchase: 1,
 } as const;
 export type ChangeReason = keyof typeof CHANGES;
 
-export type NewMovement = { product: string; note: string } & ({ reason: ChangeReason; quantity: number } | { reason: "count_correction"; counted: number });
+export type NewMovement = { product: string; note: string; paid_total?: number } & ({ reason: ChangeReason; quantity: number } | { reason: "count_correction"; counted: number });
 
 export async function recordMovement(query: Query, who: { orgId: string; userId: string }, input: NewMovement) {
   const product = await findProduct(query, who.orgId, input.product);
@@ -83,8 +83,17 @@ export async function recordMovement(query: Query, who: { orgId: string; userId:
   if (after < 0) {
     throw new ToolError(`There are only ${before} ${product.unit} of ${product.product} in stock, so ${-change} cannot leave. Nothing was changed. If the shelf says otherwise, count it and record a count_correction first.`);
   }
-  await addMovement(query, who, { product_id: product.id, change, reason: input.reason, order_no: null, note: input.note });
-  return { sku: product.sku, product: product.product, unit: product.unit, change, in_stock: after, reorder_point: product.reorder_point, status: statusOf(after, product.reorder_point) };
+  const normal = input.reason === "urgent_purchase" ? await normalCost(query, who.orgId, product.id) : null;
+  await addMovement(query, who, { product_id: product.id, change, reason: input.reason, order_no: null, note: input.note, paid_total: input.paid_total ?? null, normal_unit_cost: normal });
+  // Counted in cents, because 0.1 + 0.2 is not 0.3 here.
+  const paid_more = input.paid_total === undefined || normal === null ? null : (Math.round(input.paid_total * 100) - Math.round(normal * 100) * change) / 100;
+  return { sku: product.sku, product: product.product, unit: product.unit, change, in_stock: after, reorder_point: product.reorder_point, status: statusOf(after, product.reorder_point), paid_more };
+}
+
+// What one unit costs today from the preferred supplier. null when the product has none, so there is nothing to compare with.
+async function normalCost(query: Query, orgId: string, productId: string): Promise<number | null> {
+  const [row] = await query("select unit_cost::float8 as cost from public.supplier_products where org_id = $1 and product_id = $2 and preferred", [orgId, productId]);
+  return row ? Number(row.cost) : null;
 }
 
 export const statusOf = (stock: number, point: number): StockRow["status"] => (stock === 0 ? "out" : stock <= point ? "low" : "ok");
@@ -100,10 +109,10 @@ export async function lockStock(query: Query, orgId: string, productId: string):
 
 export const addMovement = (
   query: Query, who: { orgId: string; userId: string },
-  m: { product_id: string; change: number; reason: string; order_no: number | null; note: string },
+  m: { product_id: string; change: number; reason: string; order_no: number | null; note: string; paid_total?: number | null; normal_unit_cost?: number | null },
 ) =>
-  query("insert into public.stock_movements (org_id, product_id, change, reason, order_no, note, user_id) values ($1, $2, $3, $4, $5, $6, $7)", [
-    who.orgId, m.product_id, m.change, m.reason, m.order_no, m.note, who.userId,
+  query("insert into public.stock_movements (org_id, product_id, change, reason, order_no, note, user_id, paid_total, normal_unit_cost) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)", [
+    who.orgId, m.product_id, m.change, m.reason, m.order_no, m.note, who.userId, m.paid_total ?? null, m.normal_unit_cost ?? null,
   ]);
 
 export type MovementFilter = { product?: string; reason?: string; from_date?: string; to_date?: string };
@@ -118,7 +127,7 @@ export async function listMovements(query: Query, orgId: string, zone: string, f
   // The cursor is "time~id" of the last row, because rows can be written with the same time.
   const [at, id] = cursor ? cursor.split("~") : [null, null];
   const rows = await query(
-    `select to_char(m.at at time zone $6, 'YYYY-MM-DD HH24:MI') as at, p.sku, p.name as product, m.change, m.reason, m.order_no, m.note, m.user_id,
+    `select to_char(m.at at time zone $6, 'YYYY-MM-DD HH24:MI') as at, p.sku, p.name as product, m.change, m.reason, m.order_no, m.paid_total::float8 as paid_total, m.note, m.user_id,
             to_char(m.at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') || '~' || m.id as cursor
      ${from} and ($7::timestamptz is null or (m.at, m.id) < ($7::timestamptz, $8::bigint)) order by m.at desc, m.id desc limit $9`,
     [...params, at, id, limit + 1]);
