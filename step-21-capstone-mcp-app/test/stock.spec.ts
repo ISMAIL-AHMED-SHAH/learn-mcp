@@ -112,6 +112,14 @@ describe("the table", () => {
     expect(oil).toMatchObject({ in_stock: n, on_order: 48, unit_cost: 2650, value: n * 2650, supplier: "Lucky Traders" });
   });
 
+  it("half a name changes nothing, and the answer names the closest product", async () => {
+    const before = await stockOf(world, "MILK-1");
+    expect(await text(record(bob, "UHT milk", "sold", { quantity: 1 }))).toContain("by SKU: MILK-1.");
+    expect(await stockOf(world, "MILK-1")).toBe(before);
+    expect(await text(callTool(bob, "add_to_draft", { items: [{ product: "packing tape", quantity: 5 }] }))).toContain("by SKU: TAPE-48");
+    expect(await text(record(bob, "100% %%% ___", "sold", { quantity: 1 }))).not.toContain("by SKU"); // not a wildcard
+  });
+
   it("a company without any product says so, and a search without a hit does not", async () => {
     const words = () => text(callTool(bob, "show_stock", { search: "no such thing" }));
     expect(await words()).not.toContain("no products at all");
