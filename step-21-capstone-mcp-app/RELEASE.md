@@ -35,6 +35,7 @@ Then fix or revert the change in git, or the next merge releases it again.
 | 1.1.0 | `8058dc8` | `ecf88ce3-9891-45d1-b54e-21a56f658a93` | 2027-01-01 | All jobs green. But production did not wait for an approval: GitHub has none on record, so the reviewer rule was not in force |
 | 1.1.1 | `d7eaed5` | `7448c40d-2da2-4560-9476-d0cca3792321` | 2027-01-01 | All jobs green. Again no approval |
 | 1.1.2 | `5e869bd` | `8dc80981-0dcd-4545-87ff-e9d3beef17b5` | 2027-01-01 | All jobs green. Again no approval, so the rule is not in force on `inventory-production` |
+| 1.1.3 | `8fd7077` | `f9ad8502-c056-4017-a656-7e928e106aca` | 2027-01-02 | All jobs green, and the smoke test passed at 10 and at 100 percent. Still no approval, although the rule was saved again |
 
 | Practice rollback | Date | From | To | Newer version back |
 | --- | --- | --- | --- | --- |
