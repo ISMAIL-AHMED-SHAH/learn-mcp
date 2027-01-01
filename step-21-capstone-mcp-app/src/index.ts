@@ -32,9 +32,15 @@ function tenantOf(authInfo: { extra?: Record<string, unknown> } | undefined): Te
   return tenantFrom(e as unknown as TenantInfo, env);
 }
 
+// The client's people could not tell in the demo whether something was saved (CLIENT.md, section 6). Apps give this
+// text to the model.
+const INSTRUCTIONS =
+  "After every call that changes something, tell the user in one short line what was saved and the new figure or order number, or that nothing was saved and why. " +
+  "Never say that something was saved unless a tool of this server answered so. If the user asks whether it worked, look it up with list_stock_movements, show_purchase_order or view_draft, and do not repeat the change.";
+
 // Called on EVERY request: nothing about a request is kept between calls.
 function createServer(who: TenantContext): McpServer {
-  const server = new McpServer({ name: "stockroom-inventory", version }, { requestState: { verify: verifyState } });
+  const server = new McpServer({ name: "stockroom-inventory", version }, { instructions: INSTRUCTIONS, requestState: { verify: verifyState } });
   // Before any tool is registered: from here on, each one goes through src/gate.ts.
   addGate(server, who);
   registerScreens(server);

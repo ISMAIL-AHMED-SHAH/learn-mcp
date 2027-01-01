@@ -163,7 +163,7 @@ export function registerStockTools(server: McpServer, who: TenantContext, authDb
       description:
         "Record ONE change of stock that really happened. For sold, damaged, returned_by_customer, returned_to_supplier and urgent_purchase give quantity, always as a positive number: the server knows if it is added or taken away. After counting a shelf use count_correction and give counted, the number that is really there. " +
         "urgent_purchase is something bought in the market or a shop because it ran out, without a purchase order: give paid_total too, the money paid for all of it together, and ask the user if they did not say it. " +
-        "Never use it for a delivery of a purchase order: use receive_delivery. Stock cannot go below zero. If the product is not found, search with show_stock and ask the user which one they mean; do not add a new product for it. Do not repeat a call that succeeded, because it would count twice. A wrong entry is not deleted: record the opposite, or a count_correction.",
+        "Never use it for a delivery of a purchase order: use receive_delivery. Stock cannot go below zero. If the product is not found, search with show_stock and ask the user which one they mean; do not add a new product for it. Afterwards tell the user what was recorded and how many are left. Do not repeat a call that succeeded, because it would count twice. A wrong entry is not deleted: record the opposite, or a count_correction.",
       inputSchema: z
         .strictObject({
           product: productInput,

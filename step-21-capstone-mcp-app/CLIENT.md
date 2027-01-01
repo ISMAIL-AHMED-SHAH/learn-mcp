@@ -1,10 +1,10 @@
 # CLIENT.md: the client's words
 
-**Sections 1 and 2 and the sentences in section 5 are the client's own, from a talk with Ismail Ahmed on 31 December 2026.** Claude wrote sections 3 and 4 and the checks in section 5 from them. Section 6 waits for the demo.
+**Sections 1 and 2 and the sentences in section 5 are the client's own, from a talk with Ismail Ahmed on 31 December 2026.** Claude wrote sections 3 and 4 and the checks in section 5 from them. The answers in section 6 are the client's too, sent after the demo. Claude translated them.
 The client agreed that this is public course work.
 
 **Status: our first client.** On 2 January 2027 Ismail Ahmed declared Keamari Fast Foods the first official client of Stockroom Inventory. The plan is to connect it to the restaurant's POS system later (section 7).
-Nothing is signed or paid yet: the trial, the demo and the five acceptance tests come first, and their results go into sections 5 and 6.
+Nothing is signed or paid yet. The demo was on 2 January 2027 (section 6). Two of the five acceptance tests need the two trial weeks (section 5).
 
 ## 1. The client
 
@@ -12,7 +12,7 @@ Nothing is signed or paid yet: the trial, the demo and the five acceptance tests
 | --- | --- |
 | Name, or how they want to be called | Akram Jadoon / Keamari Fast Foods |
 | Real shop, or a classmate who plays one | Real shop/restaurant |
-| What they sell, how many products, how many people | They sell pizza and fast food. 12 people work there, with the cashier and the riders. Number of products: still to ask |
+| What they sell, how many products, how many people | They sell pizza and fast food. 12 people work there, with the cashier and the riders. Under 100 products, bought daily and in bulk |
 | Date of the talk | 12-31-2026 |
 
 Ask first: "May I write down what you say and put it in my public course work?" Leave out phone numbers, prices and names they do not want to show.
@@ -88,19 +88,31 @@ Ask, then listen. Do not show the app yet.
 
 | # | In the client's words | How we check it | Result | Date |
 | --- | --- | --- | --- | --- |
-| 1 | "Jab ye waqai mera time bachaye." (When it really saves my time) | Time the daily question "what must we buy?" for three days as today, then for three days with the app. The app must be faster | Not tested yet | |
-| 2 | "Jab mujhe lage ke is se mera kaam behtar hoga." (When I feel that my work gets better) | Count how often something ran out. Fewer times in week 2 than in week 1, and the owner says yes | Not tested yet | |
-| 3 | "Jab mujhe is ke use karne se revenue mein improvement nazar aaye." (When I see better revenue) | Two weeks are too short to prove revenue. We check what we can: the extra cost of urgent buying is lower in week 2 than in week 1 (dashboard, urgent buying). The sum itself is checked by case 16 in `verification/oracle.md` | Not tested yet | |
-| 4 | "Jab ye mera extra kharcha na karwaye." (When it causes me no extra costs) | One fixed price. The owner and the cashier work through the trial without paying for Claude or ChatGPT | Not tested yet | |
-| 5 | "Jab ye mere restaurant ke computer, laptop aur mere aur mere bhaiyon ke phone par proper kaam kare." (When it works properly on our computer, laptop and phones) | On each device: ask what is running low, record a sale, open an order. All three must work | Not tested yet | |
+| 1 | "Jab ye waqai mera time bachaye." (When it really saves my time) | Time the daily question "what must we buy?" for three days as today, then for three days with the app. The app must be faster | **Not passed.** First try: "Time ka ziada farq nahi hai", but the danger of forgetting something is much smaller. Measured again over three days in the trial | 2027-01-02 |
+| 2 | "Jab mujhe lage ke is se mera kaam behtar hoga." (When I feel that my work gets better) | Count how often something ran out. Fewer times in week 2 than in week 1, and the owner says yes | **Open**, needs the trial. First opinion: "Umeed to hai ke kaam behtar hoga", if restocking happens in time | 2027-01-02 |
+| 3 | "Jab mujhe is ke use karne se revenue mein improvement nazar aaye." (When I see better revenue) | Two weeks are too short to prove revenue. We check what we can: the extra cost of urgent buying is lower in week 2 than in week 1 (dashboard, urgent buying). The sum itself is checked by case 16 in `verification/oracle.md` | **Open**, needs the trial. First opinion: "Bilkul hoga", because such situations and their cost are avoided | 2027-01-02 |
+| 4 | "Jab ye mera extra kharcha na karwaye." (When it causes me no extra costs) | One fixed price. The owner and the cashier work through the trial without paying for Claude or ChatGPT | **Passed so far:** nobody had to pay anything. To watch: whether the free plans are enough for daily work | 2027-01-02 |
+| 5 | "Jab ye mere restaurant ke computer, laptop aur mere aur mere bhaiyon ke phone par proper kaam kare." (When it works properly on our computer, laptop and phones) | On each device: ask what is running low, record a sale, open an order. All three must work | **Passed** on 1 laptop, 1 computer and 2 phones: all three worked on each. The phones had to be connected on the laptop first. The brothers' own phones are still to do | 2027-01-02 |
 
 ## 6. The demo
 
 | What they liked | What confused them | What they asked for |
 | --- | --- | --- |
-| | | |
+| Much of the work is done for them. No stock runs out unnoticed below its reorder point, no time is lost with expensive urgent buying, and customers are not let down | They could not tell whether a tool had run, and which one. Connecting on a phone did not work at first | That ChatGPT's free plan is enough. That quantities are kept exactly: they have under 100 products, but buy them daily and in bulk |
 
-Would they pay, and how much?
+**Date:** 2 January 2027. **Who tried it:** the owner, the cashier, a cook, and a waiter who also does the buying, each on a device of their own.
+
+**Would they pay, and how much?** "Agar hamara kaam smooth hua to hum zaroor denge." (If our work runs smoothly, we will certainly pay.) The question was about 2,000 rupees a month, after the trial.
+
+### What changes because of the demo
+
+| They said | Decision |
+| --- | --- |
+| We cannot tell if the tool ran | **Changed the same day, in 1.1.4:** after every change the chat is told to say what was saved, or that nothing was. "What changed today?" shows every change with a name |
+| Connecting on the phone failed | The setup guide now says: connect on the laptop, then use the same account on the phone |
+| The free plan should be enough | We count in the trial how often somebody reaches the limit. If use grows, they want to share out the work well |
+| Quantities must be right | One count of the shelves at the start, then a short count each week. Every correction is in the list of changes |
+| It is not faster | No promise about time any more. The proposal sells that nothing is forgotten |
 
 ## 7. Next: the POS system
 

@@ -56,6 +56,8 @@ Everything else was left out. `plan.md`, section 4, has the reason for each one.
 
 I talked to a real restaurant (`CLIENT.md`). When something runs out, they buy it in the market at a higher price, and the plan had nothing for that. So the server now records an urgent purchase with the money paid, and the dashboard shows the extra cost. Part deliveries and a link to WhatsApp were left out: copying the text is enough for now.
 
+In the demo four people tried it on four devices. They could not tell whether something was really saved, so since 1.1.4 the chat has to say it after every change.
+
 ## What is weaker than it should be
 
 - One delivery books a whole order. A part delivery needs a correction by hand.
@@ -65,7 +67,7 @@ I talked to a real restaurant (`CLIENT.md`). When something runs out, they buy i
 - An urgent purchase is recorded after it happened, so the approval limit does not stop it. The dashboard and the log show it.
 - Names must be exact before anything is changed. Half a name needs one more call, with the closest products in the answer.
 - The approval of a production release in GitHub did not hold back the first three releases (`RELEASE.md`).
-- The client has not tried it yet. The five acceptance tests in `CLIENT.md` are open.
+- The client has only tried it once. Two of the five acceptance tests pass, "it saves my time" does not, and two need the trial weeks (`CLIENT.md`).
 
 ## Evaluation results
 
