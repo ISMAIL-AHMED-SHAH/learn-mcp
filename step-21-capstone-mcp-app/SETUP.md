@@ -147,6 +147,7 @@ You need one person who is **not** a manager, for prompt 22 and the demo.
 1. Connect Claude to `https://learn-mcp-step-21.<your name>.workers.dev/mcp` as Manager A, with a clear name such as `stockroom-inventory`.
 2. Ask: `Invite staff-a@example.com as a member.` Say yes, and copy the link.
 3. Private window: make the account `Staff A` with that email, then open the link and accept. The account also has a company of its own. When you connect as Staff A, choose **company A**.
+   On a phone, connect on a laptop first and then sign in to the same Claude or ChatGPT account on the phone. In the demo, connecting on the phone itself did not work.
 4. Connect ChatGPT to the same address (Plugins, custom MCP server), also as Manager A.
 5. Run the 25 prompts of `evals/results.md`.
 

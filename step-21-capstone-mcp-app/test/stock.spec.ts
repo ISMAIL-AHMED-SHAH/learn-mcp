@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { periodOf } from "../src/dashboard";
 import { removeCompany, SAMPLES } from "../src/seed";
-import { alice, bob, call, callTool, type Claims } from "./helpers";
+import { alice, bob, call, callModern, callTool, type Claims } from "./helpers";
 import { asCompany } from "./helpers.db";
 import { A, B, freshData, setupTenancyAuth, setupTenancyData, stockOf, teardownTenancyData, type World } from "./tenancy/world";
 
@@ -26,6 +26,13 @@ describe("the sample data", () => {
     expect(low.matching_products).toBeGreaterThan(1);
     expect(low.matching_products).toBeLessThan(SAMPLES[name].products.length);
   });
+});
+
+// The client could not tell in the demo whether something was saved.
+it("old and new apps are told to say after a change what was saved", async () => {
+  const modern = (await callModern(bob, "server/discover", {})).body.result;
+  const older = (await call(bob, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "tests", version: "1" } })).body.result;
+  for (const { instructions } of [modern, older]) expect(instructions).toContain("what was saved");
 });
 
 describe("recording a change", () => {
