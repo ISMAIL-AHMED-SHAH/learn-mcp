@@ -10,7 +10,7 @@ import { recoverable } from "./results";
 import { SCREENS } from "./screens";
 import { settingsOf } from "./settings";
 import { BLOCKS, dashboardShape, MOVEMENT_REASONS, movementsShape, savedMovementShape, stockPageShape, type Block, type Movement, type OrderRow, type StockRow } from "./shapes";
-import { CHANGES, listMovements, listStock, recordMovement, SKU, type ChangeReason, type NewMovement } from "./stock";
+import { CHANGES, hasProducts, listMovements, listStock, recordMovement, SKU, type ChangeReason, type NewMovement } from "./stock";
 import type { TenantContext } from "./tenant";
 import { asData, plainText } from "./text";
 
@@ -73,12 +73,15 @@ export function registerStockTools(server: McpServer, who: TenantContext, authDb
       _meta: { ui: { resourceUri: SCREENS.stockTable } },
     },
     async ({ limit, cursor, ...filter }) => {
-      const page = await who.inCompany(async (query) => ({
-        currency: (await settingsOf(query, who.orgId)).currency, ...(await listStock(query, who.orgId, filter, limit, cursor)),
-      }));
+      const { empty, ...page } = await who.inCompany(async (query) => {
+        const found = { currency: (await settingsOf(query, who.orgId)).currency, ...(await listStock(query, who.orgId, filter, limit, cursor)) };
+        return { ...found, empty: found.matching_products === 0 && !(await hasProducts(query, who.orgId)) };
+      });
+      // An invited person also has a company of their own, which is empty. Choosing it by mistake looks like "no stock".
+      const wrong = empty ? "\nThis company has no products at all. If the user expected stock here, the connection may be for the wrong company: check it with list_my_companies before you add anything." : "";
       const head = `${page.matching_products} product(s) match, ${page.running_low} of them running low; ${page.products.length} on this page.`;
       const more = page.next_cursor ? `\nMore: call again with cursor "${page.next_cursor}".` : "";
-      return { content: [{ type: "text" as const, text: `${head}${more}\n${asData(page.products.map(stockLine).join("\n"))}` }], structuredContent: page };
+      return { content: [{ type: "text" as const, text: `${head}${more}${wrong}\n${asData(page.products.map(stockLine).join("\n"))}` }], structuredContent: page };
     },
   );
 
@@ -87,7 +90,7 @@ export function registerStockTools(server: McpServer, who: TenantContext, authDb
     "show_inventory_dashboard",
     {
       description:
-        "Show ONE screen that answers a broad question about the stockroom, made of 1 to 4 blocks that you choose. Use it for 'how is the stockroom doing', 'give me an overview', 'what needs my attention', or several things together. For one list use the single tool: show_stock, list_purchase_orders.\n" +
+        "Show ONE screen that answers a broad question about the stockroom, made of 1 to 4 blocks that you choose. Use it for 'how is the stockroom doing', 'give me an overview', 'what needs my attention', 'how much extra did urgent buying cost us' (block urgent_buying, which has the total and the difference already), or several things together. For one list use the single tool: show_stock, list_purchase_orders.\n" +
         "Blocks: kpis (stock value, running low, approvals waiting, late deliveries, units sold against the period before); running_low (the 10 most urgent products); sold_by_month (six months); top_products (most sold in the period); " +
         "value_by_supplier (money in stock); open_orders (not received yet); urgent_buying (what was bought in the market because it ran out, and how much more it cost); draft (the user's own draft order).\n" +
         "Good choices: overview = kpis, running_low, sold_by_month. What needs attention = kpis, running_low, open_orders. What sells = sold_by_month, top_products. Where is our money = kpis, value_by_supplier. What does running out cost us = urgent_buying, running_low.\n" +
@@ -160,7 +163,7 @@ export function registerStockTools(server: McpServer, who: TenantContext, authDb
       description:
         "Record ONE change of stock that really happened. For sold, damaged, returned_by_customer, returned_to_supplier and urgent_purchase give quantity, always as a positive number: the server knows if it is added or taken away. After counting a shelf use count_correction and give counted, the number that is really there. " +
         "urgent_purchase is something bought in the market or a shop because it ran out, without a purchase order: give paid_total too, the money paid for all of it together, and ask the user if they did not say it. " +
-        "Never use it for a delivery of a purchase order: use receive_delivery. Stock cannot go below zero. Do not repeat a call that succeeded, because it would count twice. A wrong entry is not deleted: record the opposite, or a count_correction.",
+        "Never use it for a delivery of a purchase order: use receive_delivery. Stock cannot go below zero. If the product is not found, search with show_stock and ask the user which one they mean; do not add a new product for it. Do not repeat a call that succeeded, because it would count twice. A wrong entry is not deleted: record the opposite, or a count_correction.",
       inputSchema: z
         .strictObject({
           product: productInput,
