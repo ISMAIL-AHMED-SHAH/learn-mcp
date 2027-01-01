@@ -1,6 +1,6 @@
 # Capstone plan: Stockroom Inventory
 
-**Status: proposed by Claude and approved by Ali on 2026-12-29.** Nothing was built before that.
+**Status: proposed by Claude and approved by Ismail Ahmed on 2026-12-29.** Nothing was built before that.
 
 ## 1. The product
 
@@ -33,7 +33,7 @@ The interview (section 9) can change this table. Then we change the plan, not on
 | Screens | Stock table, reorder form, purchase-order card, KPI dashboard |
 | Security | Threat model, confirmations, and an injection test with a bad supplier note and a bad order note |
 | Tests and proof | Tests, 25 prompts, logs and traces, `VERIFICATION.md` at four levels |
-| Production | Staging and production, a pipeline with Ali's approval, a rollback that we try once |
+| Production | Staging and production, a pipeline with Ismail Ahmed's approval, a rollback that we try once |
 | A price | Section 8 |
 
 ## 4. The two extras
@@ -100,7 +100,7 @@ Five rules:
 
 | What | Where | New | Free limit |
 | --- | --- | --- | --- |
-| Cloudflare | **A new account**, as Ali proposed | 2 Workers, 2 D1, 2 Hyperdrive. No KV, queue or clock | 10 D1, 10 Hyperdrive |
+| Cloudflare | **A new account**, as Ismail Ahmed proposed | 2 Workers, 2 D1, 2 Hyperdrive. No KV, queue or clock | 10 D1, 10 Hyperdrive |
 | Neon | **A new project**, `stockroom-inventory`, in Singapore | Branches `main` (production) and `staging` | [100 projects, 10 branches in each](https://neon.com/docs/introduction/plans) |
 | GitHub | Same fork | Two environments, `inventory-staging` and `inventory-production`, with their own Cloudflare token | |
 
@@ -119,7 +119,7 @@ Nothing old is touched or deleted. The names `learn-mcp-step-21` and `learn-mcp-
 
 One customer covers about $25 of cost. The interview decides if $49 is right for the client.
 
-## 9. Work that only Ali can do
+## 9. Work that only Ismail Ahmed can do
 
 Claude prepares questions, forms and drafts, but must not invent these:
 
@@ -132,16 +132,16 @@ Claude prepares questions, forms and drafts, but must not invent these:
 
 | # | What | Who | Where |
 | --- | --- | --- | --- |
-| 1 | Say yes to this plan, or what to change | Ali | Anywhere |
-| 2 | Ask somebody to be the client, make the new Cloudflare account | Ali | Anywhere |
+| 1 | Say yes to this plan, or what to change | Ismail Ahmed | Anywhere |
+| 2 | Ask somebody to be the client, make the new Cloudflare account | Ismail Ahmed | Anywhere |
 | 3 | Copy step 20, remove the sales parts and unused extras, all remaining tests pass | Claude | Cloud |
 | 4 | Data, tools, screens, draft, skill, security tests, setup guide | Claude | Cloud |
-| 5 | The interview, with Claude's list of questions. Changes go into the plan | Ali | Phone or in person |
-| 6 | Neon project, Cloudflare, first deploy, GitHub secrets | Ali, with commands ready to paste | **Home laptop** |
-| 7 | 25 prompts in Claude and ChatGPT, screenshots, oracle, browser check | Ali, with Claude | Same laptop |
-| 8 | Demo for the client, acceptance tests, video | Ali | |
-| 9 | Notes, `CLIENT.md`, `VERIFICATION.md`, reflection: Claude drafts, Ali checks | Both | Anywhere |
-| 10 | Merge, then all missing tags together, then the form | Ali | Anywhere |
+| 5 | The interview, with Claude's list of questions. Changes go into the plan | Ismail Ahmed | Phone or in person |
+| 6 | Neon project, Cloudflare, first deploy, GitHub secrets | Ismail Ahmed, with commands ready to paste | **Home laptop** |
+| 7 | 25 prompts in Claude and ChatGPT, screenshots, oracle, browser check | Ismail Ahmed, with Claude | Same laptop |
+| 8 | Demo for the client, acceptance tests, video | Ismail Ahmed | |
+| 9 | Notes, `CLIENT.md`, `VERIFICATION.md`, reflection: Claude drafts, Ismail Ahmed checks | Both | Anywhere |
+| 10 | Merge, then all missing tags together, then the form | Ismail Ahmed | Anywhere |
 
 The form closes on **17 January 2027, 11:59 PM** Pakistan time.
 

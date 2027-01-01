@@ -37,6 +37,14 @@ describe("recording a change", () => {
     expect(await stockOf(world, "SUGAR-50")).toBe(start - 2 - 1 + 3 - 1);
   });
 
+  it("exactly at the reorder point is already low, in the answer and in the table", async () => {
+    for (const [counted, status] of [[11, "ok"], [10, "low"], [0, "out"]] as const) {
+      expect((await record(bob, "SUGAR-50", "count_correction", { counted })).structuredContent).toMatchObject({ reorder_point: 10, status });
+      const { products, running_low } = (await callTool(bob, "show_stock", { search: "SUGAR-50" })).structuredContent!;
+      expect([products[0].status, running_low]).toEqual([status, status === "ok" ? 0 : 1]);
+    }
+  });
+
   it("an urgent purchase adds stock and keeps what it cost more, also after the usual cost changes", async () => {
     const start = await stockOf(world, "MILK-1");
     const buying = async () => (await callTool(alice, "show_inventory_dashboard", { blocks: ["urgent_buying"], period: "this_month" })).structuredContent!.blocks[0];

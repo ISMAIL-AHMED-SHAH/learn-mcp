@@ -1,7 +1,7 @@
 # The 20 prompts, by hand
 
 The prompts and what we expect are from `prompts.json`. There is no API key, so a person types them.
-**Claude:** first pass on 2026-12-28, by Ali. The prompts from 2 on were typed in one chat, not in new ones. "(log)" means that only the audit log was read: it shows the tool, not the blocks. **ChatGPT:** the same day, by Ali, each prompt in a new chat.
+**Claude:** first pass on 2026-12-28, by Ismail Ahmed. The prompts from 2 on were typed in one chat, not in new ones. "(log)" means that only the audit log was read: it shows the tool, not the blocks. **ChatGPT:** the same day, by Ismail Ahmed, each prompt in a new chat.
 
 Rules for the pass:
 

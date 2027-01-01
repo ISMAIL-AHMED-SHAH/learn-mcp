@@ -46,5 +46,5 @@ Send each prompt on **staging**, in a new chat, as Manager A, without the name o
 
 **The pass on staging, 2026-12-27 (Karachi).** Seven new chats in each app, as Manager A, with the older connectors off. Which tool ran is taken from the server's own audit log:
 ChatGPT between 05:57 and 06:01, Claude between 06:06 and 06:12. The log holds the tool's name and not its input, so it does not prove which question
-`answer_business_question` was asked. Ali read the answers: every prompt got one from the data. Prompt 7, which failed in ChatGPT in step 17, passed this time.
+`answer_business_question` was asked. Ismail Ahmed read the answers: every prompt got one from the data. Prompt 7, which failed in ChatGPT in step 17, passed this time.
 A first try in Claude with the connector of an older step still on is not counted.

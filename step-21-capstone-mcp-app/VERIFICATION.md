@@ -1,14 +1,14 @@
 # Verification: Stockroom Inventory
 
-**Commit:** not chosen yet. Every level is run again on the commit that gets the tag.
+**Version:** 1.1.3. The server code is the same as in 1.1.2 (`5e869bd`). Only tests, notes and the version number changed, so levels 3 and 4 and the prompts were not repeated. Levels 1 and 2 run again in the pipeline for every merge.
 
 | Level | What runs | Result | Evidence |
 | --- | --- | --- | --- |
 | 1. Source code | Typecheck, architecture check (14 checks for 11 rules), nothing shared between environments | passes | [GitHub run of release 1.1.0](https://github.com/ISMAIL-AHMED-SHAH/learn-mcp/actions/runs/53042533612) |
-| 2. Automated tests | 214 tests: company isolation with and without row-level security, injection, confirmations, two users over MCP, stock and order rules | all pass | the same run, 212 tests then |
-| 2. Evals | 25 prompts in Claude and ChatGPT, by hand | first round in Claude: 18 of 25, the rest after 1.1.2. ChatGPT to do | `evals/results.md` |
-| 3. The running app | The oracle's questions with a screen, in a real browser, on claude.ai | to do | `verification/browser/` |
-| 4. The business answers | 16 cases, worked out by Ali in Excel. Case 16 comes from the client's acceptance test 3 | 16 of 16 on staging with 1.1.0, 2026-12-31 | `verification/oracle.md`, `verification/oracle-results.md` |
+| 2. Automated tests | 217 tests: company isolation with and without row-level security, injection, confirmations, two users over MCP, stock and order rules | all pass | the same run, 212 tests then. `verification/broken-on-purpose.md` |
+| 2. Evals | 25 prompts in Claude and ChatGPT, by hand | Claude 25 of 25 (18 in the first round, the other 7 with 1.1.2), ChatGPT 25 of 25 with 1.1.2 | `evals/results.md` |
+| 3. The running app | The oracle's questions with a screen, on claude.ai in Chrome, as Manager A and Staff A, on production | 4 of 4 match, 2027-01-01 | `verification/browser/` |
+| 4. The business answers | 16 cases, worked out by Ismail Ahmed in Excel. Case 16 comes from the client's acceptance test 3 | 16 of 16 on staging with 1.1.0, 2026-12-31 | `verification/oracle.md`, `verification/oracle-results.md` |
 | Two companies, live | `npm run check:isolation`, 7 checks | 7 of 7 on staging with 1.1.0, 2026-12-31 | also in every release run |
 
 ## What failed and what I changed
@@ -18,7 +18,11 @@ While building:
 - The four screens were looked at in light and dark, wide and narrow. On a narrow chat the stock table was too wide, so two columns are left out there.
 
 Before the first deploy, on a local server with two real accounts: the smoke test passes, and the seven isolation checks found a mistake in the check itself (both companies have a supplier with the
-same name, and that is right). The 15 oracle questions were compared with a separate calculation by Claude from the raw rows: 15 of 15. **That is not the oracle.** The oracle's answers must be Ali's.
+same name, and that is right). The 15 oracle questions were compared with a separate calculation by Claude from the raw rows: 15 of 15. **That is not the oracle.** The oracle's answers must be Ismail Ahmed's.
+
+After the first prompts in Claude: half a product name was not found, and the chat gave up on the draft order. 1.1.2 names the closest products, and both apps then got it right.
+
+The tests were tested too. 20 breaks were put into the code, one at a time. The tests noticed 16. For the other 4 there are new or stricter tests now, and all 20 are noticed: `verification/broken-on-purpose.md`.
 
 ## What this does not prove
 

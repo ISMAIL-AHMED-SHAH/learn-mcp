@@ -2,7 +2,11 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
-## 1.1.2 (not released yet)
+## 1.1.3 (2 January 2027)
+
+- Nothing changes for a user. Stricter tests: the code was broken on purpose in 20 places, and four breaks had not been noticed.
+
+## 1.1.2 (1 January 2027)
 
 - Half a name, such as "UHT milk", still changes nothing, but the answer now names the closest products. In the first round the chat gave up on the draft order there and opened the form.
 

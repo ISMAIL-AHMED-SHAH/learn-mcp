@@ -15,7 +15,7 @@ released commit: only notes, checks and the pipeline changed after it.
 | 4. Domain | 12 oracle cases against staging | **12 of 12 match**, on the released commit | `verification/oracle.md`, `verification/oracle-results.md` |
 | Two companies kept apart, live | `npm run check:isolation`, 7 checks | 7 of 7, on the released commit | the job `staging` |
 
-**The browser driver** is the one Ali chose in step 17, the browser inside the Claude app. **The oracle** is Ali's own from step 17: staging gets the same sample data, so the same
+**The browser driver** is the one Ismail Ahmed chose in step 17, the browser inside the Claude app. **The oracle** is Ismail Ahmed's own from step 17: staging gets the same sample data, so the same
 answers must come back.
 
 ## What failed and what I changed
@@ -24,7 +24,7 @@ While building, on a local server:
 - A program that signs in gets JSON from the sign-in server, not a redirect as a browser does. The sign-in script for the pipeline now handles both.
 
 On the real Cloudflare:
-- The pipeline's first run stopped at the sign-in: the password of test user a in GitHub was wrong. Nothing went to production. Ali corrected the secret and ran the failed job again.
+- The pipeline's first run stopped at the sign-in: the password of test user a in GitHub was wrong. Nothing went to production. Ismail Ahmed corrected the secret and ran the failed job again.
 - Production's first smoke test failed, because the sign-in tables were not made yet. With them it passed, 4 of 4.
 - The branch `step-18` in Neon had 15 of the 16 migrations. The last one was applied. Why it was missing is not known.
 - A call took about 1.5 seconds when the Worker ran far from the database, and 0.05 seconds near it.

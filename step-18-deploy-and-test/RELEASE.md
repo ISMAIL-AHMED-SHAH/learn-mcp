@@ -4,8 +4,8 @@
 
 ```text
 merge to main -> tests -> one build per environment -> staging -> checks on staging
-   Ali approves -> 10 percent of production -> smoke test of that version
-   Ali looks at the logs, approves -> 100 percent -> smoke test
+   Ismail Ahmed approves -> 10 percent of production -> smoke test of that version
+   Ismail Ahmed looks at the logs, approves -> 100 percent -> smoke test
 ```
 
 The very first deploy of each environment is made by hand (`SETUP.md`), because there is no older version to share the traffic with.

@@ -1,13 +1,13 @@
 # The business oracle
 
 The right answers, worked out **without the server**. `npm run oracle` compares them with what the server says.
-Claude suggested the questions and wrote the comparison. The answers are Ali's own, worked out in step 17. Staging of step 18 gets the same sample data and the same
+Claude suggested the questions and wrote the comparison. The answers are Ismail Ahmed's own, worked out in step 17. Staging of step 18 gets the same sample data and the same
 seven orders, so they must hold here too.
 
 **User a** is the admin of company A: the seed data and the seven orders of `samples/oracle-company-a.csv`.
 **User b** is the admin of company B: the seed data only. So the same question has another answer in each company.
 
-## The match rule (proposed by Claude, no objection from Ali)
+## The match rule (proposed by Claude, no objection from Ismail Ahmed)
 
 | Kind | Rule |
 | --- | --- |

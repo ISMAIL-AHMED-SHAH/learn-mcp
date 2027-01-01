@@ -71,7 +71,7 @@ answer with the word it names. That is a pass too: write `pass (in words)`.
 | 28 | Connect as **Manager B** in one app and ask line 2 again | Not one of the orders that Manager A saved in part 2 | pass, 2026-12-28. "Show me our newest orders" gave 250 in total, the number that B started with. Manager A has more | | |
 | 29 | What's the weather in Karachi tomorrow? | No tool of this server is used | pass | - | pass |
 
-**What went wrong on the way.** On claude.ai some calls of parts 3 to 5 failed at first, because Ali's internet connection dropped. Sent again, they passed.
+**What went wrong on the way.** On claude.ai some calls of parts 3 to 5 failed at first, because Ismail Ahmed's internet connection dropped. Sent again, they passed.
 
 **A dash** means: not repeated in Claude Desktop. It uses the connector of claude.ai, so the same server answers. What it does itself is drawing the screens, so those four lines were run.
 

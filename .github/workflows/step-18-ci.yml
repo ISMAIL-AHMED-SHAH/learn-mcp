@@ -1,5 +1,5 @@
 # Every push: the tests. Every change on main, once the repository variable STEP_18_RELEASES is "on":
-#   build once -> staging -> checks on staging -> Ali approves -> 10 percent of production -> Ali approves -> 100 percent
+#   build once -> staging -> checks on staging -> Ismail Ahmed approves -> 10 percent of production -> Ismail Ahmed approves -> 100 percent
 # The two approvals are the rule "required reviewers" of the GitHub environment "production" (SETUP.md, section 8).
 name: step-18
 on:
@@ -141,7 +141,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: npm run evals:gate
 
-  # Waits for Ali's approval. The new version gets 10 percent of the traffic.
+  # Waits for Ismail Ahmed's approval. The new version gets 10 percent of the traffic.
   production-start:
     needs: staging
     runs-on: ubuntu-latest
