@@ -1,6 +1,6 @@
 # Verification: Stockroom Inventory
 
-**Version:** 1.1.4. Since 1.1.2 (`5e869bd`), where the prompts and level 3 ran, only two texts for the model changed: say after each change what was saved. No calculation and no screen changed, so levels 3 and 4 were not repeated. Levels 1 and 2 run again in the pipeline for every merge.
+**Version:** 1.1.4. Since 1.1.2 (`5e869bd`), where the prompts and level 3 ran, only two texts for the model changed: say after each change what was saved. No calculation and no screen changed, so levels 3 and 4 were not repeated. Both apps were asked once more on 2027-01-02: each records the sale and says the new stock, 50 and then 49 cans (`after-the-demo.png`). Levels 1 and 2 run again in the pipeline for every merge.
 
 | Level | What runs | Result | Evidence |
 | --- | --- | --- | --- |

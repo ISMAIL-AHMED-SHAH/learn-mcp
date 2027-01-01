@@ -108,7 +108,7 @@ Ask, then listen. Do not show the app yet.
 
 | They said | Decision |
 | --- | --- |
-| We cannot tell if the tool ran | **Changed the same day, in 1.1.4:** after every change the chat is told to say what was saved, or that nothing was. "What changed today?" shows every change with a name |
+| We cannot tell if the tool ran | **Changed the same day, in 1.1.4:** after every change the chat is told to say what was saved, or that nothing was. Claude and ChatGPT both do it (`after-the-demo.png`). "What changed today?" shows every change with a name |
 | Connecting on the phone failed | The setup guide now says: connect on the laptop, then use the same account on the phone |
 | The free plan should be enough | We count in the trial how often somebody reaches the limit. If use grows, they want to share out the work well |
 | Quantities must be right | One count of the shelves at the start, then a short count each week. Every correction is in the list of changes |
