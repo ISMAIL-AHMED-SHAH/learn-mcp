@@ -1,6 +1,7 @@
-// The tenant helpers and the identity step. No Postgres needed: only the sign-in database.
+// The tenant helpers and the identity step.
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
+import { forTenant, type DbEnv } from "../../src/db";
 import {
   resolveTenant, tenantObjectName,
 } from "../../src/tenant";
@@ -34,5 +35,17 @@ describe("resolveTenant", () => {
     expect(r).toMatchObject({ ok: false, status: 403 });
     await refused({ sub: "u-gina", org_id: "test-a" }); // a real user, in no company
     await refused({ sub: "u-alice", org_id: "test-a:settings" });
+  });
+});
+
+describe("forTenant", () => {
+  // Hyperdrive gives the same connection to the next request, which may be another company's.
+  it("sets the company for its own transaction only, never for the connection", async () => {
+    await forTenant({ env: env as unknown as DbEnv, orgId: "test-a" }, async (query) => {
+      const company = async () => (await query("select current_setting('app.tenant_id', true) as id"))[0].id;
+      expect(await company()).toBe("test-a");
+      await query("commit");
+      expect(await company()).toBeFalsy();
+    });
   });
 });

@@ -1,6 +1,9 @@
 // A purchase order's life: who may do what, in which state, and once.
+import { env } from "cloudflare:workers";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { forTenant, type DbEnv } from "../src/db";
 import { FORM_PASS } from "../src/order-tools";
+import { approveOrder, cancelOrder, markSent, receiveOrder } from "../src/orders";
 import { alice, bob, callTool, carol, type Claims } from "./helpers";
 import { A, countOrders, freshData, setupTenancyAuth, setupTenancyData, statusOf, stockOf, teardownTenancyData, type World } from "./tenancy/world";
 
@@ -56,6 +59,20 @@ describe("the order of the steps", () => {
       if (!allowed) {
         expect(r.text).toContain("Nothing was changed");
         expect(await statusOf(world, Number(order))).toBe(before);
+      }
+    }
+  });
+
+  // The tools look at the status before they ask for a yes. Between the question and the yes somebody else can be
+  // faster, so the change itself has to refuse too.
+  it("the change itself refuses a wrong state, without the tool's own check before it", async () => {
+    const who = { orgId: A, userId: "u-alice" };
+    const wrong = [[approveOrder, [1, 4, 5, 6]], [markSent, [1, 4, 5, 7]], [receiveOrder, [1, 4, 6, 7]], [(q, w, n) => cancelOrder(q, w, n, "test"), [1, 4]]] as [typeof approveOrder, number[]][];
+    for (const [change, orders] of wrong) {
+      for (const n of orders) {
+        const before = await statusOf(world, n);
+        await expect(forTenant({ env: env as unknown as DbEnv, orgId: A }, (query) => change(query, who, n)), `#${n}`).rejects.toThrow("so it cannot be");
+        expect(await statusOf(world, n)).toBe(before);
       }
     }
   });
