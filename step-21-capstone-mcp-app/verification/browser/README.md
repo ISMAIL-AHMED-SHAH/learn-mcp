@@ -1,6 +1,6 @@
 # Level 3: the screens in a real browser
 
-2027-01-01, claude.ai in Chrome, against **production** (the same sample data as staging). Ali was signed in, sent the questions and took the pictures. Claude read the figures from the pictures and compared them with Ali's answers in `../oracle.md`.
+2027-01-01, claude.ai in Chrome, against **production** (the same sample data as staging). Ismail Ahmed was signed in, sent the questions and took the pictures. Claude read the figures from the pictures and compared them with Ismail Ahmed's answers in `../oracle.md`.
 
 | Oracle | Question in the chat | As | Screen | On the screen | Oracle's answer | Result | Picture |
 | --- | --- | --- | --- | --- | --- | --- | --- |

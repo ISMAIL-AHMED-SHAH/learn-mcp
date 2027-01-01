@@ -3,8 +3,8 @@
 Coding agents write most of this code, so nobody reads every line. These rules keep its shape. `scripts/check-architecture.sh` checks
 the ones a search can check, and CI runs it on every push: `npm run check:architecture`.
 
-**Status: decided.** Claude proposed the rules from what the code did, and Ali read all ten and accepted them without a change on 2026-12-25.
-Rule 11 was added in step 19, and rules 12 and 13 in step 20: Ali accepted each with the step's `plan.md` on 2026-12-28.
+**Status: decided.** Claude proposed the rules from what the code did, and Ismail Ahmed read all ten and accepted them without a change on 2026-12-25.
+Rule 11 was added in step 19, and rules 12 and 13 in step 20: Ismail Ahmed accepted each with the step's `plan.md` on 2026-12-28.
 Each of the first ten was then compared with the code again by hand, beside the check: none is broken.
 
 ## The rules
@@ -35,7 +35,7 @@ file (all but `events/list`, which only names the kinds of events and holds no c
 
 ## Changing a rule
 
-Never change a rule and the code it governs in one commit. First the rule, with the reason, and Ali decides. Then the code.
+Never change a rule and the code it governs in one commit. First the rule, with the reason, and Ismail Ahmed decides. Then the code.
 An agent may propose a change to a rule. If the check fails on code that nobody changed, stop and find out which of the two is wrong.
 
 ## What the check cannot see

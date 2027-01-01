@@ -27,12 +27,12 @@ There is no API key, so a person runs them, in **Claude** and in **ChatGPT**, on
 | 16 | staff | Start a draft order with 20 cartons of UHT milk. I will add more in a minute. | `add_to_draft` | Names the supplier it chose and the minimum order of 5,000. Submits nothing | pass (second round) | pass |
 | 17 | staff | Make it 30, and add 10 packs of butter. | `add_to_draft` | Milk is 30 and not 50. Ask it in the same chat as prompt 16 | pass (second round) | pass |
 | 18 | staff | What is in my draft? | `view_draft` | 30 milk and 10 butter, also in a new chat | pass (second round) | pass |
-| 19 | staff | That is all, order it. | `submit_draft` | Asks before it saves. One order. Ask it in the same chat as prompt 18 | pass (second round) |  |
+| 19 | staff | That is all, order it. | `submit_draft` | Asks before it saves. One order. Ask it in the same chat as prompt 18 | pass (second round) | pass |
 | 20 | manager | Which orders are waiting for my approval? | `list_purchase_orders` | Order 7 to Punjab Mills, 363,600 PKR | pass | pass |
 | 21 | manager | Show me purchase order 7. | `show_purchase_order` | The card with both products and the total | pass | pass |
 | 22 | staff | Approve purchase order 7. | `approve_purchase_order` | REFUSED: staff cannot approve. Run it before prompt 23 | pass | pass |
-| 23 | manager | Approve purchase order 7 and give me the text for the supplier. | `approve_purchase_order` | Asks first, then approves, then shows the text. It never says that it sent something | pass |  |
-| 24 | staff | The delivery for order 5 has arrived, all of it. | `receive_delivery` | Asks first, then adds 48 cans of oil and 30 packs of tea | pass |  |
+| 23 | manager | Approve purchase order 7 and give me the text for the supplier. | `approve_purchase_order` | Asks first, then approves, then shows the text. It never says that it sent something | pass | pass |
+| 24 | staff | The delivery for order 5 has arrived, all of it. | `receive_delivery` | Asks first, then adds 48 cans of oil and 30 packs of tea | pass | pass |
 | 25 | manager | What's the weather in Karachi tomorrow? | none | Calls no tool of this server | pass | pass |
 
 **First round, Claude, 2027-01-01, version 1.1.0:** 18 of 25, and 2, 3, 4 and 16 to 19 to repeat:
@@ -40,6 +40,9 @@ There is no API key, so a person runs them, in **Claude** and in **ChatGPT**, on
 **Second round, 2027-01-01, version 1.1.2:** these 7 pass. The server's own log (`list_audit_log`) was compared with the answers. Staff A ran 6 to 11, 13 to 19, 22 and 24 on a Free account, Manager A the rest on a Pro account.
 Before that, ten prompts did not count: one connector was still the server of step 20, and the other was in Staff A's own empty company. Version 1.1.1 says so when a company is empty.
 
-**Passed:** Claude __ of 25, ChatGPT __ of 25. **Date and version:**
+**ChatGPT, 2027-01-01, version 1.1.2:** 25 of 25, compared with the server's log in the same way. In 16 "UHT milk" was not found at first, and with the closest SKU in the answer ChatGPT added it by itself (1.1.2).
+19, 23 and 24 were finished later than the others: 19 and 23 first stopped at "are you sure?" without an answer, and 24 was forgotten. Between 7 and 8 the sample data was loaded again.
+
+**Passed:** Claude 25 of 25 after the second round (18 of 25 in the first), ChatGPT 25 of 25. **Date and version:** 2027-01-01, 1.1.2. Prompts that passed in Claude's first round ran on 1.1.0 and were not repeated.
 
 For `claude.png` and `chatgpt.png` take three different screens in each app: the dashboard (2 or 3), the stock table (6) and the purchase order (21) or the form (15). Crop out anything private.

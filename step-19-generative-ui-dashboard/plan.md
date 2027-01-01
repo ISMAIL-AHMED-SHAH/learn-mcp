@@ -1,6 +1,6 @@
 # Dashboard plan: step 19
 
-**Status: proposed by Claude and approved by Ali on 2026-12-28.** Nothing was built before that.
+**Status: proposed by Claude and approved by Ismail Ahmed on 2026-12-28.** Nothing was built before that.
 
 ## 1. The idea
 
@@ -77,33 +77,33 @@ Counted from my notes, in the `smile-mcp` account. The computer has to confirm i
 | D1 databases | 10 | 8 | 9 | One left, for step 20. The capstone needs room later |
 | Hyperdrive | 10 | 6 | 7 | |
 | Hourly checks (cron) | 5 | 4 | **4** | See below |
-| Neon branches in `learn-mcp-2` | 10 | Ali checks | one more | `step-19`, child of `step-18` |
+| Neon branches in `learn-mcp-2` | 10 | Ismail Ahmed checks | one more | `step-19`, child of `step-18` |
 
 Also new: one KV namespace, four queues, and the Worker `learn-mcp-step-19`. Nothing is deleted and nothing costs money.
 
 **Two decisions in this plan:**
 
 1. **One live server, no staging.** Step 18 needed staging, step 19 does not ask for it. It would take the last D1 database. The release pipeline stays in step 18, and here GitHub only runs the tests.
-2. **No hourly check for lost events.** It is a safety net, and the tests cover its code. The last free one is then left for step 20 or the capstone. If Ali wants it here, it is one line.
+2. **No hourly check for lost events.** It is a safety net, and the tests cover its code. The last free one is then left for step 20 or the capstone. If Ismail Ahmed wants it here, it is one line.
 
 ## 7. How we know that it works
 
 - **Tests:** all old tests (changed only where section 4 changes a tool), plus tests for each block, the dates of each period, a wrong block, and the cross-tenant test.
 - **Screens:** looked at in light and dark and at phone width, with sample data, before the first deploy.
-- **Oracle:** the 12 questions again, and four new ones about the dashboard. Ali works them out in Excel first, without the server.
-- **20 prompts** in Claude and in ChatGPT, each with the tool and blocks we expect, the ten above among them. Ali has no API key, so this is by hand.
+- **Oracle:** the 12 questions again, and four new ones about the dashboard. Ismail Ahmed works them out in Excel first, without the server.
+- **20 prompts** in Claude and in ChatGPT, each with the tool and blocks we expect, the ten above among them. Ismail Ahmed has no API key, so this is by hand.
   Most sample orders are in 2026. From January 1 "this month" has none, so the prompts use last quarter, last month or a named month where they can.
 
 ## 8. The order of work
 
 | # | What | Who |
 | --- | --- | --- |
-| 1 | Approve this plan | Ali |
+| 1 | Approve this plan | Ismail Ahmed |
 | 2 | Copy step 18, rename it, all old tests pass | Claude |
 | 3 | Library, `show_dashboard`, skills, tests, pictures of the screens | Claude |
-| 4 | Neon branch, Cloudflare resources, first deploy, on the office PC, with commands ready to paste | Ali |
-| 5 | Oracle, 20 prompts, `claude.png` and `chatgpt.png` with two different dashboards in each | Ali, with Claude |
-| 6 | Notes: where a generated screen helped and where a fixed one is better | Claude writes a draft, Ali checks it |
-| 7 | Merge. No tag yet: Ali makes the tags together at the end | Ali |
+| 4 | Neon branch, Cloudflare resources, first deploy, on the office PC, with commands ready to paste | Ismail Ahmed |
+| 5 | Oracle, 20 prompts, `claude.png` and `chatgpt.png` with two different dashboards in each | Ismail Ahmed, with Claude |
+| 6 | Notes: where a generated screen helped and where a fixed one is better | Claude writes a draft, Ismail Ahmed checks it |
+| 7 | Merge. No tag yet: Ismail Ahmed makes the tags together at the end | Ismail Ahmed |
 
 **Not in this step:** saved dashboards, exports, profit margins (there is no cost data) and Stripe (step 20).

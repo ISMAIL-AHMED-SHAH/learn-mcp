@@ -16,7 +16,7 @@ The same day, 13:28 to 13:29, on claude.ai as **Manager B**:
 | 11 | How many orders did we get in October 2025? | Orders table | "No orders match", 0 orders. Company A has 3 | 0 | match | `b-11-orders-october-2025.png` |
 | 12 | What was our revenue in 2026? | Sales chart | $6,034,950.00 from 250 orders | 6,034,950.00 | match | `b-12-revenue-2026.png` |
 
-**Who did what.** claude.ai does not let an agent type or click in the Claude app's browser. So Ali signed in and sent the four questions, and Claude read the
+**Who did what.** claude.ai does not let an agent type or click in the Claude app's browser. So Ismail Ahmed signed in and sent the four questions, and Claude read the
 page, compared the figures, read the console and took the screenshots. The live logs show the same four calls for this company, all `ok`: `get_sales_summary` three
 times and `list_orders` once.
 
@@ -24,6 +24,6 @@ times and `list_orders` once.
 claude.ai's own, and the browser sent no request straight to our server. Four warnings per screen (`[MCP Apps] ... handler replaced`) come with each screen that
 opens. They did no visible harm, and their cause was not looked into.
 
-**Manager B.** Ali sent the two questions and took the two screenshots, and Claude read them. The live logs show the calls from company B, all `ok`.
+**Manager B.** Ismail Ahmed sent the two questions and took the two screenshots, and Claude read them. The live logs show the calls from company B, all `ok`.
 
 **Not checked.** The console as Manager B. The buttons in the screens ("Show table", "Measure") were not pressed.

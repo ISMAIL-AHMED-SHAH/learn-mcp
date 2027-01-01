@@ -3,11 +3,9 @@ Live server: https://learn-mcp-step-21.msmile.workers.dev/mcp
 # Step 21 notes: Stockroom Inventory
 
 Route: On my own
-Hours: (Ali)
+Hours: about 12 (an estimate over five days, I did not track the time)
 <!-- Defence video: -->
-Demo video: (link)
-
-**Draft.** Claude wrote it from the code and the plan. What stands in brackets is still open.
+Demo video: not recorded yet. The script is below, and I will put the link here
 
 ## What it is
 
@@ -65,11 +63,13 @@ I talked to a real restaurant (`CLIENT.md`). When something runs out, they buy i
 - There is no email: an invitation is a link that somebody passes on, and a lost password needs me.
 - Products come in one by one, or by a script at setup.
 - An urgent purchase is recorded after it happened, so the approval limit does not stop it. The dashboard and the log show it.
-- (what the live test and the demo find)
+- Names must be exact before anything is changed. Half a name needs one more call, with the closest products in the answer.
+- The approval of a production release in GitHub did not hold back the first three releases (`RELEASE.md`).
+- The client has not tried it yet. The five acceptance tests in `CLIENT.md` are open.
 
 ## Evaluation results
 
-25 prompts by hand: Claude (  ) of 25, ChatGPT (  ) of 25. Details in `evals/results.md`. The other levels are in `VERIFICATION.md`.
+25 prompts by hand: Claude 25 of 25, ChatGPT 25 of 25. In the first round Claude had only 18, and version 1.1.2 came out of that. Details in `evals/results.md`. The other levels are in `VERIFICATION.md`. I also had the code broken on purpose in 20 places. The tests missed four, so they are stricter now (`verification/broken-on-purpose.md`).
 
 ## Setup
 
@@ -94,11 +94,13 @@ I talked to a real restaurant (`CLIENT.md`). When something runs out, they buy i
 
 ## The service I would sell first
 
-(After the required reading: which service, to whom, and at what price per result. Claude can draft it after Ali has chosen.)
+**The daily buying list, checked and ready, for small restaurants in Karachi.** The restaurant sends its counts and sales in Roman Urdu. Every morning it gets one list: what to buy, how much, from whom, with the text for WhatsApp. They do not buy software, they buy a list that is right.
+
+- **To whom:** restaurants with 5 to 20 workers where the stock is in the owner's memory. The first one is Keamari Fast Foods.
+- **Price per result:** 100 rupees for each list the owner accepts, so about 2,600 rupees for 26 working days. A list does not count when something on it was wrong, or when a product ran out that was not on it. This price is my idea, and no client has agreed to it yet. The client named 2,000 rupees a month for the app alone.
+- **Who answers for it:** I look at every list before it goes out, until the lists of a whole month were right.
 
 ## Reflection
-
-*Draft by Claude, for Ali to change.*
 
 - **What I learned:** Leaving things out is a decision too. I had built queues, workflows and tasks in earlier steps, and this client needs none of them.
 - **What was hard:** Two people can sell the last box at the same moment. The fix was to lock the product first and to count movements, not to store a number.

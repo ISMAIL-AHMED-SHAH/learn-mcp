@@ -1,5 +1,5 @@
 # Every push: the tests. Every change on main, once the repository variable STEP_21_RELEASES is "on":
-#   build once -> staging -> checks on staging -> Ali approves -> 10 percent of production -> smoke test -> 100 percent
+#   build once -> staging -> checks on staging -> Ismail Ahmed approves -> 10 percent of production -> smoke test -> 100 percent
 # The approval is the rule "required reviewers" of the GitHub environment "inventory-production" (SETUP.md, part 9).
 # Step 18 has its own environments, "staging" and "production", in another Cloudflare account. Nothing here uses them.
 name: step-21
@@ -129,7 +129,7 @@ jobs:
       - name: Two companies are kept apart on staging
         run: npm run check:isolation
 
-  # Waits for Ali's approval. The new version gets 10 percent of the traffic, passes the smoke test, and then gets all of it.
+  # Waits for Ismail Ahmed's approval. The new version gets 10 percent of the traffic, passes the smoke test, and then gets all of it.
   production:
     needs: staging
     runs-on: ubuntu-latest

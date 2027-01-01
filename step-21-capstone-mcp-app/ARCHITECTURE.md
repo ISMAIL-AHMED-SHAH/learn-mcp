@@ -3,8 +3,8 @@
 Coding agents write most of this code, so nobody reads every line. These rules keep its shape. `scripts/check-architecture.sh` checks
 the ones a search can check, and CI runs it on every push: `npm run check:architecture`.
 
-**Status.** Ali accepted rules 1 to 10 in step 17 and rule 11 in step 19. The capstone keeps the same eleven rules. Two of them are smaller,
-because the app is smaller, and Ali approved that with `plan.md` on 2026-12-29: rule 4 no longer names a router (there is one database), and
+**Status.** Ismail Ahmed accepted rules 1 to 10 in step 17 and rule 11 in step 19. The capstone keeps the same eleven rules. Two of them are smaller,
+because the app is smaller, and Ismail Ahmed approved that with `plan.md` on 2026-12-29: rule 4 no longer names a router (there is one database), and
 rule 5 no longer names KV (there is none). The rules about Stripe are gone, because this app does not talk to Stripe.
 
 ## The rules
@@ -30,7 +30,7 @@ Two more rules that a search cannot check, so people and tests do:
 
 ## Changing a rule
 
-Never change a rule and the code it governs in one commit. First the rule, with the reason, and Ali decides. Then the code.
+Never change a rule and the code it governs in one commit. First the rule, with the reason, and Ismail Ahmed decides. Then the code.
 An agent may propose a change to a rule. If the check fails on code that nobody changed, stop and find out which of the two is wrong.
 
 ## What the check cannot see

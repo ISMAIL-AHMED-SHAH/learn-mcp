@@ -1,7 +1,10 @@
 # CLIENT.md: the client's words
 
-**Sections 1 and 2 and the sentences in section 5 are the client's own, from a talk with Ali on 31 December 2026.** Claude wrote sections 3 and 4 and the checks in section 5 from them. Section 6 waits for the demo.
+**Sections 1 and 2 and the sentences in section 5 are the client's own, from a talk with Ismail Ahmed on 31 December 2026.** Claude wrote sections 3 and 4 and the checks in section 5 from them. Section 6 waits for the demo.
 The client agreed that this is public course work.
+
+**Status: our first client.** On 2 January 2027 Ismail Ahmed declared Keamari Fast Foods the first official client of Stockroom Inventory. The plan is to connect it to the restaurant's POS system later (section 7).
+Nothing is signed or paid yet: the trial, the demo and the five acceptance tests come first, and their results go into sections 5 and 6.
 
 ## 1. The client
 
@@ -98,3 +101,12 @@ Ask, then listen. Do not show the app yet.
 | | | |
 
 Would they pay, and how much?
+
+## 7. Next: the POS system
+
+Not built and not promised yet. Ismail Ahmed plans it for after the trial, because every sale now has to be told to the chat by hand.
+
+- **What it would do:** the till reports what was sold, and the server takes it off the stock by itself.
+- **What we must ask first:** which POS it is, whether it has an API or only an export (CSV), and who may open it for us.
+- **What is missing in the data:** a recipe for each dish. A till sells one pizza, the stock loses flour, cheese and a box.
+- **Smallest first version:** one file a day from the till, read by a script. An API only if that helps.

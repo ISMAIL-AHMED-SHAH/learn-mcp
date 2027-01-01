@@ -94,7 +94,7 @@ export default defineConfig(({ mode }) => {
         triggers.queue({ name: names.eventDlq, maxBatchSize: 5, maxBatchTimeout: 5, maxConcurrency: 1, maxRetries: 20 }),
         // No triggers.scheduled here. Step 18 also looked once an hour for saved events that were never published
         // (scheduled() in src/index.ts, still tested). It is a safety net, the free plan allows 5 clocks in an account
-        // and 4 are used, so Ali left the last one for a later step. To switch it on: triggers.scheduled({ schedule: "17 * * * *" }).
+        // and 4 are used, so Ismail Ahmed left the last one for a later step. To switch it on: triggers.scheduled({ schedule: "17 * * * *" }).
       ],
       env: {
         ENVIRONMENT: bindings.text(environment),

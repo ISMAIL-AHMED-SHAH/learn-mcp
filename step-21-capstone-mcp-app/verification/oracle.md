@@ -1,7 +1,7 @@
 # The business oracle
 
 The right answers, worked out **without the server**. `npm run oracle` compares them with what the server says.
-Claude suggested the questions and wrote the comparison. The answers must be Ali's own, or the comparison proves only that the server agrees with itself.
+Claude suggested the questions and wrote the comparison. The answers must be Ismail Ahmed's own, or the comparison proves only that the server agrees with itself.
 
 **User a** is the admin of company A (sample data `grocery`, PKR). **User b** is the admin of company B (sample data `hardware`, USD).
 Both companies have a product TAPE-48 and orders with the same numbers, so another company's answer would be noticed.

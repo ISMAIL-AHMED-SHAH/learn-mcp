@@ -16,11 +16,11 @@ The same day, about 12:35, as **Manager B**, in a chat of the Claude **desktop a
 | 11 | How many orders did we get in October 2025? | Sales chart | "No sales in this period." The answer says 0 orders. Company A has 3 | 0 | match | `b-11-12-desktop.png` |
 | 12 | What was our revenue in 2026? | Sales chart (opened by the question before) | US$6,034,950.00 from 250 orders | 6,034,950.00 | match | `b-11-12-desktop.png` |
 
-**Who did what.** Ali was signed in and sent the questions. Claude read the page, compared the figures, read the console and took the screenshots. For Manager B, Ali sent the questions and took the picture, and
+**Who did what.** Ismail Ahmed was signed in and sent the questions. Claude read the page, compared the figures, read the console and took the screenshots. For Manager B, Ismail Ahmed sent the questions and took the picture, and
 Claude read it.
 
 **It was staging.** Only company A of staging has orders in October 2025. Production has none. For Manager B the figures cannot show it, because company B has the same data in both.
-Ali used the same connector.
+Ismail Ahmed used the same connector.
 
 **Console.** No message names our server or screens. There are "404" errors without an address, and four warnings per screen (`[MCP Apps] ... handler replaced`), as in step 17.
 

@@ -1,6 +1,6 @@
 # Billing plan: step 20
 
-**Status: proposed by Claude and approved by Ali on 2026-12-28.** Nothing was built before that.
+**Status: proposed by Claude and approved by Ismail Ahmed on 2026-12-28.** Nothing was built before that.
 
 ## 1. The idea
 
@@ -112,7 +112,7 @@ From my notes. The computer confirms each number before anything is created.
 | D1 databases in `smile-mcp` | 10 | 9 | **10, full** |
 | Hyperdrive in `smile-mcp` | 10 | 7 | 8 |
 | Clocks (cron) in `smile-mcp` | 5 | 4 | 4, we add none |
-| Neon branches in `learn-mcp-2` | 10 | Ali counts them | one more, `step-20`, child of `step-19` |
+| Neon branches in `learn-mcp-2` | 10 | Ismail Ahmed counts them | one more, `step-20`, child of `step-19` |
 
 Also new: one KV namespace, four queues and the Worker `learn-mcp-step-20`. One live server and no staging, as in step 19. Nothing is deleted.
 
@@ -131,14 +131,14 @@ For real customers later, the plan needs another payment company or a business i
 
 | # | What | Who | Where |
 | --- | --- | --- | --- |
-| 1 | Read this plan and say yes, or what to change | Ali | Anywhere |
-| 2 | Try the Stripe sign-up (section 9). Copy no key into a chat | Ali | Any browser, **possible tonight** |
+| 1 | Read this plan and say yes, or what to change | Ismail Ahmed | Anywhere |
+| 2 | Try the Stripe sign-up (section 9). Copy no key into a chat | Ismail Ahmed | Any browser, **possible tonight** |
 | 3 | Copy step 19, rename it, all old tests pass | Claude | Cloud |
 | 4 | Plans, counting, Stripe, screen, attack tests, `DISTRIBUTION.md`, setup guide | Claude | Cloud |
-| 5 | Neon branch, Cloudflare resources, first deploy, Stripe products, two Stripe secrets | Ali, with commands ready to paste | **One** PC, see below |
-| 6 | Test purchase, reach a limit, upgrade, `get_my_plan`, `claude.png` and `chatgpt.png` | Ali, with Claude | Same PC |
-| 7 | Notes and reflection: Claude writes a draft, Ali checks it | Both | Anywhere |
-| 8 | Merge. No tag yet: the tags come together at the end | Ali | Anywhere |
+| 5 | Neon branch, Cloudflare resources, first deploy, Stripe products, two Stripe secrets | Ismail Ahmed, with commands ready to paste | **One** PC, see below |
+| 6 | Test purchase, reach a limit, upgrade, `get_my_plan`, `claude.png` and `chatgpt.png` | Ismail Ahmed, with Claude | Same PC |
+| 7 | Notes and reflection: Claude writes a draft, Ismail Ahmed checks it | Both | Anywhere |
+| 8 | Merge. No tag yet: the tags come together at the end | Ismail Ahmed | Anywhere |
 
 **Which PC for step 5?** Both can do it. Choose one and stay on it, because the secret files stay on the PC where they are made.
 

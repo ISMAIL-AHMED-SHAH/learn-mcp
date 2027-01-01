@@ -1,19 +1,19 @@
 # REVIEW.md: the rules for every release
 
-**Status: written by Claude, approved by Ali on 2026-12-27.**
+**Status: written by Claude, approved by Ismail Ahmed on 2026-12-27.**
 
 Before production is approved, the change is read against these rules. Every finding gets one of three marks:
 
 | Mark | Meaning |
 | --- | --- |
 | **blocking** | No production deploy until it is fixed and the checks that it touches ran again |
-| **important** | Fixed before the release, or Ali writes down why not and until when |
+| **important** | Fixed before the release, or Ismail Ahmed writes down why not and until when |
 | **minor** | Can wait. It is written down |
 
 ## The rules
 
 **1. It does what the approved plan says, and nothing else.**
-- Every change belongs to a line of `plan.md`, or to a change of the plan that Ali approved. Otherwise: *blocking*.
+- Every change belongs to a line of `plan.md`, or to a change of the plan that Ismail Ahmed approved. Otherwise: *blocking*.
 - The changelog tells a user everything that is different for them. If not: *important*.
 
 **2. Companies, rights and secrets.**

@@ -14,7 +14,7 @@ What gives you grounds to trust this server, on four levels. **All four levels w
 
 ## The two design calls
 
-**The browser driver** (Ali decides, and writes why):
+**The browser driver** (Ismail Ahmed decides, and writes why):
 
 | Driver | What it can do | What it costs |
 | --- | --- | --- |
@@ -24,10 +24,10 @@ What gives you grounds to trust this server, on four levels. **All four levels w
 
 Claude's suggestion: the first, because it tests what a customer sees.
 
-- Driver: **the browser inside the Claude app**, chosen by Ali on 2026-12-26 (Karachi)
+- Driver: **the browser inside the Claude app**, chosen by Ismail Ahmed on 2026-12-26 (Karachi)
 - Why: I chose the browser inside the Claude app because it shows claude.ai as my client's users see it, and it needs no extra install or cost.
 
-**The oracle cases and the match rule:** 12 cases and a rule in `verification/oracle.md`, proposed by Claude. Ali worked out every answer in Excel from the order
+**The oracle cases and the match rule:** 12 cases and a rule in `verification/oracle.md`, proposed by Claude. Ismail Ahmed worked out every answer in Excel from the order
 lines, before the comparison. Money must be the same to the cent.
 
 ## What failed and what I changed
@@ -44,7 +44,7 @@ Evals, first pass: ChatGPT did not find the tool for revenue by city (7) and use
 Level 4: every case matched the first time, so nothing was changed. To be sure that the comparison can fail, it was also given an answer that is one cent too much, and it
 refused it.
 
-Level 3: every figure matched the first time, so nothing was changed. The driver could not type or click on claude.ai, so Ali sent the questions and Claude read the screens
+Level 3: every figure matched the first time, so nothing was changed. The driver could not type or click on claude.ai, so Ismail Ahmed sent the questions and Claude read the screens
 (see `verification/browser/README.md`). The screens are not clicked through by an agent.
 
 ## Do the checks notice?

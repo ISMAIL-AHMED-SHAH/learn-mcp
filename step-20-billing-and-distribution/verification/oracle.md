@@ -1,13 +1,13 @@
 # The business oracle
 
 The right answers, worked out **without the server**. `npm run oracle` compares them with what the server says.
-Claude suggested the questions and wrote the comparison. The answers are Ali's own. Answers 1 to 12 are from step 17: this server gets the same sample data and the same
+Claude suggested the questions and wrote the comparison. The answers are Ismail Ahmed's own. Answers 1 to 12 are from step 17: this server gets the same sample data and the same
 seven orders, so they must hold here too. Questions 13 to 16 are new. They ask the dashboard.
 
 **User a** is the admin of company A: the seed data and the seven orders of `samples/oracle-company-a.csv`.
 **User b** is the admin of company B: the seed data only. So the same question has another answer in each company.
 
-## The match rule (proposed by Claude, no objection from Ali)
+## The match rule (proposed by Claude, no objection from Ismail Ahmed)
 
 | Kind | Rule |
 | --- | --- |
@@ -39,8 +39,8 @@ Fill in **Answer** and **How I got it**. Leave no answer empty: the comparison r
 | 15 | Which 2 cities brought the most revenue in October 2026, biggest first? | a | list, in order | Islamabad, Hyderabad | Excel, file A: PivotTable, city, sum of revenue (163,495 and 116,420) |
 | 16 | What was our revenue in November 2026? (asked by company B) | b | money | 543190 | sum of November 2026 |
 
-**Question 15 was changed after the first run** (2026-12-28, 15 of 16). It asked for 3 cities, but the dashboard sends 5, so it could never match. Ali's own table also showed that Rawalpindi and
-Faisalabad are equal in third place (39,600 each), so "the top 3" has no single right answer. Now it asks for the first 2. Ali's figures are the same as before.
+**Question 15 was changed after the first run** (2026-12-28, 15 of 16). It asked for 3 cities, but the dashboard sends 5, so it could never match. Ismail Ahmed's own table also showed that Rawalpindi and
+Faisalabad are equal in third place (39,600 each), so "the top 3" has no single right answer. Now it asks for the first 2. Ismail Ahmed's figures are the same as before.
 
 What each one is for: a money total (1, 6, 9), a ranking (3, 4), a date edge (5: orders on the first and the last day,
 and one day outside on each side; 6: the first and the last day of November), an empty result (7), an average (8), and

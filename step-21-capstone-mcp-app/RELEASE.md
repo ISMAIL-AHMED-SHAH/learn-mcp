@@ -2,7 +2,7 @@
 
 ```text
 merge to main -> tests -> one build per environment -> staging -> smoke test, two companies kept apart
-   Ali approves -> 10 percent of production -> smoke test of that version -> 100 percent -> smoke test
+   Ismail Ahmed approves -> 10 percent of production -> smoke test of that version -> 100 percent -> smoke test
    (anything fails after the 10 percent: the old version comes back by itself)
 ```
 
