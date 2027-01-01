@@ -4,12 +4,12 @@
 
 | Level | What runs | Result | Evidence |
 | --- | --- | --- | --- |
-| 1. Source code | Typecheck, architecture check (14 checks for 11 rules), nothing shared between environments | passes | [GitHub run of release 1.1.0](https://github.com/ISMAIL-AHMED-SHAH/learn-mcp/actions/runs/53042533612) |
-| 2. Automated tests | 218 tests: company isolation with and without row-level security, injection, confirmations, two users over MCP, stock and order rules | all pass | the same run, 212 tests then. `verification/broken-on-purpose.md` |
+| 1. Source code | Typecheck, architecture check (14 checks for 11 rules), nothing shared between environments | passes | [GitHub run of release 1.1.4](https://github.com/ISMAIL-AHMED-SHAH/learn-mcp/actions/runs/53210118921) |
+| 2. Automated tests | 218 tests: company isolation with and without row-level security, injection, confirmations, two users over MCP, stock and order rules | all pass | the same run. `verification/broken-on-purpose.md` |
 | 2. Evals | 25 prompts in Claude and ChatGPT, by hand | Claude 25 of 25 (18 in the first round, the other 7 with 1.1.2), ChatGPT 25 of 25 with 1.1.2 | `evals/results.md` |
 | 3. The running app | The oracle's questions with a screen, on claude.ai in Chrome, as Manager A and Staff A, on production | 4 of 4 match, 2027-01-01 | `verification/browser/` |
 | 4. The business answers | 16 cases, worked out by Ismail Ahmed in Excel. Case 16 comes from the client's acceptance test 3 | 16 of 16 on staging with 1.1.0, 2026-12-31 | `verification/oracle.md`, `verification/oracle-results.md` |
-| Two companies, live | `npm run check:isolation`, 7 checks | 7 of 7 on staging with 1.1.0, 2026-12-31 | also in every release run |
+| Two companies, live | `npm run check:isolation`, 7 checks | 7 of 7 on staging with 1.1.0 by hand, 2026-12-31, and with 1.1.4 in the release run | also in every release run |
 
 ## What failed and what I changed
 
