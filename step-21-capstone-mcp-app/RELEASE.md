@@ -39,3 +39,4 @@ Then fix or revert the change in git, or the next merge releases it again.
 
 | Practice rollback | Date | From | To | Newer version back |
 | --- | --- | --- | --- | --- |
+| 1 | 2027-01-02 | 1.1.3 `f9ad8502-c056-4017-a656-7e928e106aca` | 1.1.2 `8dc80981-0dcd-4545-87ff-e9d3beef17b5`, smoke test passed | to do |
