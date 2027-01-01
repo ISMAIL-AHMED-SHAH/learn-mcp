@@ -66,7 +66,7 @@ In the demo four people tried it on four devices. They could not tell whether so
 - Products come in one by one, or by a script at setup.
 - An urgent purchase is recorded after it happened, so the approval limit does not stop it. The dashboard and the log show it.
 - Names must be exact before anything is changed. Half a name needs one more call, with the closest products in the answer.
-- The approval of a production release in GitHub did not hold back the first three releases (`RELEASE.md`).
+- Four releases went to production without my approval, because the box "Required reviewers" was not ticked in GitHub. Since 1.1.4 a release waits for me (`RELEASE.md`).
 - The client has only tried it once. Two of the five acceptance tests pass, "it saves my time" does not, and two need the trial weeks (`CLIENT.md`).
 
 ## Evaluation results
