@@ -1,7 +1,7 @@
 // The stock: the arithmetic, the lock, the table, the movements and the dashboard.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { periodOf } from "../src/dashboard";
-import { SAMPLES } from "../src/seed";
+import { removeCompany, SAMPLES } from "../src/seed";
 import { alice, bob, call, callTool, type Claims } from "./helpers";
 import { asCompany } from "./helpers.db";
 import { A, B, freshData, setupTenancyAuth, setupTenancyData, stockOf, teardownTenancyData, type World } from "./tenancy/world";
@@ -110,6 +110,13 @@ describe("the table", () => {
     const [oil] = (await callTool(bob, "show_stock", { search: "OIL-5" })).structuredContent!.products;
     const n = await stockOf(world, "OIL-5");
     expect(oil).toMatchObject({ in_stock: n, on_order: 48, unit_cost: 2650, value: n * 2650, supplier: "Lucky Traders" });
+  });
+
+  it("a company without any product says so, and a search without a hit does not", async () => {
+    const words = () => text(callTool(bob, "show_stock", { search: "no such thing" }));
+    expect(await words()).not.toContain("no products at all");
+    await removeCompany(world.shared.query, A);
+    expect(await words()).toContain("no products at all");
   });
 });
 

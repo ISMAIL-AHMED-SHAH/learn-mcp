@@ -44,6 +44,10 @@ export async function listStock(query: Query, orgId: string, filter: StockFilter
   };
 }
 
+export async function hasProducts(query: Query, orgId: string): Promise<boolean> {
+  return (await query("select 1 from public.products where org_id = $1 limit 1", [orgId])).length > 0;
+}
+
 export async function stockOf(query: Query, orgId: string, sku: string): Promise<StockRow> {
   const [row] = await query(`with ${STOCK} select ${STOCK_COLUMNS} from stock where sku = $2`, [orgId, sku]);
   return row as StockRow;

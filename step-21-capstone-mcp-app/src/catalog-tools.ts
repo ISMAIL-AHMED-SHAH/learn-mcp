@@ -76,7 +76,7 @@ export function registerCatalogTools(server: McpServer, who: TenantContext): voi
     "save_product",
     {
       description:
-        "Add a product, or change the one with this SKU. Give only what is new or changes. A new product needs a name. To say who sells it, give supplier and unit_cost together; that supplier becomes the preferred one unless preferred is false. A new cost counts for new orders only. Stock is not set here: for a new product give opening_stock, later use record_stock_movement. Only managers (company admins) may do this.",
+        "Add a product, or change the one with this SKU. Give only what is new or changes. A new product needs a name. To say who sells it, give supplier and unit_cost together; that supplier becomes the preferred one unless preferred is false. A new cost counts for new orders only. Stock is not set here: for a new product give opening_stock, later use record_stock_movement. Add one only when the user asks for a new product, not because a sale or a count names something unknown. Only managers (company admins) may do this.",
       inputSchema: z
         .strictObject({
           sku: z.string().trim().toUpperCase().regex(SKU, "Use letters, digits, dot, dash or underscore, at most 30").describe("The product's short code, for example RICE-25"),

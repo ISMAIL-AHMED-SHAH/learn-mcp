@@ -2,7 +2,15 @@
 
 What changes for the people and apps that use the server. The newest is first.
 
-## 1.1.0 (not released yet)
+## 1.1.1 (not released yet)
+
+After the first prompts in Claude:
+
+- A company without any product says so, and that the connection may be for the wrong company. An invited person also has an empty company of their own, and choosing it looked like "no stock".
+- Something unknown in a sale or a count is asked about, not added as a new product.
+- The question what urgent buying cost leads to the dashboard.
+
+## 1.1.0 (1 January 2027)
 
 After the first talk with a client, a restaurant:
 

@@ -32,6 +32,7 @@ Then fix or revert the change in git, or the next merge releases it again.
 
 | Release | Commit | Version | Date | What was seen |
 | --- | --- | --- | --- | --- |
+| 1.1.0 | `8058dc8` | `ecf88ce3-9891-45d1-b54e-21a56f658a93` | 2027-01-01 | All jobs green. But production did not wait for an approval: GitHub has none on record, so the reviewer rule was not in force. To check at the next release |
 
 | Practice rollback | Date | From | To | Newer version back |
 | --- | --- | --- | --- | --- |
