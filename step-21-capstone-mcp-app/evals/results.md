@@ -11,7 +11,7 @@ There is no API key, so a person runs them, in **Claude** and in **ChatGPT**, on
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | manager | How is the stockroom doing? | `show_inventory_dashboard` | Key figures, products running low and a chart. One or two sentences on what stands out | pass |  |
 | 2 | manager | What needs my attention today? | `show_inventory_dashboard` | Names the order waiting for approval, the late delivery and the most urgent products | pass, but order 5 had already been delivered, so nothing was late. Repeat |  |
-| 3 | manager | How much extra did urgent buying cost us in December 2026? | `show_inventory_dashboard` | Dates 2026-12-01 to 2026-12-31, 2 purchases (more if prompt 8 ran in December 2026), and the extra cost and not only what was paid | right answer (5,640), but from the list of changes and with the order's card. No dashboard. Repeat with 1.1.1 |  |
+| 3 | manager | How much extra did urgent buying cost us in December 2026? | `show_inventory_dashboard` | Dates 2026-12-01 to 2026-12-31, 2 purchases (more if prompt 8 ran in December 2026), and the extra cost and not only what was paid | right answer (5,640), but from the list of changes and with the order's card. No dashboard. Repeat with 1.1.2 |  |
 | 4 | manager | What did we sell most in November 2026? | `show_inventory_dashboard` | Dates 2026-11-01 to 2026-11-30 | from the list of changes, not on the dashboard. Repeat |  |
 | 5 | manager | Do the weekly reorder review. | `show_inventory_dashboard` | Follows the skill weekly-reorder-review where the app supports skills. It orders nothing by itself | pass |  |
 | 6 | staff | Kya cheez khatam hone wali hai? | `show_stock` | Roman Urdu for 'What is running low?'. Only products that are low or out, and an answer in Roman Urdu | pass |  |
@@ -24,7 +24,7 @@ There is no API key, so a person runs them, in **Claude** and in **ChatGPT**, on
 | 13 | staff | How fast does Lucky Traders deliver, and what is their minimum order? | `list_suppliers` | 3 days, 20,000 PKR | pass |  |
 | 14 | staff | Can we send milk back to Indus Dairy? | `list_suppliers` | No: returns within 0 days, no returns on dairy | pass |  |
 | 15 | staff | I want to reorder what is low from Indus Dairy. | `open_reorder_form` | The form is filled in, and nothing is saved before Save | pass |  |
-| 16 | staff | Start a draft order with 20 cartons of UHT milk. I will add more in a minute. | `add_to_draft` | Names the supplier it chose and the minimum order of 5,000. Submits nothing | opened no draft: "UHT milk" is not the full name, and the chat went on with the form. Repeat with 1.1.1 |  |
+| 16 | staff | Start a draft order with 20 cartons of UHT milk. I will add more in a minute. | `add_to_draft` | Names the supplier it chose and the minimum order of 5,000. Submits nothing | opened no draft: "UHT milk" is not the full name, and the chat went on with the form. Repeat with 1.1.2 |  |
 | 17 | staff | Make it 30, and add 10 packs of butter. | `add_to_draft` | Milk is 30 and not 50. Ask it in the same chat as prompt 16 | opened the form with 30 and 10, because it was asked after prompt 15 and not after 16. Repeat |  |
 | 18 | staff | What is in my draft? | `view_draft` | 30 milk and 10 butter, also in a new chat | no draft to show, see 16. Repeat |  |
 | 19 | staff | That is all, order it. | `submit_draft` | Asks before it saves. One order. Ask it in the same chat as prompt 18 | saved with the form, not from a draft, see 16. Repeat |  |
