@@ -3,7 +3,7 @@
 import { ToolError, type Query } from "./db";
 import { findSupplier, planOrder } from "./orders";
 import type { DraftView } from "./shapes";
-import { findProducts } from "./stock";
+import { closest, findProducts } from "./stock";
 import { DRAFT_LIFE_MS, type Draft, type DraftChange } from "./user-state";
 
 export const SUBMITTING =
@@ -27,7 +27,8 @@ export async function checkNames(query: Query, orgId: string, asked: AskedChange
     if (!known && quantity > 0) unknown.push(`product "${product}"`);
     return { sku: known?.sku ?? product.toUpperCase(), quantity };
   });
-  if (unknown.length) throw new ToolError(`Not found: ${unknown.join(", ")}. The draft was not changed. Search with show_stock or list_suppliers.`);
+  const lost = asked.items.find((i, n) => !found[n] && i.quantity > 0);
+  if (unknown.length) throw new ToolError(`Not found: ${unknown.join(", ")}.${lost ? await closest(query, orgId, lost.product) : ""} The draft was not changed. Search with show_stock or list_suppliers.`);
   const twice = items.find((item, n) => items.findIndex((i) => i.sku === item.sku) !== n);
   if (twice) throw new ToolError(`${twice.sku} is listed twice. Give one line with the whole quantity. The draft was not changed.`);
   // "Add 20 boxes of tape" names no supplier. The first product's preferred one is the best first guess, and the answer shows it.

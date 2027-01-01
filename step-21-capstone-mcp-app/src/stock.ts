@@ -64,9 +64,19 @@ export async function findProducts(query: Query, orgId: string, asked: string[])
   // The SKU first: a product could be NAMED like another one's SKU.
   return wanted.map((w) => rows.find((r) => r.sku.toLowerCase() === w) ?? rows.find((r) => r.product.toLowerCase() === w) ?? null);
 }
+// "UHT milk" is not the full name "UHT Milk 1 L". The answer names up to three products that share the most words, so
+// that one more call is enough. Only their SKUs: a name was typed by people, and an error text is not marked as data.
+export async function closest(query: Query, orgId: string, asked: string): Promise<string> {
+  const words = [...new Set(asked.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2))].slice(0, 8).map(like);
+  if (!words.length) return "";
+  const rows = await query(
+    `select sku from (select p.sku, (select count(*) from unnest($2::text[]) w where p.name ilike w or p.sku ilike w) as hits from public.products p where p.org_id = $1) x
+     where hits > 0 order by hits desc, sku limit 3`, [orgId, words]);
+  return rows.length ? ` Close to it, by SKU: ${rows.map((r) => r.sku).join(", ")}.` : "";
+}
 export async function findProduct(query: Query, orgId: string, asked: string): Promise<FoundProduct> {
   const [found] = await findProducts(query, orgId, [asked]);
-  if (!found) throw new ToolError(`No product with the SKU or full name "${asked}". Search for it with show_stock. Nothing was changed.`);
+  if (!found) throw new ToolError(`No product with the SKU or full name "${asked}".${await closest(query, orgId, asked)} Search for it with show_stock. Nothing was changed.`);
   return found;
 }
 

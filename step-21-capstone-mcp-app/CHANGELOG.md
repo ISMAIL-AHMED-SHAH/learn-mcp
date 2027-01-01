@@ -7,6 +7,7 @@ What changes for the people and apps that use the server. The newest is first.
 After the first prompts in Claude:
 
 - A company without any product says so, and that the connection may be for the wrong company. An invited person also has an empty company of their own, and choosing it looked like "no stock".
+- Half a name, such as "UHT milk", still changes nothing, but the answer now names the closest products. In the first round the chat gave up on the draft order there and opened the form.
 - Something unknown in a sale or a count is asked about, not added as a new product.
 - The question what urgent buying cost leads to the dashboard.
 
